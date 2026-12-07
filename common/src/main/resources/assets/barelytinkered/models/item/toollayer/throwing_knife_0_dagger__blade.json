@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "barelytinkered:item/gear/throwing_knife/0_dagger__blade"
+  }
+}

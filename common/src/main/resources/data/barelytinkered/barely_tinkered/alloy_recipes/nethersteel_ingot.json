@@ -1,0 +1,18 @@
+{
+  "id": "barelytinkered:nethersteel_ingot",
+  "result_item": "barelytinkered:nethersteel_ingot",
+  "result_count": 2,
+  "result_material": "barelytinkered:nethersteel",
+  "inputs": [
+    {
+      "tag": "c:ingots/steel",
+      "count": 2
+    },
+    {
+      "item": "minecraft:netherite_scrap",
+      "count": 1
+    }
+  ],
+  "requires_flux": true,
+  "hammer_damage": 5
+}

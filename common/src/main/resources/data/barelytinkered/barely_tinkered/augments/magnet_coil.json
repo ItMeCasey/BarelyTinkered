@@ -1,0 +1,25 @@
+{
+  "id": "barelytinkered:magnet_coil",
+  "display_item": "barelytinkered:augment_magnet_coil",
+  "max_level": 2,
+  "slot_cost_per_level": 1,
+  "applicable_categories": [
+    "barelytinkered:harvest_tools",
+    "barelytinkered:chestplate",
+    "barelytinkered:leggings"
+  ],
+  "incompatible_with": [],
+  "effect": {
+    "type": "barelytinkered:magnet",
+    "levels": [
+      {
+        "level": 1,
+        "radius": 4.5
+      },
+      {
+        "level": 2,
+        "radius": 8.0
+      }
+    ]
+  }
+}

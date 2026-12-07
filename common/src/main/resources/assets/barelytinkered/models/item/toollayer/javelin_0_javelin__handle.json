@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "barelytinkered:item/gear/javelin/0_javelin__handle"
+  }
+}

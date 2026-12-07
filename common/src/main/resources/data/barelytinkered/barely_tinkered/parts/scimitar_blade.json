@@ -1,0 +1,14 @@
+{
+  "id": "barelytinkered:scimitar_blade",
+  "station": "forging_anvil",
+  "category": "blade_or_head",
+  "material_cost": 2,
+  "render_layer": 3,
+  "stat_weights": {
+    "durability": 1.0,
+    "mining_speed": 0.6,
+    "attack_damage": 1.2,
+    "attack_speed": 0.25
+  },
+  "base_upgrade_slots": 3
+}

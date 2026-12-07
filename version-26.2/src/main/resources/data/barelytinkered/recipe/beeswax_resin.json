@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:honeycomb",
+    "minecraft:slime_ball"
+  ],
+  "result": {
+    "id": "barelytinkered:beeswax_resin",
+    "count": 4
+  }
+}

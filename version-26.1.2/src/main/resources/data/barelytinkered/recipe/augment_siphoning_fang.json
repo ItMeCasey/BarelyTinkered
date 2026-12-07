@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:spider_eye",
+    "minecraft:ghast_tear",
+    "minecraft:gold_ingot"
+  ],
+  "result": {
+    "id": "barelytinkered:augment_siphoning_fang",
+    "count": 1
+  }
+}

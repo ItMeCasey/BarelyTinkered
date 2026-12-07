@@ -1,0 +1,14 @@
+{
+  "id": "barelytinkered:warhammer_heavy_head",
+  "station": "forging_anvil",
+  "category": "blade_or_head",
+  "material_cost": 5,
+  "render_layer": 2,
+  "stat_weights": {
+    "durability": 1.9,
+    "mining_speed": 0.45,
+    "attack_damage": 1.95,
+    "attack_speed": -0.5
+  },
+  "base_upgrade_slots": 3
+}

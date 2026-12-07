@@ -1,0 +1,12 @@
+{
+  "id": "barelytinkered:long_shaft",
+  "station": "part_bench",
+  "category": "shaft",
+  "material_cost": 2,
+  "render_layer": 0,
+  "stat_weights": {
+    "durability": 1.15,
+    "attack_damage": 0.2,
+    "attack_speed": -0.1
+  }
+}

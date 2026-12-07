@@ -1,0 +1,35 @@
+{
+  "id": "barelytinkered:leather",
+  "tier": 1,
+  "color_palette": {
+    "shadow": "#4A2B18",
+    "primary": "#8D5632",
+    "highlight": "#C48454"
+  },
+  "ingredient": {
+    "item": "minecraft:leather"
+  },
+  "craftable": true,
+  "parts": {
+    "binding": {
+      "durability_flat": 55,
+      "traits": [
+        {
+          "id": "barelytinkered:flexible",
+          "level": 1
+        }
+      ]
+    },
+    "armor_lining": {
+      "durability_flat": 65,
+      "movement_speed": 0.01,
+      "projectile_reduction": 0.06,
+      "traits": [
+        {
+          "id": "barelytinkered:padded",
+          "level": 1
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,148 @@
+package com.itmecasey.barelytinkered.core;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.itmecasey.barelytinkered.client.render.GearLayerResolver;
+import com.itmecasey.barelytinkered.client.render.MaterialPalette;
+import com.itmecasey.barelytinkered.client.render.PaletteRampGenerator;
+import com.itmecasey.barelytinkered.core.GearInstanceData.PartInstance;
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+class BarelyTinkeredCoreTest {
+    private static TinkerDataRegistry registry;
+
+    @BeforeAll
+    static void setup() {
+        registry = TinkerDataRegistry.instance();
+        registry.reloadFromClasspath();
+    }
+
+    @Test
+    void bundledRegistryLoadsAllExpectedDefinitions() {
+        assertEquals(19, registry.allMaterials().size());
+        assertEquals(31, registry.allParts().size());
+        assertEquals(19, registry.allAugments().size());
+        assertEquals(6, registry.allAlloys().size());
+    }
+
+    @Test
+    void stationRolesEnforcedForPartCrafting() {
+        // Pickaxe head is Forging Anvil only and needs a hammer
+        assertTrue(StationServices.tryCraftPart(StationType.PART_BENCH, "barelytinkered:pickaxe_head", "barelytinkered:steel", 5, false, false, registry).isEmpty());
+        assertTrue(StationServices.tryCraftPart(StationType.FORGING_ANVIL, "barelytinkered:pickaxe_head", "barelytinkered:steel", 5, false, false, registry).isEmpty());
+        var forged = StationServices.tryCraftPart(StationType.FORGING_ANVIL, "barelytinkered:pickaxe_head", "barelytinkered:steel", 5, true, true, registry);
+        assertTrue(forged.isPresent());
+        assertEquals(3, forged.get().materialConsumed());
+        assertTrue(forged.get().consumesFlux());
+
+        // Armor lining is Sewing Machine only and needs secondary thread/wax catalyst
+        assertTrue(StationServices.tryCraftPart(StationType.SEWING_MACHINE, "barelytinkered:armor_lining", "barelytinkered:leather", 5, false, false, registry).isEmpty());
+        assertTrue(StationServices.tryCraftPart(StationType.SEWING_MACHINE, "barelytinkered:armor_lining", "barelytinkered:wood", 5, false, true, registry).isEmpty());
+        assertTrue(StationServices.tryCraftPart(StationType.SEWING_MACHINE, "barelytinkered:armor_lining", "barelytinkered:leather", 5, false, true, registry).isPresent());
+    }
+
+    @Test
+    void alloyRecipesMatchRawMetalsAndCatalysts() {
+        var inputs = List.of(
+                new StationServices.AlloyInputSlot("minecraft:iron_ingot", Set.of("c:ingots/iron"), 2),
+                new StationServices.AlloyInputSlot("minecraft:coal", Set.of("minecraft:coals"), 2)
+        );
+        assertTrue(StationServices.findMatchingAlloy(inputs, true, false, registry).isEmpty());
+        var alloy = StationServices.findMatchingAlloy(inputs, true, true, registry);
+        assertTrue(alloy.isPresent());
+        assertEquals("barelytinkered:steel_ingot", alloy.get().resultItem());
+        assertEquals(2, alloy.get().resultCount());
+    }
+
+    @Test
+    void assembleAllMajorGearTypesAndBatchAmmo() {
+        var pick = StationServices.tryAssemble(List.of(
+                new PartInstance("barelytinkered:pickaxe_head", "barelytinkered:steel"),
+                new PartInstance("barelytinkered:tool_handle", "barelytinkered:wood"),
+                new PartInstance("barelytinkered:binding_collar", "barelytinkered:leather")
+        ), registry);
+        assertTrue(pick.isPresent());
+        assertEquals(GearType.PICKAXE, pick.get().gear().gearType());
+        assertEquals(1, pick.get().outputCount());
+        assertTrue(pick.get().gear().stats().maxDurability() > 600);
+
+        var warhammer = StationServices.tryAssemble(List.of(
+                new PartInstance("barelytinkered:warhammer_head", "barelytinkered:damascus_steel"),
+                new PartInstance("barelytinkered:long_shaft", "barelytinkered:steel")
+        ), registry);
+        assertTrue(warhammer.isPresent());
+        assertEquals(GearType.WARHAMMER, warhammer.get().gear().gearType());
+
+        var arrows = StationServices.tryAssemble(List.of(
+                new PartInstance("barelytinkered:arrow_tip", "barelytinkered:flint"),
+                new PartInstance("barelytinkered:arrow_shaft", "barelytinkered:wood"),
+                new PartInstance("barelytinkered:armor_lining", "barelytinkered:string")
+        ), registry);
+        assertTrue(arrows.isPresent());
+        assertEquals(GearType.ARROW, arrows.get().gear().gearType());
+        assertEquals(12, arrows.get().outputCount());
+
+        var chest = StationServices.tryAssemble(List.of(
+                new PartInstance("barelytinkered:chest_core", "barelytinkered:steel"),
+                new PartInstance("barelytinkered:armor_plate", "barelytinkered:nethersteel"),
+                new PartInstance("barelytinkered:armor_lining", "barelytinkered:phantom_membrane")
+        ), registry);
+        assertTrue(chest.isPresent());
+        assertEquals(GearType.CHESTPLATE, chest.get().gear().gearType());
+        assertTrue(chest.get().gear().stats().armor() >= 6.5, "armor=" + chest.get().gear().stats().armor());
+    }
+
+    @Test
+    void augmentSocketingIncompatibilitiesExtractionRepairAndPartSwap() {
+        var assembled = StationServices.tryAssemble(List.of(
+                new PartInstance("barelytinkered:pickaxe_head", "barelytinkered:iron"),
+                new PartInstance("barelytinkered:tool_handle", "barelytinkered:wood")
+        ), registry).orElseThrow().gear();
+
+        var withBlast = StationServices.trySocketAugment(assembled, "barelytinkered:blasting_charge", registry).orElseThrow();
+        assertEquals(1, withBlast.augments().get("barelytinkered:blasting_charge"));
+        // Vein resonator is incompatible with blasting charge
+        assertTrue(StationServices.trySocketAugment(withBlast, "barelytinkered:vein_resonator", registry).isEmpty());
+
+        // Extraction requires catalyst
+        assertTrue(StationServices.tryExtractAugment(withBlast, false, registry).isEmpty());
+        var extracted = StationServices.tryExtractAugment(withBlast, true, registry).orElseThrow();
+        assertEquals("barelytinkered:blasting_charge", extracted.extractedAugmentId());
+        assertTrue(extracted.gear().augments().isEmpty());
+
+        // Broken at max durability and repaired
+        GearInstanceData broken = withBlast.withDamage(withBlast.stats().maxDurability());
+        assertTrue(broken.broken());
+        var repaired = StationServices.tryRepair(broken, "barelytinkered:iron", 2, registry).orElseThrow();
+        assertFalse(repaired.gear().broken());
+        assertTrue(repaired.gear().damage() < broken.damage());
+
+        // In-place part swap upgrades head while keeping augment
+        var swapped = StationServices.trySwapPart(withBlast, new PartInstance("barelytinkered:pickaxe_head", "barelytinkered:netherite"), registry).orElseThrow();
+        assertEquals(1, swapped.augments().get("barelytinkered:blasting_charge"));
+        assertTrue(swapped.stats().maxDurability() > withBlast.stats().maxDurability());
+    }
+
+    @Test
+    void paletteRampAndLayerResolver() {
+        MaterialPalette pal = new MaterialPalette("steel", 0x23272E, 0x4A525D, 0x8C98A8);
+        int[] ramp = PaletteRampGenerator.getOrCreateRamp(pal);
+        assertEquals(256, ramp.length);
+        assertEquals(0x00000000, PaletteRampGenerator.tintArgb(0x00FFFFFF, ramp));
+        assertNotEquals(0, PaletteRampGenerator.tintArgb(0xFF808080, ramp));
+
+        var resolved = GearLayerResolver.resolve(
+                List.of(
+                        new GearLayerResolver.PartLayer("head", "steel", 2),
+                        new GearLayerResolver.PartLayer("handle", "wood", 0)
+                ),
+                List.of("aug1", "aug2", "aug3"),
+                2
+        );
+        assertEquals("handle", resolved.partLayers().get(0).partId());
+        assertEquals(2, resolved.augmentOverlays().size());
+    }
+}

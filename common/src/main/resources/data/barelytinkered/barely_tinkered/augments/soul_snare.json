@@ -1,0 +1,16 @@
+{
+  "id": "barelytinkered:soul_snare",
+  "display_item": "barelytinkered:augment_soul_snare",
+  "max_level": 3,
+  "slot_cost_per_level": 1,
+  "applicable_categories": [
+    "barelytinkered:melee_weapons",
+    "barelytinkered:ranged_weapons",
+    "barelytinkered:throwable_weapons"
+  ],
+  "incompatible_with": [],
+  "effect": {
+    "type": "barelytinkered:looting_xp",
+    "enchantment_equivalent": "minecraft:looting"
+  }
+}

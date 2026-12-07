@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:string",
+    "minecraft:phantom_membrane",
+    "minecraft:gold_ingot"
+  ],
+  "result": {
+    "id": "barelytinkered:augment_silken_mesh",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:flint",
+    "minecraft:iron_ingot",
+    "minecraft:quartz"
+  ],
+  "result": {
+    "id": "barelytinkered:augment_serrated_edge",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "barelytinkered:bow_limb",
+  "station": "part_bench",
+  "category": "bow_limb",
+  "material_cost": 2,
+  "render_layer": 1,
+  "stat_weights": {
+    "durability": 1.0,
+    "attack_damage": 0.5
+  },
+  "base_upgrade_slots": 3
+}

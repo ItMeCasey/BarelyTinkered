@@ -1,0 +1,14 @@
+{
+  "id": "barelytinkered:shovel_head",
+  "station": "forging_anvil",
+  "category": "head",
+  "material_cost": 2,
+  "render_layer": 2,
+  "stat_weights": {
+    "durability": 0.95,
+    "mining_speed": 1.1,
+    "attack_damage": 0.8,
+    "attack_speed": 0.0
+  },
+  "base_upgrade_slots": 3
+}

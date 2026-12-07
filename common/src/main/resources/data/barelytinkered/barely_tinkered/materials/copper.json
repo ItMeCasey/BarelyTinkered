@@ -1,0 +1,62 @@
+{
+  "id": "barelytinkered:copper",
+  "tier": 2,
+  "color_palette": {
+    "shadow": "#5C2E1B",
+    "primary": "#B85C34",
+    "highlight": "#E6956A"
+  },
+  "ingredient": {
+    "tag": "c:ingots/copper"
+  },
+  "craftable": true,
+  "requires_external_tag": false,
+  "parts": {
+    "head": {
+      "durability": 220,
+      "mining_speed": 5.2,
+      "mining_level": "minecraft:stone",
+      "attack_damage": 2.2,
+      "attack_speed": 0.0,
+      "traits": [
+        {
+          "id": "barelytinkered:conductive",
+          "level": 1
+        }
+      ]
+    },
+    "handle": {
+      "durability_multiplier": 1.06,
+      "mining_speed_multiplier": 1.0,
+      "attack_speed_multiplier": 0.98,
+      "traits": [
+        {
+          "id": "barelytinkered:lightweight",
+          "level": 1
+        }
+      ]
+    },
+    "binding": {
+      "durability_flat": 70,
+      "upgrade_slots": 0,
+      "traits": [
+        {
+          "id": "barelytinkered:reinforced",
+          "level": 1
+        }
+      ]
+    },
+    "armor_plate": {
+      "durability_multiplier": 1.15,
+      "armor": 2.0,
+      "toughness": 0.0,
+      "knockback_resistance": 0.0,
+      "traits": [
+        {
+          "id": "barelytinkered:bulwark",
+          "level": 1
+        }
+      ]
+    }
+  }
+}

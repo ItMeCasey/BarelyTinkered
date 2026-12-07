@@ -1,0 +1,23 @@
+{
+  "id": "barelytinkered:spring_heel",
+  "display_item": "barelytinkered:augment_spring_heel",
+  "max_level": 2,
+  "slot_cost_per_level": 1,
+  "applicable_categories": [
+    "barelytinkered:boots"
+  ],
+  "incompatible_with": [],
+  "effect": {
+    "type": "barelytinkered:jump_boost",
+    "levels": [
+      {
+        "level": 1,
+        "amplifier": 0
+      },
+      {
+        "level": 2,
+        "amplifier": 1
+      }
+    ]
+  }
+}

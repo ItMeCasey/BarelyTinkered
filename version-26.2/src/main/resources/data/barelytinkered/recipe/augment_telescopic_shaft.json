@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:copper_ingot",
+    "minecraft:piston",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "barelytinkered:augment_telescopic_shaft",
+    "count": 1
+  }
+}

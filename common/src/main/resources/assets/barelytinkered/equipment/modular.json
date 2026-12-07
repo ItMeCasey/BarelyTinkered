@@ -1,0 +1,38 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "barelytinkered:modular_plating",
+        "dyeable": {
+          "color_when_undyed": -1
+        }
+      },
+      {
+        "texture": "barelytinkered:modular_mail",
+        "dyeable": {
+          "color_when_undyed": -1
+        }
+      },
+      {
+        "texture": "barelytinkered:modular_lining"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "barelytinkered:modular_plating",
+        "dyeable": {
+          "color_when_undyed": -1
+        }
+      },
+      {
+        "texture": "barelytinkered:modular_mail",
+        "dyeable": {
+          "color_when_undyed": -1
+        }
+      },
+      {
+        "texture": "barelytinkered:modular_lining"
+      }
+    ]
+  }
+}

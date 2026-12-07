@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:golden_carrot",
+    "minecraft:string",
+    "minecraft:honey_bottle"
+  ],
+  "result": {
+    "id": "barelytinkered:augment_nourishing_weave",
+    "count": 1
+  }
+}

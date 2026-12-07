@@ -1,0 +1,62 @@
+{
+  "id": "barelytinkered:diamond",
+  "tier": 4,
+  "color_palette": {
+    "shadow": "#165E63",
+    "primary": "#36D8CE",
+    "highlight": "#B4FFF8"
+  },
+  "ingredient": {
+    "tag": "c:gems/diamond"
+  },
+  "craftable": true,
+  "requires_external_tag": false,
+  "parts": {
+    "head": {
+      "durability": 1150,
+      "mining_speed": 8.5,
+      "mining_level": "minecraft:diamond",
+      "attack_damage": 4.2,
+      "attack_speed": 0.0,
+      "traits": [
+        {
+          "id": "barelytinkered:sharp",
+          "level": 1
+        }
+      ]
+    },
+    "handle": {
+      "durability_multiplier": 1.22,
+      "mining_speed_multiplier": 1.08,
+      "attack_speed_multiplier": 0.95,
+      "traits": [
+        {
+          "id": "barelytinkered:sturdy",
+          "level": 1
+        }
+      ]
+    },
+    "binding": {
+      "durability_flat": 110,
+      "upgrade_slots": 1,
+      "traits": [
+        {
+          "id": "barelytinkered:reinforced",
+          "level": 1
+        }
+      ]
+    },
+    "armor_plate": {
+      "durability_multiplier": 1.35,
+      "armor": 3.5,
+      "toughness": 2.5,
+      "knockback_resistance": 0.05,
+      "traits": [
+        {
+          "id": "barelytinkered:bulwark",
+          "level": 1
+        }
+      ]
+    }
+  }
+}

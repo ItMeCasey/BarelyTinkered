@@ -1,0 +1,13 @@
+{
+  "id": "barelytinkered:aquatic_lung",
+  "display_item": "barelytinkered:augment_aquatic_lung",
+  "max_level": 1,
+  "slot_cost_per_level": 1,
+  "applicable_categories": [
+    "barelytinkered:helmet"
+  ],
+  "incompatible_with": [],
+  "effect": {
+    "type": "barelytinkered:water_breathing"
+  }
+}

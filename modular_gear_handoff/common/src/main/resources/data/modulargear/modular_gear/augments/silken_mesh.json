@@ -1,0 +1,24 @@
+{
+  "id": "modulargear:silken_mesh",
+  "display_item": "modulargear:augment_silken_mesh",
+  "max_level": 1,
+  "slot_cost_per_level": 2,
+  "applicable_categories": [
+    "modulargear:harvest_tools"
+  ],
+  "incompatible_with": [
+    "modulargear:prospector_lens",
+    "modulargear:thermal_core"
+  ],
+  "effect": {
+    "type": "modulargear:silk_touch",
+    "enchantment_equivalent": "minecraft:silk_touch"
+  },
+  "recipe": {
+    "ingredients": [
+      { "item": "minecraft:string" },
+      { "item": "minecraft:phantom_membrane" },
+      { "tag": "c:ingots/gold" }
+    ]
+  }
+}

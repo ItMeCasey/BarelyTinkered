@@ -1,0 +1,14 @@
+{
+  "id": "barelytinkered:cleaver_blade",
+  "station": "forging_anvil",
+  "category": "blade_or_head",
+  "material_cost": 4,
+  "render_layer": 2,
+  "stat_weights": {
+    "durability": 1.5,
+    "mining_speed": 0.5,
+    "attack_damage": 1.8,
+    "attack_speed": -0.35
+  },
+  "base_upgrade_slots": 3
+}

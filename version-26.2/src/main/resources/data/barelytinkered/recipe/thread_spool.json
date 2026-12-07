@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    "SWS",
+    " S "
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "W": "minecraft:stick"
+  },
+  "result": {
+    "id": "barelytinkered:thread_spool",
+    "count": 2
+  }
+}

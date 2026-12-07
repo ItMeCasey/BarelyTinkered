@@ -1,0 +1,10 @@
+{
+  "id": "barelytinkered:binding_collar",
+  "station": "sewing_machine",
+  "category": "binding",
+  "material_cost": 1,
+  "render_layer": 1,
+  "stat_weights": {
+    "durability": 0.6
+  }
+}

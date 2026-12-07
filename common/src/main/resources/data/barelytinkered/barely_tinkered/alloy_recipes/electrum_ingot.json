@@ -1,0 +1,18 @@
+{
+  "id": "barelytinkered:electrum_ingot",
+  "result_item": "barelytinkered:electrum_ingot",
+  "result_count": 2,
+  "result_material": "barelytinkered:electrum",
+  "inputs": [
+    {
+      "tag": "c:ingots/gold",
+      "count": 1
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 1
+    }
+  ],
+  "requires_flux": true,
+  "hammer_damage": 2
+}

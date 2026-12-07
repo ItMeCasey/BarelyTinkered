@@ -1,0 +1,454 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+      {
+        "when": "armor_lining",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/armor_lining",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "armor_plate",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/armor_plate",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "arrow_shaft",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/arrow_shaft",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "arrow_tip",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/arrow_tip",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "axe_blade",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/axe_blade",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "binding_collar",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/binding_collar",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "bolt_shaft",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/bolt_shaft",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "bolt_tip",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/bolt_tip",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "boots_core",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/boots_core",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "bow_limb",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/bow_limb",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "bowstring",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/bowstring",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "chest_core",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/chest_core",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "cleaver_blade",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/cleaver_blade",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "crossbow_prod",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/crossbow_prod",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "crossbow_stock",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/crossbow_stock",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "heavy_plate",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/heavy_plate",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "helmet_core",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/helmet_core",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "javelin_head",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/javelin_head",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "leggings_core",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/leggings_core",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "long_shaft",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/long_shaft",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "pickaxe_head",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/pickaxe_head",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "scimitar_blade",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/scimitar_blade",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "shovel_head",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/shovel_head",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "spear_tip",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/spear_tip",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "sword_blade",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/sword_blade",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "sword_crossguard",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/sword_crossguard",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "throwing_blade",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/throwing_blade",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "throwing_knife_head",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/throwing_knife_head",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "tool_handle",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/tool_handle",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "warhammer_head",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/warhammer_head",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      },
+      {
+        "when": "warhammer_heavy_head",
+        "model": {
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/part/warhammer_heavy_head",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16777215
+            }
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "barelytinkered:item/modular_part",
+      "tints": [
+        {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+        }
+      ]
+    }
+  }
+}

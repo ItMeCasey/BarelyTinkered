@@ -1,0 +1,34 @@
+{
+  "id": "barelytinkered:wool",
+  "tier": 1,
+  "color_palette": {
+    "shadow": "#787880",
+    "primary": "#C8C8D0",
+    "highlight": "#F8F8FF"
+  },
+  "ingredient": {
+    "tag": "minecraft:wool"
+  },
+  "craftable": true,
+  "parts": {
+    "binding": {
+      "durability_flat": 40,
+      "traits": [
+        {
+          "id": "barelytinkered:insulated",
+          "level": 1
+        }
+      ]
+    },
+    "armor_lining": {
+      "durability_flat": 55,
+      "projectile_reduction": 0.08,
+      "traits": [
+        {
+          "id": "barelytinkered:padded",
+          "level": 1
+        }
+      ]
+    }
+  }
+}

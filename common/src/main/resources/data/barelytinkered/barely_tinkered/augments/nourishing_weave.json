@@ -1,0 +1,28 @@
+{
+  "id": "barelytinkered:nourishing_weave",
+  "display_item": "barelytinkered:augment_nourishing_weave",
+  "max_level": 3,
+  "slot_cost_per_level": 1,
+  "applicable_categories": [
+    "barelytinkered:chestplate",
+    "barelytinkered:leggings"
+  ],
+  "incompatible_with": [],
+  "effect": {
+    "type": "barelytinkered:saturation",
+    "levels": [
+      {
+        "level": 1,
+        "food_per_pulse": 1
+      },
+      {
+        "level": 2,
+        "food_per_pulse": 1
+      },
+      {
+        "level": 3,
+        "food_per_pulse": 2
+      }
+    ]
+  }
+}

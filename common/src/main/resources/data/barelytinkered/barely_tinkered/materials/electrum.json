@@ -1,0 +1,62 @@
+{
+  "id": "barelytinkered:electrum",
+  "tier": 3,
+  "color_palette": {
+    "shadow": "#5E521C",
+    "primary": "#DCC44A",
+    "highlight": "#FFF7A8"
+  },
+  "ingredient": {
+    "tag": "c:ingots/electrum"
+  },
+  "craftable": true,
+  "requires_external_tag": false,
+  "parts": {
+    "head": {
+      "durability": 410,
+      "mining_speed": 9.6,
+      "mining_level": "minecraft:iron",
+      "attack_damage": 3.2,
+      "attack_speed": 0.15,
+      "traits": [
+        {
+          "id": "barelytinkered:conductive",
+          "level": 1
+        }
+      ]
+    },
+    "handle": {
+      "durability_multiplier": 1.14,
+      "mining_speed_multiplier": 1.04,
+      "attack_speed_multiplier": 0.95,
+      "traits": [
+        {
+          "id": "barelytinkered:lightweight",
+          "level": 1
+        }
+      ]
+    },
+    "binding": {
+      "durability_flat": 90,
+      "upgrade_slots": 0,
+      "traits": [
+        {
+          "id": "barelytinkered:flexible",
+          "level": 1
+        }
+      ]
+    },
+    "armor_plate": {
+      "durability_multiplier": 1.25,
+      "armor": 2.4,
+      "toughness": 1.0,
+      "knockback_resistance": 0.0,
+      "traits": [
+        {
+          "id": "barelytinkered:padded",
+          "level": 1
+        }
+      ]
+    }
+  }
+}

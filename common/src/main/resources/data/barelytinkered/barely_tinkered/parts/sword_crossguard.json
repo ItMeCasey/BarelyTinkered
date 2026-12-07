@@ -1,0 +1,10 @@
+{
+  "id": "barelytinkered:sword_crossguard",
+  "station": "part_bench",
+  "category": "guard",
+  "material_cost": 1,
+  "render_layer": 2,
+  "stat_weights": {
+    "durability": 0.8
+  }
+}

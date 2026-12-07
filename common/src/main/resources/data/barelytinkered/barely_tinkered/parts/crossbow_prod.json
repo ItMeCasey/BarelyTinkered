@@ -1,0 +1,11 @@
+{
+  "id": "barelytinkered:crossbow_prod",
+  "station": "part_bench",
+  "category": "crossbow_prod",
+  "material_cost": 2,
+  "render_layer": 1,
+  "stat_weights": {
+    "durability": 1.0,
+    "attack_damage": 0.8
+  }
+}

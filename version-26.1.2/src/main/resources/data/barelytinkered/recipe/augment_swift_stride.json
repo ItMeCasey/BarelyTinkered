@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:sugar",
+    "minecraft:feather",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "barelytinkered:augment_swift_stride",
+    "count": 1
+  }
+}

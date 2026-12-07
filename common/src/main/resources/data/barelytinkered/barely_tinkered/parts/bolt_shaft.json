@@ -1,0 +1,10 @@
+{
+  "id": "barelytinkered:bolt_shaft",
+  "station": "part_bench",
+  "category": "shaft",
+  "material_cost": 1,
+  "render_layer": 0,
+  "stat_weights": {
+    "durability": 0.5
+  }
+}

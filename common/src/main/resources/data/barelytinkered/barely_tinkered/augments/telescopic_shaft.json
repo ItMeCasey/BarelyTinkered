@@ -1,0 +1,24 @@
+{
+  "id": "barelytinkered:telescopic_shaft",
+  "display_item": "barelytinkered:augment_telescopic_shaft",
+  "max_level": 2,
+  "slot_cost_per_level": 1,
+  "applicable_categories": [
+    "barelytinkered:harvest_tools",
+    "barelytinkered:melee_weapons"
+  ],
+  "incompatible_with": [],
+  "effect": {
+    "type": "barelytinkered:reach",
+    "levels": [
+      {
+        "level": 1,
+        "reach_bonus": 1.0
+      },
+      {
+        "level": 2,
+        "reach_bonus": 2.0
+      }
+    ]
+  }
+}

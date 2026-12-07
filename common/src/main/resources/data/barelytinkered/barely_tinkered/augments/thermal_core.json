@@ -1,0 +1,17 @@
+{
+  "id": "barelytinkered:thermal_core",
+  "display_item": "barelytinkered:augment_thermal_core",
+  "max_level": 2,
+  "slot_cost_per_level": 1,
+  "applicable_categories": [
+    "barelytinkered:harvest_tools",
+    "barelytinkered:melee_weapons",
+    "barelytinkered:ranged_weapons"
+  ],
+  "incompatible_with": [
+    "barelytinkered:silken_mesh"
+  ],
+  "effect": {
+    "type": "barelytinkered:auto_smelt_fire"
+  }
+}

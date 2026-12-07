@@ -1,0 +1,16 @@
+{
+  "id": "barelytinkered:bolt_tip",
+  "station": "forging_anvil",
+  "category": "projectile_tip",
+  "material_cost": 1,
+  "render_layer": 2,
+  "stat_weights": {
+    "durability": 0.5,
+    "mining_speed": 0.2,
+    "attack_damage": 1.25,
+    "attack_speed": 0.0
+  },
+  "innate_properties": {
+    "batch_size": 12
+  }
+}

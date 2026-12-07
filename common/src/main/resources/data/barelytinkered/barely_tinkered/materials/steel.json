@@ -1,0 +1,62 @@
+{
+  "id": "barelytinkered:steel",
+  "tier": 3,
+  "color_palette": {
+    "shadow": "#23272E",
+    "primary": "#4A525D",
+    "highlight": "#8C98A8"
+  },
+  "ingredient": {
+    "tag": "c:ingots/steel"
+  },
+  "craftable": true,
+  "requires_external_tag": false,
+  "parts": {
+    "head": {
+      "durability": 680,
+      "mining_speed": 7.5,
+      "mining_level": "minecraft:iron",
+      "attack_damage": 3.5,
+      "attack_speed": -0.1,
+      "traits": [
+        {
+          "id": "barelytinkered:tempered",
+          "level": 1
+        }
+      ]
+    },
+    "handle": {
+      "durability_multiplier": 1.14,
+      "mining_speed_multiplier": 1.04,
+      "attack_speed_multiplier": 0.95,
+      "traits": [
+        {
+          "id": "barelytinkered:sturdy",
+          "level": 1
+        }
+      ]
+    },
+    "binding": {
+      "durability_flat": 90,
+      "upgrade_slots": 0,
+      "traits": [
+        {
+          "id": "barelytinkered:reinforced",
+          "level": 1
+        }
+      ]
+    },
+    "armor_plate": {
+      "durability_multiplier": 1.25,
+      "armor": 3.0,
+      "toughness": 2.0,
+      "knockback_resistance": 0.1,
+      "traits": [
+        {
+          "id": "barelytinkered:bulwark",
+          "level": 1
+        }
+      ]
+    }
+  }
+}

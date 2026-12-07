@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "PBP",
+    "S S"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "B": "minecraft:crafting_table",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "barelytinkered:part_bench",
+    "count": 1
+  }
+}

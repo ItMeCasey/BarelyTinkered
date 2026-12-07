@@ -1,0 +1,12 @@
+{
+  "id": "barelytinkered:armor_plate",
+  "station": "forging_anvil",
+  "category": "armor_plate",
+  "material_cost": 2,
+  "render_layer": 2,
+  "stat_weights": {
+    "durability": 1.0,
+    "armor": 0.65,
+    "toughness": 0.75
+  }
+}

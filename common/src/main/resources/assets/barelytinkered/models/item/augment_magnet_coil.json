@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "barelytinkered:item/augment/magnet_coil"
+  }
+}

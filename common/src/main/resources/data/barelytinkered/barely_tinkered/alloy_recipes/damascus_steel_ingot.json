@@ -1,0 +1,18 @@
+{
+  "id": "barelytinkered:damascus_steel_ingot",
+  "result_item": "barelytinkered:damascus_steel_ingot",
+  "result_count": 2,
+  "result_material": "barelytinkered:damascus_steel",
+  "inputs": [
+    {
+      "tag": "c:ingots/steel",
+      "count": 2
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 1
+    }
+  ],
+  "requires_flux": true,
+  "hammer_damage": 4
+}

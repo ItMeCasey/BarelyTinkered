@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "barelytinkered:modular_helmet",
+    "barelytinkered:modular_chestplate",
+    "barelytinkered:modular_leggings",
+    "barelytinkered:modular_boots"
+  ]
+}

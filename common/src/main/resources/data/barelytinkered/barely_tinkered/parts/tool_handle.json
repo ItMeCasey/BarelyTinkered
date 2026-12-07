@@ -1,0 +1,10 @@
+{
+  "id": "barelytinkered:tool_handle",
+  "station": "part_bench",
+  "category": "handle",
+  "material_cost": 1,
+  "render_layer": 0,
+  "stat_weights": {
+    "durability": 1.0
+  }
+}

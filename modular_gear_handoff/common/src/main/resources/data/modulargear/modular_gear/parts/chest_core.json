@@ -1,0 +1,13 @@
+{
+  "id": "modulargear:chest_core",
+  "category": "armor_core",
+  "armor_slot": "chest",
+  "material_cost": 5,
+  "render_layer": 1,
+  "base_upgrade_slots": 3,
+  "stat_weights": {
+    "durability": 1.6,
+    "armor": 1.0,
+    "toughness": 1.0
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "barelytinkered:throwing_knife_head",
+  "station": "forging_anvil",
+  "category": "projectile_tip",
+  "material_cost": 1,
+  "render_layer": 2,
+  "stat_weights": {
+    "durability": 0.75,
+    "mining_speed": 0.4,
+    "attack_damage": 1.1,
+    "attack_speed": 0.25
+  },
+  "base_upgrade_slots": 2
+}

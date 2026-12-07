@@ -1,0 +1,62 @@
+{
+  "id": "barelytinkered:netherite",
+  "tier": 5,
+  "color_palette": {
+    "shadow": "#241C20",
+    "primary": "#4A3B42",
+    "highlight": "#7D6872"
+  },
+  "ingredient": {
+    "tag": "c:ingots/netherite"
+  },
+  "craftable": true,
+  "requires_external_tag": false,
+  "parts": {
+    "head": {
+      "durability": 1850,
+      "mining_speed": 9.8,
+      "mining_level": "minecraft:netherite",
+      "attack_damage": 5.2,
+      "attack_speed": -0.05,
+      "traits": [
+        {
+          "id": "barelytinkered:tempered",
+          "level": 1
+        }
+      ]
+    },
+    "handle": {
+      "durability_multiplier": 1.3,
+      "mining_speed_multiplier": 1.12,
+      "attack_speed_multiplier": 0.95,
+      "traits": [
+        {
+          "id": "barelytinkered:sturdy",
+          "level": 1
+        }
+      ]
+    },
+    "binding": {
+      "durability_flat": 130,
+      "upgrade_slots": 1,
+      "traits": [
+        {
+          "id": "barelytinkered:reinforced",
+          "level": 1
+        }
+      ]
+    },
+    "armor_plate": {
+      "durability_multiplier": 1.45,
+      "armor": 4.0,
+      "toughness": 3.5,
+      "knockback_resistance": 0.15,
+      "traits": [
+        {
+          "id": "barelytinkered:bulwark",
+          "level": 1
+        }
+      ]
+    }
+  }
+}

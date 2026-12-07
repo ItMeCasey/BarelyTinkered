@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    " S ",
+    "CCC"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "S": "minecraft:smooth_stone",
+    "C": "minecraft:cobblestone"
+  },
+  "result": {
+    "id": "barelytinkered:forging_anvil",
+    "count": 1
+  }
+}

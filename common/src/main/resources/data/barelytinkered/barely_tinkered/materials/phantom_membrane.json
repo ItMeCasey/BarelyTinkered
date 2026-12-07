@@ -1,0 +1,42 @@
+{
+  "id": "barelytinkered:phantom_membrane",
+  "tier": 3,
+  "color_palette": {
+    "shadow": "#464C64",
+    "primary": "#8C98BC",
+    "highlight": "#D4DCF4"
+  },
+  "ingredient": {
+    "item": "minecraft:phantom_membrane"
+  },
+  "craftable": true,
+  "parts": {
+    "binding": {
+      "durability_flat": 85,
+      "draw_speed": 0.78,
+      "projectile_velocity": 1.25,
+      "upgrade_slots": 1,
+      "traits": [
+        {
+          "id": "barelytinkered:lightweight",
+          "level": 2
+        }
+      ]
+    },
+    "armor_lining": {
+      "durability_flat": 110,
+      "movement_speed": 0.03,
+      "projectile_reduction": 0.12,
+      "traits": [
+        {
+          "id": "barelytinkered:lightweight",
+          "level": 1
+        },
+        {
+          "id": "barelytinkered:padded",
+          "level": 1
+        }
+      ]
+    }
+  }
+}

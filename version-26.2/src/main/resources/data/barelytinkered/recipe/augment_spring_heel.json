@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:slime_ball",
+    "minecraft:feather",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "barelytinkered:augment_spring_heel",
+    "count": 1
+  }
+}

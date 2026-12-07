@@ -1,0 +1,44 @@
+{
+  "id": "barelytinkered:flint",
+  "tier": 1,
+  "color_palette": {
+    "shadow": "#242429",
+    "primary": "#4C4E56",
+    "highlight": "#838792"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:flint"
+    },
+    {
+      "tag": "minecraft:stone_tool_materials"
+    }
+  ],
+  "craftable": true,
+  "parts": {
+    "head": {
+      "durability": 145,
+      "mining_speed": 4.2,
+      "mining_level": "minecraft:stone",
+      "attack_damage": 2.2,
+      "attack_speed": -0.05,
+      "traits": [
+        {
+          "id": "barelytinkered:sharp",
+          "level": 1
+        }
+      ]
+    },
+    "handle": {
+      "durability_multiplier": 0.9,
+      "mining_speed_multiplier": 0.95,
+      "attack_speed_multiplier": 0.95,
+      "traits": [
+        {
+          "id": "barelytinkered:sturdy",
+          "level": 1
+        }
+      ]
+    }
+  }
+}

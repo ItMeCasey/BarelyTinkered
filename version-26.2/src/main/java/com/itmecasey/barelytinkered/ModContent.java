@@ -1,0 +1,217 @@
+package com.itmecasey.barelytinkered;
+
+import com.itmecasey.barelytinkered.block.AssemblyTableBlockEntity;
+import com.itmecasey.barelytinkered.block.ForgingAnvilBlockEntity;
+import com.itmecasey.barelytinkered.block.PartBenchBlockEntity;
+import com.itmecasey.barelytinkered.block.SewingMachineBlockEntity;
+import com.itmecasey.barelytinkered.block.StationBlock;
+import com.itmecasey.barelytinkered.core.AugmentDef;
+import com.itmecasey.barelytinkered.core.GearInstanceData.PartInstance;
+import com.itmecasey.barelytinkered.core.GearType;
+import com.itmecasey.barelytinkered.core.StationServices;
+import com.itmecasey.barelytinkered.core.TinkerDataRegistry;
+import com.itmecasey.barelytinkered.data.TinkerDataComponents;
+import com.itmecasey.barelytinkered.data.TinkerStacks;
+import com.itmecasey.barelytinkered.entity.ModularProjectileEntity;
+import com.itmecasey.barelytinkered.item.AugmentItem;
+import com.itmecasey.barelytinkered.item.ForgingHammerItem;
+import com.itmecasey.barelytinkered.item.ModularAmmoItem;
+import com.itmecasey.barelytinkered.item.ModularArmorItem;
+import com.itmecasey.barelytinkered.item.ModularBowItem;
+import com.itmecasey.barelytinkered.item.ModularCrossbowItem;
+import com.itmecasey.barelytinkered.item.ModularGearItem;
+import com.itmecasey.barelytinkered.item.ModularPartItem;
+import com.itmecasey.barelytinkered.menu.AssemblyTableMenu;
+import com.itmecasey.barelytinkered.menu.ForgingAnvilMenu;
+import com.itmecasey.barelytinkered.menu.PartBenchMenu;
+import com.itmecasey.barelytinkered.menu.SewingMachineMenu;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BiConsumer;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+
+/** Every block, item, block entity, menu, data component, and entity registered by Barely Tinkered. */
+public final class ModContent {
+    public static final String MODID = BarelyTinkered.MODID;
+
+    private static final Map<String, Block> BLOCKS = new LinkedHashMap<>();
+    private static final Map<String, Item> ITEMS = new LinkedHashMap<>();
+
+    public static final Block FORGING_ANVIL;
+    public static final Block SEWING_MACHINE;
+    public static final Block PART_BENCH;
+    public static final Block ASSEMBLY_TABLE;
+
+    public static final BlockEntityType<ForgingAnvilBlockEntity> FORGING_ANVIL_BE;
+    public static final BlockEntityType<SewingMachineBlockEntity> SEWING_MACHINE_BE;
+    public static final BlockEntityType<PartBenchBlockEntity> PART_BENCH_BE;
+    public static final BlockEntityType<AssemblyTableBlockEntity> ASSEMBLY_TABLE_BE;
+
+    public static final MenuType<ForgingAnvilMenu> FORGING_ANVIL_MENU = new MenuType<>(ForgingAnvilMenu::new, FeatureFlags.VANILLA_SET);
+    public static final MenuType<SewingMachineMenu> SEWING_MACHINE_MENU = new MenuType<>(SewingMachineMenu::new, FeatureFlags.VANILLA_SET);
+    public static final MenuType<PartBenchMenu> PART_BENCH_MENU = new MenuType<>(PartBenchMenu::new, FeatureFlags.VANILLA_SET);
+    public static final MenuType<AssemblyTableMenu> ASSEMBLY_TABLE_MENU = new MenuType<>(AssemblyTableMenu::new, FeatureFlags.VANILLA_SET);
+
+    public static final EntityType<ModularProjectileEntity> MODULAR_PROJECTILE = EntityType.Builder
+            .<ModularProjectileEntity>of(ModularProjectileEntity::new, MobCategory.MISC)
+            .sized(0.5F, 0.5F)
+            .clientTrackingRange(4)
+            .updateInterval(20)
+            .build(ResourceKey.create(Registries.ENTITY_TYPE, id("modular_projectile")));
+
+    private static final List<String> AUGMENT_NAMES = List.of(
+            "silken_mesh", "prospector_lens", "thermal_core", "blasting_charge",
+            "vein_resonator", "telescopic_shaft", "serrated_edge", "siphoning_fang",
+            "kinetic_capacitor", "soul_snare", "night_optics", "magnet_coil",
+            "nourishing_weave", "hunger_ward", "aquatic_lung", "ember_ward", "swift_stride", "spring_heel", "flight_core"
+    );
+
+    static {
+        FORGING_ANVIL = block("forging_anvil", new StationBlock(blockProps("forging_anvil").noOcclusion().mapColor(MapColor.METAL).strength(4.0F, 12.0F).sound(SoundType.ANVIL).requiresCorrectToolForDrops(), ForgingAnvilBlockEntity::new));
+        SEWING_MACHINE = block("sewing_machine", new StationBlock(blockProps("sewing_machine").noOcclusion().mapColor(MapColor.WOOD).strength(2.5F, 5.0F).sound(SoundType.WOOD), SewingMachineBlockEntity::new));
+        PART_BENCH = block("part_bench", new StationBlock(blockProps("part_bench").noOcclusion().mapColor(MapColor.WOOD).strength(2.5F, 5.0F).sound(SoundType.WOOD), PartBenchBlockEntity::new));
+        ASSEMBLY_TABLE = block("assembly_table", new StationBlock(blockProps("assembly_table").noOcclusion().mapColor(MapColor.METAL).strength(3.5F, 8.0F).sound(SoundType.METAL).requiresCorrectToolForDrops(), AssemblyTableBlockEntity::new));
+
+        FORGING_ANVIL_BE = new BlockEntityType<>(ForgingAnvilBlockEntity::new, Set.of(FORGING_ANVIL));
+        SEWING_MACHINE_BE = new BlockEntityType<>(SewingMachineBlockEntity::new, Set.of(SEWING_MACHINE));
+        PART_BENCH_BE = new BlockEntityType<>(PartBenchBlockEntity::new, Set.of(PART_BENCH));
+        ASSEMBLY_TABLE_BE = new BlockEntityType<>(AssemblyTableBlockEntity::new, Set.of(ASSEMBLY_TABLE));
+
+        item("forging_hammer", new ForgingHammerItem(itemProps("forging_hammer")));
+        item("thread_spool", new Item(itemProps("thread_spool")));
+        item("beeswax_resin", new Item(itemProps("beeswax_resin")));
+        item("extraction_catalyst", new Item(itemProps("extraction_catalyst")));
+        item("modular_part", new ModularPartItem(itemProps("modular_part")));
+
+        for (String alloy : List.of("bronze_ingot", "steel_ingot", "brass_ingot", "electrum_ingot", "damascus_steel_ingot", "nethersteel_ingot")) {
+            item(alloy, new Item(itemProps(alloy)));
+        }
+
+        for (String aug : AUGMENT_NAMES) {
+            item("augment_" + aug, new AugmentItem(MODID + ":" + aug, itemProps("augment_" + aug)));
+        }
+
+        for (GearType gt : GearType.values()) {
+            Item gearItem = switch (gt) {
+                case BOW -> new ModularBowItem(itemProps(gt.itemId()));
+                case CROSSBOW -> new ModularCrossbowItem(itemProps(gt.itemId()));
+                case ARROW, BOLT -> new ModularAmmoItem(gt, itemProps(gt.itemId()));
+                case HELMET, CHESTPLATE, LEGGINGS, BOOTS -> new ModularArmorItem(gt, itemProps(gt.itemId()));
+                default -> new ModularGearItem(gt, itemProps(gt.itemId()));
+            };
+            item(gt.itemId(), gearItem);
+        }
+    }
+
+    private ModContent() {}
+
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MODID, path);
+    }
+
+    private static BlockBehaviour.Properties blockProps(String name) {
+        return BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id(name)));
+    }
+
+    private static Item.Properties itemProps(String name) {
+        return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id(name)));
+    }
+
+    private static Block block(String name, Block block) {
+        BLOCKS.put(name, block);
+        ITEMS.put(name, new BlockItem(block, itemProps(name).useBlockDescriptionPrefix()));
+        return block;
+    }
+
+    private static void item(String name, Item item) {
+        ITEMS.put(name, item);
+    }
+
+    public static Item item(String name) {
+        return ITEMS.get(name);
+    }
+
+    public static Block block(String name) {
+        return BLOCKS.get(name);
+    }
+
+    public static void registerBlocks(BiConsumer<String, Block> out) { BLOCKS.forEach(out); }
+    public static void registerItems(BiConsumer<String, Item> out) { ITEMS.forEach(out); }
+    public static void registerDataComponents(BiConsumer<String, DataComponentType<?>> out) { TinkerDataComponents.register(out); }
+
+    public static void registerBlockEntities(BiConsumer<String, BlockEntityType<?>> out) {
+        out.accept("forging_anvil", FORGING_ANVIL_BE);
+        out.accept("sewing_machine", SEWING_MACHINE_BE);
+        out.accept("part_bench", PART_BENCH_BE);
+        out.accept("assembly_table", ASSEMBLY_TABLE_BE);
+    }
+
+    public static void registerMenus(BiConsumer<String, MenuType<?>> out) {
+        out.accept("forging_anvil", FORGING_ANVIL_MENU);
+        out.accept("sewing_machine", SEWING_MACHINE_MENU);
+        out.accept("part_bench", PART_BENCH_MENU);
+        out.accept("assembly_table", ASSEMBLY_TABLE_MENU);
+    }
+
+    public static void registerEntities(BiConsumer<String, EntityType<?>> out) {
+        out.accept("modular_projectile", MODULAR_PROJECTILE);
+    }
+
+    public static CreativeModeTab creativeTab() {
+        return CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.barelytinkered.main"))
+                .icon(() -> new ItemStack(ASSEMBLY_TABLE))
+                .displayItems((params, output) -> {
+                    TinkerDataRegistry reg = TinkerDataRegistry.instance();
+                    reg.ensureLoadedFromClasspath();
+                    output.accept(FORGING_ANVIL);
+                    output.accept(SEWING_MACHINE);
+                    output.accept(PART_BENCH);
+                    output.accept(ASSEMBLY_TABLE);
+                    for (String k : List.of("forging_hammer", "thread_spool", "beeswax_resin", "extraction_catalyst",
+                            "bronze_ingot", "steel_ingot", "brass_ingot", "electrum_ingot", "damascus_steel_ingot", "nethersteel_ingot")) {
+                        output.accept(ITEMS.get(k));
+                    }
+                    for (AugmentDef aug : reg.allAugments()) {
+                        Item augItem = ITEMS.get("augment_" + aug.id().split(":")[1]);
+                        if (augItem != null) output.accept(augItem);
+                    }
+                    // Sample showcase gear
+                    StationServices.tryAssemble(List.of(
+                            new PartInstance("barelytinkered:pickaxe_head", "barelytinkered:steel"),
+                            new PartInstance("barelytinkered:tool_handle", "barelytinkered:wood"),
+                            new PartInstance("barelytinkered:binding_collar", "barelytinkered:leather")
+                    ), reg).ifPresent(r -> output.accept(TinkerStacks.createGearStack(r.gear(), 1)));
+                    StationServices.tryAssemble(List.of(
+                            new PartInstance("barelytinkered:sword_blade", "barelytinkered:damascus_steel"),
+                            new PartInstance("barelytinkered:sword_crossguard", "barelytinkered:bronze"),
+                            new PartInstance("barelytinkered:tool_handle", "barelytinkered:steel")
+                    ), reg).ifPresent(r -> output.accept(TinkerStacks.createGearStack(r.gear(), 1)));
+                    StationServices.tryAssemble(List.of(
+                            new PartInstance("barelytinkered:chest_core", "barelytinkered:nethersteel"),
+                            new PartInstance("barelytinkered:armor_plate", "barelytinkered:steel"),
+                            new PartInstance("barelytinkered:armor_lining", "barelytinkered:phantom_membrane")
+                    ), reg).ifPresent(r -> output.accept(TinkerStacks.createGearStack(r.gear(), 1)));
+                })
+                .build();
+    }
+}

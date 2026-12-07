@@ -1,0 +1,62 @@
+{
+  "id": "barelytinkered:damascus_steel",
+  "tier": 4,
+  "color_palette": {
+    "shadow": "#28303B",
+    "primary": "#627082",
+    "highlight": "#B8C6D6"
+  },
+  "ingredient": {
+    "item": "barelytinkered:damascus_steel_ingot"
+  },
+  "craftable": true,
+  "requires_external_tag": false,
+  "parts": {
+    "head": {
+      "durability": 1240,
+      "mining_speed": 8.8,
+      "mining_level": "minecraft:diamond",
+      "attack_damage": 4.6,
+      "attack_speed": 0.05,
+      "traits": [
+        {
+          "id": "barelytinkered:sharp",
+          "level": 1
+        }
+      ]
+    },
+    "handle": {
+      "durability_multiplier": 1.22,
+      "mining_speed_multiplier": 1.08,
+      "attack_speed_multiplier": 0.95,
+      "traits": [
+        {
+          "id": "barelytinkered:tempered",
+          "level": 1
+        }
+      ]
+    },
+    "binding": {
+      "durability_flat": 110,
+      "upgrade_slots": 1,
+      "traits": [
+        {
+          "id": "barelytinkered:reinforced",
+          "level": 1
+        }
+      ]
+    },
+    "armor_plate": {
+      "durability_multiplier": 1.35,
+      "armor": 3.6,
+      "toughness": 2.8,
+      "knockback_resistance": 0.12,
+      "traits": [
+        {
+          "id": "barelytinkered:bulwark",
+          "level": 1
+        }
+      ]
+    }
+  }
+}

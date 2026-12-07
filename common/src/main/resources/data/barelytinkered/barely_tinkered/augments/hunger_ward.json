@@ -1,0 +1,29 @@
+{
+  "id": "barelytinkered:hunger_ward",
+  "display_item": "barelytinkered:augment_hunger_ward",
+  "max_level": 3,
+  "slot_cost_per_level": 1,
+  "applicable_categories": [
+    "barelytinkered:chestplate",
+    "barelytinkered:leggings",
+    "barelytinkered:boots"
+  ],
+  "incompatible_with": [],
+  "effect": {
+    "type": "barelytinkered:slow_hunger",
+    "levels": [
+      {
+        "level": 1,
+        "saturation_per_pulse": 0.15
+      },
+      {
+        "level": 2,
+        "saturation_per_pulse": 0.3
+      },
+      {
+        "level": 3,
+        "saturation_per_pulse": 0.5
+      }
+    ]
+  }
+}

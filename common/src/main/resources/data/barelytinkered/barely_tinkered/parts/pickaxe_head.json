@@ -1,0 +1,14 @@
+{
+  "id": "barelytinkered:pickaxe_head",
+  "station": "forging_anvil",
+  "category": "head",
+  "material_cost": 3,
+  "render_layer": 2,
+  "stat_weights": {
+    "durability": 1.0,
+    "mining_speed": 1.0,
+    "attack_damage": 1.0,
+    "attack_speed": 1.0
+  },
+  "base_upgrade_slots": 3
+}

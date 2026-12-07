@@ -1,0 +1,36 @@
+{
+  "id": "barelytinkered:string",
+  "tier": 1,
+  "color_palette": {
+    "shadow": "#7A7A76",
+    "primary": "#D4D2CC",
+    "highlight": "#FFFFFF"
+  },
+  "ingredient": {
+    "item": "minecraft:string"
+  },
+  "craftable": true,
+  "parts": {
+    "binding": {
+      "durability_flat": 35,
+      "draw_speed": 0.9,
+      "projectile_velocity": 1.05,
+      "traits": [
+        {
+          "id": "barelytinkered:flexible",
+          "level": 1
+        }
+      ]
+    },
+    "armor_lining": {
+      "durability_flat": 40,
+      "projectile_reduction": 0.04,
+      "traits": [
+        {
+          "id": "barelytinkered:lightweight",
+          "level": 1
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "barelytinkered:helmet_core",
+  "station": "forging_anvil",
+  "category": "armor_core",
+  "material_cost": 3,
+  "render_layer": 1,
+  "stat_weights": {
+    "durability": 1.1,
+    "armor": 0.65,
+    "toughness": 0.7
+  },
+  "armor_slot": "head",
+  "base_upgrade_slots": 3
+}

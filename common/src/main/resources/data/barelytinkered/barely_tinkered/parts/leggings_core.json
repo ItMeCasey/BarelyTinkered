@@ -1,0 +1,14 @@
+{
+  "id": "barelytinkered:leggings_core",
+  "station": "forging_anvil",
+  "category": "armor_core",
+  "material_cost": 4,
+  "render_layer": 1,
+  "stat_weights": {
+    "durability": 1.4,
+    "armor": 0.85,
+    "toughness": 0.85
+  },
+  "armor_slot": "legs",
+  "base_upgrade_slots": 3
+}

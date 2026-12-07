@@ -1,0 +1,17 @@
+{
+  "id": "modulargear:heavy_plate",
+  "category": "head",
+  "material_cost": 4,
+  "render_layer": 2,
+  "stat_weights": {
+    "durability": 2.2,
+    "mining_speed": 0.45,
+    "attack_damage": 1.6,
+    "attack_speed": -0.45
+  },
+  "innate_properties": {
+    "native_aoe_width": 3,
+    "native_aoe_height": 3,
+    "native_aoe_depth": 1
+  }
+}

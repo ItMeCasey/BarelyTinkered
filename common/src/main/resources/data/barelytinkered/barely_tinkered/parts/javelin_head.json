@@ -1,0 +1,14 @@
+{
+  "id": "barelytinkered:javelin_head",
+  "station": "forging_anvil",
+  "category": "projectile_tip",
+  "material_cost": 2,
+  "render_layer": 2,
+  "stat_weights": {
+    "durability": 1.0,
+    "mining_speed": 0.4,
+    "attack_damage": 1.4,
+    "attack_speed": -0.1
+  },
+  "base_upgrade_slots": 2
+}

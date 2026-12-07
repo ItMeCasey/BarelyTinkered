@@ -1,0 +1,13 @@
+{
+  "id": "barelytinkered:flight_core",
+  "display_item": "barelytinkered:augment_flight_core",
+  "max_level": 1,
+  "slot_cost_per_level": 3,
+  "applicable_categories": [
+    "barelytinkered:chestplate"
+  ],
+  "incompatible_with": [],
+  "effect": {
+    "type": "barelytinkered:creative_flight"
+  }
+}

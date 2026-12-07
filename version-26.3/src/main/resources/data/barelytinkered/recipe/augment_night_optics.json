@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:golden_carrot",
+    "minecraft:glow_ink_sac",
+    "minecraft:glass_pane"
+  ],
+  "result": {
+    "id": "barelytinkered:augment_night_optics",
+    "count": 1
+  }
+}

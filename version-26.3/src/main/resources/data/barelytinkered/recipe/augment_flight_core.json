@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SNS",
+    "TEH",
+    "BCB"
+  ],
+  "key": {
+    "S": "minecraft:nether_star",
+    "N": "minecraft:netherite_block",
+    "T": "minecraft:totem_of_undying",
+    "E": "minecraft:elytra",
+    "H": "minecraft:heart_of_the_sea",
+    "B": "minecraft:beacon",
+    "C": "minecraft:end_crystal"
+  },
+  "result": {
+    "id": "barelytinkered:augment_flight_core",
+    "count": 1
+  }
+}

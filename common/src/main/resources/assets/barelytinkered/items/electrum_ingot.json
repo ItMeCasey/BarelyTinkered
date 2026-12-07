@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "barelytinkered:item/electrum_ingot",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 16769878
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:blaze_powder",
+    "minecraft:magma_cream",
+    "minecraft:copper_ingot"
+  ],
+  "result": {
+    "id": "barelytinkered:augment_thermal_core",
+    "count": 1
+  }
+}

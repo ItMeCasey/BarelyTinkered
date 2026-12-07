@@ -1,0 +1,17 @@
+{
+  "id": "barelytinkered:silken_mesh",
+  "display_item": "barelytinkered:augment_silken_mesh",
+  "max_level": 1,
+  "slot_cost_per_level": 2,
+  "applicable_categories": [
+    "barelytinkered:harvest_tools"
+  ],
+  "incompatible_with": [
+    "barelytinkered:prospector_lens",
+    "barelytinkered:thermal_core"
+  ],
+  "effect": {
+    "type": "barelytinkered:silk_touch",
+    "enchantment_equivalent": "minecraft:silk_touch"
+  }
+}

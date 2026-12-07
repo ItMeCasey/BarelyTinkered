@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:redstone_block",
+    "minecraft:copper_ingot",
+    "minecraft:feather"
+  ],
+  "result": {
+    "id": "barelytinkered:augment_kinetic_capacitor",
+    "count": 1
+  }
+}

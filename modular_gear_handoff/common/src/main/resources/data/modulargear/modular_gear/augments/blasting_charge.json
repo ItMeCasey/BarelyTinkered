@@ -1,0 +1,28 @@
+{
+  "id": "modulargear:blasting_charge",
+  "display_item": "modulargear:augment_blasting_charge",
+  "max_level": 3,
+  "slot_cost_per_level": 1,
+  "applicable_categories": [
+    "modulargear:pickaxe",
+    "modulargear:shovel"
+  ],
+  "incompatible_with": [
+    "modulargear:vein_resonator"
+  ],
+  "effect": {
+    "type": "modulargear:aoe_mining",
+    "levels": [
+      { "level": 1, "width": 3, "height": 3, "depth": 1, "mining_speed_multiplier": 0.75 },
+      { "level": 2, "width": 3, "height": 3, "depth": 2, "mining_speed_multiplier": 0.65 },
+      { "level": 3, "width": 5, "height": 5, "depth": 1, "mining_speed_multiplier": 0.55 }
+    ]
+  },
+  "recipe": {
+    "ingredients": [
+      { "item": "minecraft:tnt" },
+      { "tag": "c:ingots/copper" },
+      { "item": "minecraft:redstone" }
+    ]
+  }
+}

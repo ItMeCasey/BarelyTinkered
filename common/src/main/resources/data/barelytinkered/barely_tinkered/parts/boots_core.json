@@ -1,0 +1,14 @@
+{
+  "id": "barelytinkered:boots_core",
+  "station": "forging_anvil",
+  "category": "armor_core",
+  "material_cost": 3,
+  "render_layer": 1,
+  "stat_weights": {
+    "durability": 1.15,
+    "armor": 0.6,
+    "toughness": 0.65
+  },
+  "armor_slot": "feet",
+  "base_upgrade_slots": 3
+}

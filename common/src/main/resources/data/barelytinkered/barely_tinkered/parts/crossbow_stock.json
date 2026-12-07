@@ -1,0 +1,12 @@
+{
+  "id": "barelytinkered:crossbow_stock",
+  "station": "part_bench",
+  "category": "crossbow_stock",
+  "material_cost": 3,
+  "render_layer": 0,
+  "stat_weights": {
+    "durability": 1.2,
+    "attack_damage": 0.6
+  },
+  "base_upgrade_slots": 3
+}

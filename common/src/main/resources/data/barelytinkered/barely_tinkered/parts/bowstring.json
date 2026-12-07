@@ -1,0 +1,11 @@
+{
+  "id": "barelytinkered:bowstring",
+  "station": "sewing_machine",
+  "category": "bowstring",
+  "material_cost": 2,
+  "render_layer": 3,
+  "stat_weights": {
+    "durability": 0.8,
+    "attack_damage": 0.4
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "barelytinkered:kinetic_capacitor",
+  "display_item": "barelytinkered:augment_kinetic_capacitor",
+  "max_level": 2,
+  "slot_cost_per_level": 1,
+  "applicable_categories": [
+    "barelytinkered:melee_weapons",
+    "barelytinkered:ranged_weapons",
+    "barelytinkered:throwable_weapons",
+    "barelytinkered:boots"
+  ],
+  "incompatible_with": [],
+  "effect": {
+    "type": "barelytinkered:kinetic_boost"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "barelytinkered:armor_lining",
+  "station": "sewing_machine",
+  "category": "armor_lining",
+  "material_cost": 2,
+  "render_layer": 0,
+  "stat_weights": {
+    "durability": 0.9,
+    "armor": 0.2,
+    "toughness": 0.1
+  }
+}

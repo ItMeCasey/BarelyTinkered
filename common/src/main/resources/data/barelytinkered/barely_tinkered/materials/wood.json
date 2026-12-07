@@ -1,0 +1,50 @@
+{
+  "id": "barelytinkered:wood",
+  "tier": 1,
+  "color_palette": {
+    "shadow": "#4B341E",
+    "primary": "#8B6239",
+    "highlight": "#C49562"
+  },
+  "ingredient": {
+    "tag": "minecraft:planks"
+  },
+  "craftable": true,
+  "parts": {
+    "head": {
+      "durability": 80,
+      "mining_speed": 2.5,
+      "mining_level": "minecraft:wood",
+      "attack_damage": 1.0,
+      "attack_speed": 0.1,
+      "traits": [
+        {
+          "id": "barelytinkered:lightweight",
+          "level": 1
+        }
+      ]
+    },
+    "handle": {
+      "durability_multiplier": 1.0,
+      "mining_speed_multiplier": 1.05,
+      "attack_speed_multiplier": 1.05,
+      "draw_speed": 0.95,
+      "projectile_velocity": 1.0,
+      "traits": [
+        {
+          "id": "barelytinkered:lightweight",
+          "level": 1
+        }
+      ]
+    },
+    "binding": {
+      "durability_flat": 25,
+      "traits": [
+        {
+          "id": "barelytinkered:flexible",
+          "level": 1
+        }
+      ]
+    }
+  }
+}

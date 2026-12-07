@@ -1,0 +1,62 @@
+{
+  "id": "barelytinkered:brass",
+  "tier": 2,
+  "color_palette": {
+    "shadow": "#584316",
+    "primary": "#C89B32",
+    "highlight": "#F5D976"
+  },
+  "ingredient": {
+    "tag": "c:ingots/brass"
+  },
+  "craftable": true,
+  "requires_external_tag": false,
+  "parts": {
+    "head": {
+      "durability": 360,
+      "mining_speed": 7.2,
+      "mining_level": "minecraft:iron",
+      "attack_damage": 2.9,
+      "attack_speed": 0.1,
+      "traits": [
+        {
+          "id": "barelytinkered:lightweight",
+          "level": 1
+        }
+      ]
+    },
+    "handle": {
+      "durability_multiplier": 1.06,
+      "mining_speed_multiplier": 1.0,
+      "attack_speed_multiplier": 0.98,
+      "traits": [
+        {
+          "id": "barelytinkered:flexible",
+          "level": 1
+        }
+      ]
+    },
+    "binding": {
+      "durability_flat": 70,
+      "upgrade_slots": 0,
+      "traits": [
+        {
+          "id": "barelytinkered:insulated",
+          "level": 1
+        }
+      ]
+    },
+    "armor_plate": {
+      "durability_multiplier": 1.15,
+      "armor": 2.2,
+      "toughness": 0.5,
+      "knockback_resistance": 0.0,
+      "traits": [
+        {
+          "id": "barelytinkered:padded",
+          "level": 1
+        }
+      ]
+    }
+  }
+}

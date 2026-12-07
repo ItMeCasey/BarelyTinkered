@@ -1,0 +1,29 @@
+{
+  "id": "barelytinkered:vein_resonator",
+  "display_item": "barelytinkered:augment_vein_resonator",
+  "max_level": 3,
+  "slot_cost_per_level": 1,
+  "applicable_categories": [
+    "barelytinkered:harvest_tools"
+  ],
+  "incompatible_with": [
+    "barelytinkered:blasting_charge"
+  ],
+  "effect": {
+    "type": "barelytinkered:vein_mining",
+    "levels": [
+      {
+        "level": 1,
+        "max_blocks": 12
+      },
+      {
+        "level": 2,
+        "max_blocks": 24
+      },
+      {
+        "level": 3,
+        "max_blocks": 40
+      }
+    ]
+  }
+}

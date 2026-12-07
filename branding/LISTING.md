@@ -1,0 +1,30 @@
+# CurseForge listing: Barely Tinkered
+
+| Field | Value |
+|---|---|
+| Name | Barely Tinkered |
+| Slug | barelytinkered |
+| Class / category | Mods; Tools and Armor (or Utility and QoL) |
+| License | MIT |
+| Environment | Client and Server (needed on both) |
+| Project id | not created yet (set `PROJECT_ID` in `.github/scripts/publish_curseforge.py`) |
+| Logo | `branding/icon/icon_512.png` |
+| Summary (max 250) | Build tools, weapons, ranged weapons, ammo and armor from parts made of different materials, at four crafting stations, then socket augments for extra abilities. |
+| Description | `curseforge/DESCRIPTION.md` (Markdown; no install or testing sections) |
+| Game versions | Minecraft 26.2 (Forge, NeoForge) |
+
+## Gallery
+
+| File | Use |
+|---|---|
+| `branding/banners/banner.png` | description header |
+| `branding/banners/social.png` | social preview (GitHub Settings, Social preview) |
+| `art/stations/previews/` | station art |
+
+## Checklist
+
+- [ ] Project created, id recorded
+- [ ] `CURSEFORGE_TOKEN` repository secret set
+- [ ] Dry run of `publish_curseforge.py` checked
+- [ ] First release tagged `v2026.12.1` (only when Casey says)
+- Modrinth is deliberately not used.

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:pufferfish",
+    "minecraft:glass_bottle",
+    "minecraft:copper_ingot"
+  ],
+  "result": {
+    "id": "barelytinkered:augment_aquatic_lung",
+    "count": 1
+  }
+}

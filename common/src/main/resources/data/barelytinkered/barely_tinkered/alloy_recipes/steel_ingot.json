@@ -1,0 +1,18 @@
+{
+  "id": "barelytinkered:steel_ingot",
+  "result_item": "barelytinkered:steel_ingot",
+  "result_count": 2,
+  "result_material": "barelytinkered:steel",
+  "inputs": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 2
+    },
+    {
+      "tag": "minecraft:coals",
+      "count": 2
+    }
+  ],
+  "requires_flux": true,
+  "hammer_damage": 3
+}
