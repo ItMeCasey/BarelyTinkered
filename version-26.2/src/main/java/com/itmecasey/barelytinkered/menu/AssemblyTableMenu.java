@@ -96,6 +96,7 @@ public class AssemblyTableMenu extends BaseStationMenu {
 
             @Override
             public void onTake(Player player, ItemStack taken) {
+                com.itmecasey.barelytinkered.data.TinkerSounds.play(player, com.itmecasey.barelytinkered.data.TinkerSounds.ASSEMBLY_TABLE);
                 String scriptMode = switch (activeMode) {
                     case MODE_SOCKET -> "socket";
                     case MODE_REPAIR -> "repair";

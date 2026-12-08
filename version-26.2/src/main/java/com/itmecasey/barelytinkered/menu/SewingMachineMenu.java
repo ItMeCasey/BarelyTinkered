@@ -82,6 +82,7 @@ public class SewingMachineMenu extends BaseStationMenu {
         this.addSlot(new Slot(resultContainer, 0, 144, 34) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
             @Override public void onTake(Player player, ItemStack taken) {
+                com.itmecasey.barelytinkered.data.TinkerSounds.play(player, com.itmecasey.barelytinkered.data.TinkerSounds.SEWING_MACHINE);
                 consumeCraft();
                 com.itmecasey.barelytinkered.script.ScriptHooks.partCrafted(player, "sewing_machine", taken);
                 super.onTake(player, taken);

@@ -73,6 +73,7 @@ public class PartBenchMenu extends BaseStationMenu {
 
             @Override
             public void onTake(Player player, ItemStack taken) {
+                com.itmecasey.barelytinkered.data.TinkerSounds.play(player, com.itmecasey.barelytinkered.data.TinkerSounds.PART_BENCH);
                 consumeCraft();
                 com.itmecasey.barelytinkered.script.ScriptHooks.partCrafted(player, "part_bench", taken);
                 super.onTake(player, taken);

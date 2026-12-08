@@ -95,6 +95,7 @@ public class ForgingAnvilMenu extends BaseStationMenu {
         this.addSlot(new Slot(resultContainer, 0, 144, 34) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
             @Override public void onTake(Player player, ItemStack taken) {
+                com.itmecasey.barelytinkered.data.TinkerSounds.play(player, com.itmecasey.barelytinkered.data.TinkerSounds.FORGING_ANVIL);
                 consumeCraft();
                 com.itmecasey.barelytinkered.script.ScriptHooks.partCrafted(player, "forging_anvil", taken);
                 super.onTake(player, taken);

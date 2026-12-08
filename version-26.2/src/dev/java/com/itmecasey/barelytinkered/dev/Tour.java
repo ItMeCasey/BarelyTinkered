@@ -758,6 +758,22 @@ public final class Tour {
 
     /** Screens with titles, the assembly list and ghosts, and real client shift-clicks into inputs and out of outputs. */
     private static void guiTour(MinecraftServer server) throws Exception {
+        for (String id : new String[] { "station.forging_anvil.craft", "station.sewing_machine.craft", "station.part_bench.craft", "station.assembly_table.craft" }) {
+            Object[] found = new Object[1];
+            onClient(() -> {
+                try {
+                    var key = net.minecraft.resources.Identifier.fromNamespaceAndPath("barelytinkered", id);
+                    for (Method m : mc.getSoundManager().getClass().getMethods()) {
+                        if (m.getName().equals("getSoundEvent") && m.getParameterCount() == 1) {
+                            found[0] = m.invoke(mc.getSoundManager(), key);
+                        }
+                    }
+                } catch (ReflectiveOperationException e) {
+                    log("SOUND lookup failed " + e);
+                }
+            });
+            log("SOUND " + id + " loaded=" + (found[0] != null));
+        }
         onServer(server, player -> {
             player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
             player.getInventory().setItem(0, new ItemStack(ModContent.item("steel_ingot"), 16));
