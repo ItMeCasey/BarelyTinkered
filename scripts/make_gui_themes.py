@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Modern station GUIs in three themes (dark, medium, light): thin borders, flat panels, slim result rings, square corners.
+"""Modern station GUIs in three themes (dark, medium, light): a flat look (fills and 1 pixel borders, no bevels or shading), slim result rings, square corners.
 
   python scripts/make_gui_themes.py            # writes art/gui_themes/<theme>/<station>.png and the preview boards
 
@@ -65,14 +65,11 @@ def cut_box(d, x0, y0, x1, y1, fill, edge, cut=0):
 
 
 def slot(d, th, sx, sy, tint=None):
-    """An inset 18 x 18 slot around the 16 x 16 item area at sx, sy."""
+    """A flat 18 x 18 slot around the 16 x 16 item area at sx, sy: a fill and a 1 pixel border, no bevel or shading."""
     x0, y0 = sx - 1, sy - 1
     fill = th["slot"] if tint is None else mix(th["slot"], tint, 0.16)
     rect(d, x0, y0, x0 + 17, y0 + 17, th["slot_lo"])
-    rect(d, x0 + 1, y0 + 1, x0 + 17, y0 + 17, th["slot_hi"])
     rect(d, x0 + 1, y0 + 1, x0 + 16, y0 + 16, fill)
-    rect(d, x0 + 1, y0 + 1, x0 + 16, y0 + 1, mix(fill, th["slot_lo"], 0.55))
-    rect(d, x0 + 1, y0 + 1, x0 + 1, y0 + 16, mix(fill, th["slot_lo"], 0.55))
 
 
 def ring_slot(d, th, sx, sy, acc):
@@ -106,7 +103,6 @@ def window(th, w, h):
     im = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     cut_box(d, 0, 0, w - 1, h - 1, th["bg"], th["edge"], cut=3)
-    d.line((4, 1, w - 5, 1), fill=th["hi"] + (255,))          # a light top edge
     return im, d
 
 
@@ -144,7 +140,6 @@ def assembly_texture(theme):
     acc = accent("assembly_table", th)
     im, d = window(th, 176, 184)
     cut_box(d, 0, 0, 175, 183, th["bg"], th["edge"], cut=3)
-    d.line((4, 1, 171, 1), fill=th["hi"] + (255,))
     panel(d, th, 7, 26, 168, 98)
     for sx, sy in INPUTS["assembly_table"]:
         slot(d, th, sx, sy)
