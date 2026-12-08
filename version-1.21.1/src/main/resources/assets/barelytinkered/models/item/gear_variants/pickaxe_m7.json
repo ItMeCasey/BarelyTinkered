@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "barelytinkered:item/gear/pickaxe/0_pickaxe__handle",
+    "layer1": "barelytinkered:item/gear/pickaxe/1_pickaxe__head",
+    "layer2": "barelytinkered:item/gear/pickaxe/2_pickaxe__binding"
+  }
+}

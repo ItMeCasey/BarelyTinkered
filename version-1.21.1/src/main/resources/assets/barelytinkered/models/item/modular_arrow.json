@@ -1,0 +1,50 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "barelytinkered:item/gear/arrow/0_ammo__arrow_shaft"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "barelytinkered:item/gear_variants/arrow_m1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "barelytinkered:item/gear_variants/arrow_m2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "barelytinkered:item/gear_variants/arrow_m3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4
+      },
+      "model": "barelytinkered:item/gear_variants/arrow_m4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 5
+      },
+      "model": "barelytinkered:item/gear_variants/arrow_m5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 6
+      },
+      "model": "barelytinkered:item/gear_variants/arrow_m6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7
+      },
+      "model": "barelytinkered:item/gear_variants/arrow_m7"
+    }
+  ]
+}

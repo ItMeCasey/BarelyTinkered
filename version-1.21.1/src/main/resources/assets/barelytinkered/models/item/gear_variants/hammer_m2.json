@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "barelytinkered:item/gear/hammer/1_sledge_hammer__back",
+    "layer1": "barelytinkered:item/gear/hammer/2_sledge_hammer__head",
+    "layer2": "barelytinkered:item/gear/hammer/3_sledge_hammer__front"
+  }
+}

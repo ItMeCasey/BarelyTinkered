@@ -16,4 +16,4 @@ scratch-*
 __pycache__/
 
 **/.integration-cache/
-neoforge-26.2/devlibs/
+**/devlibs/

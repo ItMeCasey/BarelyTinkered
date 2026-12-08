@@ -79,5 +79,44 @@ dependencies {
     testImplementation "org.junit.jupiter:junit-jupiter"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
     testImplementation "com.google.code.gson:gson:2.11.0"
+    testImplementation "org.slf4j:slf4j-api:2.0.16"
 }
+// version-1.21.1 resources come first and win over the shared ones of the same path
+tasks.withType(ProcessResources).configureEach { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
 tasks.withType(Test).configureEach { useJUnitPlatform() }
+
+// --- Optional recipe viewers (BEI, JEI): compile-only, loaded by the viewer itself when it is installed ---
+// -PdevMods=bei,jei (or all) adds those mods to the dev client; BEI jars go in devlibs/. There is no REI for Forge 1.21.1.
+def imcUser = System.getenv("IMC_MAVEN_USER") ?: project.findProperty("imcMavenUser")
+def imcPass = System.getenv("IMC_MAVEN_PASSWORD") ?: project.findProperty("imcMavenPassword")
+repositories {
+    if (imcUser && imcPass) {
+        maven {
+            name = 'ItMeCasey Maven'
+            url = 'https://itmecasey.com/maven'
+            credentials { username = imcUser; password = imcPass }
+        }
+    }
+    maven { name = 'Cursemaven (fallback)'; url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+}
+def devMods = (project.findProperty("devMods") ?: "").toString().split(",").collect { it.trim() }
+dependencies {
+    if (imcUser && imcPass) {
+        compileOnly "com.itmecasey:bei-api:1.21.1-forge-2026.11.7"
+    } else {
+        compileOnly files('libs/bei-api-1.21.1-forge-2026.11.7.jar')
+    }
+    compileOnly fg.deobf("curse.maven:jei-238222:9393325")
+    if (devMods.contains("jei") || devMods.contains("all")) runtimeOnly fg.deobf("curse.maven:jei-238222:9393325")
+    if (devMods.contains("bei") || devMods.contains("all")) {
+        fileTree("devlibs").matching { include "*.jar" }.each { f -> if (f.name.startsWith("bei-")) runtimeOnly files(f) }
+    }
+}
+sourceSets.main.java.srcDir '../version-1.21.1/src/jei/java'
+
+// -PmodjsJar=<path> adds a ModJS jar to the dev client or server.
+if (project.hasProperty('modjsJar')) {
+    dependencies {
+        runtimeOnly files(project.property('modjsJar'))
+    }
+}

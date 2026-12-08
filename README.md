@@ -21,7 +21,7 @@ Modular tools, weapons, ranged weapons, ammo and armor. Every piece is built fro
 | `neoforge-<mc>/`, `forge-<mc>/` | the loader entry points and Gradle builds |
 | `scripts/` | generators for data, art and the headless server check |
 
-Builds exist for NeoForge and Forge 26.2. Progress is tracked in `PROJECT_STATUS.md`.
+Builds exist for NeoForge and Forge on Minecraft 1.21.1, 26.1.2, 26.2 and 26.3. Progress is tracked in `PROJECT_STATUS.md`.
 
 ## Credits and licenses
 

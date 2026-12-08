@@ -95,3 +95,10 @@ dependencies {
         fileTree("devlibs").matching { include "*.jar" }.each { f -> if (f.name.startsWith("bei-")) runtimeOnly files(f) }
     }
 }
+
+// -PmodjsJar=<path> adds a ModJS jar to the dev client or server (used to check the BarelyTinkered script global).
+if (project.hasProperty('modjsJar')) {
+    dependencies {
+        runtimeOnly files(project.property('modjsJar'))
+    }
+}

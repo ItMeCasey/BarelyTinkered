@@ -2,7 +2,7 @@
 
 ## 2026.12.1
 
-First release (Minecraft 26.2, NeoForge and Forge).
+First release (Minecraft 1.21.1, 26.1.2, 26.2 and 26.3, NeoForge and Forge).
 
 - Four crafting stations and 31 parts across 19 materials.
 - 19 gear types built at the Assembly Table, with stats from the parts' materials.

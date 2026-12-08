@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "barelytinkered:item/gear/bolt/2_bolt_feather"
+  }
+}

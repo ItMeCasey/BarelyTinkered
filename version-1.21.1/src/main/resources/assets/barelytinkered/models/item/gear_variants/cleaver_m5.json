@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "barelytinkered:item/gear/cleaver/0_cleaver__handle",
+    "layer1": "barelytinkered:item/gear/cleaver/2_cleaver__guard"
+  }
+}

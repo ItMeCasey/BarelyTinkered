@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "barelytinkered:item/gear/scimitar/0_sword__handle",
+    "layer1": "barelytinkered:item/gear/scimitar/1_scimitar_blade",
+    "layer2": "barelytinkered:item/gear/scimitar/2_sword__guard"
+  }
+}

@@ -74,5 +74,64 @@ dependencies {
     testImplementation "org.junit.jupiter:junit-jupiter"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
     testImplementation "com.google.code.gson:gson:2.11.0"
+    testImplementation "org.slf4j:slf4j-api:2.0.16"
 }
+// version-1.21.1 resources come first and win over the shared ones of the same path
+tasks.withType(ProcessResources).configureEach { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
 tasks.withType(Test).configureEach { useJUnitPlatform() }
+
+// --- Optional recipe viewers (BEI, JEI, REI): compile-only, loaded by the viewer itself when it is installed ---
+// -PdevMods=bei,jei,rei (or all) adds those mods to the dev client; BEI jars go in devlibs/.
+def imcUser = System.getenv("IMC_MAVEN_USER") ?: project.findProperty("imcMavenUser")
+def imcPass = System.getenv("IMC_MAVEN_PASSWORD") ?: project.findProperty("imcMavenPassword")
+repositories {
+    if (imcUser && imcPass) {
+        maven {
+            name = 'ItMeCasey Maven'
+            url = 'https://itmecasey.com/maven'
+            credentials { username = imcUser; password = imcPass }
+        }
+    }
+    maven { name = 'Cursemaven (fallback)'; url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+    maven { name = 'Shedaniel'; url = 'https://maven.shedaniel.me'; content { includeGroup 'me.shedaniel.cloth' } }
+}
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+def devMods = (project.findProperty("devMods") ?: "").toString().split(",").collect { it.trim() }
+dependencies {
+    if (imcUser && imcPass) {
+        compileOnly "com.itmecasey:bei-api:1.21.1-neoforge-2026.11.7"
+    } else {
+        compileOnly files('libs/bei-api-1.21.1-neoforge-2026.11.7.jar')
+    }
+    compileOnly "curse.maven:jei-238222:9393327"
+    if (devMods.contains("jei") || devMods.contains("all")) localRuntime "curse.maven:jei-238222:9393327"
+    compileOnly "curse.maven:roughly-enough-items-310111:6199140"
+    if (devMods.contains("rei") || devMods.contains("all")) localRuntime "curse.maven:roughly-enough-items-310111:6199140"
+    compileOnly "me.shedaniel.cloth:basic-math:0.6.1"
+    compileOnly "curse.maven:architectury-api-419699:8492726"
+    if (devMods.contains("rei") || devMods.contains("all")) localRuntime "curse.maven:architectury-api-419699:8492726"
+    if (devMods.contains("rei") || devMods.contains("all")) localRuntime "curse.maven:cloth-config-348521:5729127"
+    if (devMods.contains("bei") || devMods.contains("all")) {
+        fileTree("devlibs").matching { include "*.jar" }.each { f -> if (f.name.startsWith("bei-")) runtimeOnly files(f) }
+    }
+}
+// -PdevMods=kubejs adds KubeJS (and the Rhino and Architectury mods it needs) to the dev client, for checking the KubeJS bridge
+dependencies {
+    if (devMods.contains("kubejs")) {
+        localRuntime "curse.maven:kubejs-238086:9396059"
+        localRuntime "curse.maven:rhino-416294:8463898"
+        localRuntime "curse.maven:architectury-api-419699:9608861"
+    }
+}
+sourceSets.main.java.srcDir '../version-1.21.1/src/jei/java'
+sourceSets.main.java.srcDir '../version-1.21.1/src/rei/java'
+
+// -PmodjsJar=<path> adds a ModJS jar to the dev client or server.
+if (project.hasProperty('modjsJar')) {
+    dependencies {
+        localRuntime files(project.property('modjsJar'))
+    }
+}

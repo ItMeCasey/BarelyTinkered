@@ -1,0 +1,31 @@
+package com.itmecasey.barelytinkered.item;
+
+import com.itmecasey.barelytinkered.data.TinkerStacks;
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+
+/** Represents any crafted modular component (tool head, handle, armor plate, bow limb, etc.). */
+public class ModularPartItem extends Item {
+    public ModularPartItem(Properties properties) {
+        super(properties.stacksTo(16));
+    }
+
+    @Override
+    public Component getName(ItemStack stack) {
+        return TinkerStacks.readPart(stack)
+                .map(p -> TinkerStacks.formatPartName(p.partId(), p.materialId()))
+                .orElseGet(() -> super.getName(stack));
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> out, TooltipFlag flag) {
+        TinkerStacks.readPart(stack).ifPresent(p -> {
+            out.add(Component.literal("Part: " + TinkerStacks.prettyId(p.partId())).withStyle(ChatFormatting.GRAY));
+            out.add(Component.literal("Material: " + TinkerStacks.prettyId(p.materialId())).withStyle(ChatFormatting.AQUA));
+        });
+    }
+}

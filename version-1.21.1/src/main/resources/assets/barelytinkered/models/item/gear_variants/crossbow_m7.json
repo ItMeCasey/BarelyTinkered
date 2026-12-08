@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "barelytinkered:item/gear/crossbow/0_crossbow__body",
+    "layer1": "barelytinkered:item/gear/crossbow/1_crossbow__limb",
+    "layer2": "barelytinkered:item/gear/crossbow/2_crossbow__bowstring"
+  }
+}

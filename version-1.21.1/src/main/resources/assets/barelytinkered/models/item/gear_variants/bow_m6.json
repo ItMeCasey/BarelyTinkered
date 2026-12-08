@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "barelytinkered:item/gear/bow/2_longbow__grip",
+    "layer1": "barelytinkered:item/gear/bow/3_longbow__bowstring"
+  }
+}

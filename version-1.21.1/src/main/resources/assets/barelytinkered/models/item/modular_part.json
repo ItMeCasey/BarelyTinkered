@@ -1,0 +1,194 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "barelytinkered:item/part/pickaxe_head"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "barelytinkered:item/part/armor_lining"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "barelytinkered:item/part/armor_plate"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "barelytinkered:item/part/arrow_shaft"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4
+      },
+      "model": "barelytinkered:item/part/arrow_tip"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 5
+      },
+      "model": "barelytinkered:item/part/axe_blade"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 6
+      },
+      "model": "barelytinkered:item/part/binding_collar"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7
+      },
+      "model": "barelytinkered:item/part/bolt_shaft"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 8
+      },
+      "model": "barelytinkered:item/part/bolt_tip"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 9
+      },
+      "model": "barelytinkered:item/part/boots_core"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10
+      },
+      "model": "barelytinkered:item/part/bow_limb"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 11
+      },
+      "model": "barelytinkered:item/part/bowstring"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 12
+      },
+      "model": "barelytinkered:item/part/chest_core"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 13
+      },
+      "model": "barelytinkered:item/part/cleaver_blade"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 14
+      },
+      "model": "barelytinkered:item/part/crossbow_prod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 15
+      },
+      "model": "barelytinkered:item/part/crossbow_stock"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 16
+      },
+      "model": "barelytinkered:item/part/heavy_plate"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 17
+      },
+      "model": "barelytinkered:item/part/helmet_core"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 18
+      },
+      "model": "barelytinkered:item/part/javelin_head"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 19
+      },
+      "model": "barelytinkered:item/part/leggings_core"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20
+      },
+      "model": "barelytinkered:item/part/long_shaft"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 21
+      },
+      "model": "barelytinkered:item/part/pickaxe_head"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 22
+      },
+      "model": "barelytinkered:item/part/scimitar_blade"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 23
+      },
+      "model": "barelytinkered:item/part/shovel_head"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 24
+      },
+      "model": "barelytinkered:item/part/spear_tip"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 25
+      },
+      "model": "barelytinkered:item/part/sword_blade"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 26
+      },
+      "model": "barelytinkered:item/part/sword_crossguard"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 27
+      },
+      "model": "barelytinkered:item/part/throwing_blade"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 28
+      },
+      "model": "barelytinkered:item/part/throwing_knife_head"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 29
+      },
+      "model": "barelytinkered:item/part/tool_handle"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 30
+      },
+      "model": "barelytinkered:item/part/warhammer_head"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 31
+      },
+      "model": "barelytinkered:item/part/warhammer_heavy_head"
+    }
+  ]
+}

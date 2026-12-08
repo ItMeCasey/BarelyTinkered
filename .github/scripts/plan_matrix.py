@@ -23,8 +23,14 @@ import subprocess
 
 # (layer folder, Java version): identical to the build matrix this repo had before the plan job.
 ALL = [
+    ("neoforge-1.21.1", 21),
+    ("forge-1.21.1", 21),
+    ("neoforge-26.1.2", 25),
+    ("forge-26.1.2", 25),
     ("neoforge-26.2", 25),
     ("forge-26.2", 25),
+    ("neoforge-26.3", 25),
+    ("forge-26.3", 25),
 ]
 LAYERS = [layer for layer, _ in ALL]
 ZERO = "0" * 40

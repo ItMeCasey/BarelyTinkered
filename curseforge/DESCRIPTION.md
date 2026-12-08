@@ -17,7 +17,7 @@ Materials, parts, augments and alloy recipes are datapack JSON. Datapacks and Ku
 
 ## Compatibility
 
-Minecraft 26.2 on NeoForge and Forge. Works with Barely Enough Items, JEI, REI and EMI for recipes, and with KubeJS and ModJS for scripting; none of them is required.
+Minecraft 1.21.1, 26.1.2, 26.2 and 26.3 on NeoForge and Forge. Works with Barely Enough Items on every version, with JEI and REI on NeoForge, and with KubeJS (1.21.1 and 26.1.2 on NeoForge) and ModJS for scripting; none of them is required.
 
 ## FAQ
 

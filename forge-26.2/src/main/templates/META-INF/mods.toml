@@ -22,3 +22,11 @@ mandatory = true
 versionRange = "[26.2,26.9)"
 ordering = "NONE"
 side = "BOTH"
+
+# ModJS reads its startup scripts while it is constructed, so Barely Tinkered must be constructed first for the global to exist.
+[[dependencies.${mod_id}]]
+modId = "modjs"
+mandatory = false
+versionRange = "[0,)"
+ordering = "BEFORE"
+side = "BOTH"

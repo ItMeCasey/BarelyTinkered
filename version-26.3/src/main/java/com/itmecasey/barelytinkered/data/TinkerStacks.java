@@ -1,0 +1,296 @@
+package com.itmecasey.barelytinkered.data;
+
+import com.itmecasey.barelytinkered.BarelyTinkered;
+import com.itmecasey.barelytinkered.ModContent;
+import com.itmecasey.barelytinkered.core.GearInstanceData;
+import com.itmecasey.barelytinkered.core.GearInstanceData.ComputedGearStats;
+import com.itmecasey.barelytinkered.core.GearInstanceData.PartInstance;
+import com.itmecasey.barelytinkered.core.GearStatCalculator;
+import com.itmecasey.barelytinkered.core.GearType;
+import com.itmecasey.barelytinkered.core.TinkerDataRegistry;
+import com.itmecasey.barelytinkered.data.TinkerDataComponents.GearComponentData;
+import com.itmecasey.barelytinkered.data.TinkerDataComponents.PartEntry;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomModelData;
+import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.Tool;
+import net.minecraft.world.item.enchantment.Enchantable;
+import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.level.block.Block;
+
+/** Converts between Minecraft ItemStacks and pure-logic GearInstanceData / PartInstance records. */
+public final class TinkerStacks {
+    private static final Identifier REACH_MOD_ID = Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "telescopic_reach");
+    private static final Identifier ENTITY_REACH_MOD_ID = Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "telescopic_entity_reach");
+    private static final Identifier ARMOR_MOD_ID = Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "modular_armor");
+    private static final Identifier TOUGH_MOD_ID = Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "modular_toughness");
+    private static final Identifier KB_MOD_ID = Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "modular_kb");
+    private static final Identifier SPEED_MOD_ID = Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "modular_speed");
+
+    private TinkerStacks() {}
+
+    public static ItemStack createPartStack(String partId, String materialId) {
+        TinkerDataRegistry.instance().ensureLoadedFromClasspath();
+        ItemStack stack = new ItemStack(ModContent.item("modular_part"));
+        stack.set(TinkerDataComponents.PART_DATA, new PartEntry(partId, materialId));
+        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(shortId(partId)), List.of(tintColor(materialId))));
+        return stack;
+    }
+
+    /**
+     * Color the item models multiply the greyscale layers by: the material's highlight color scaled up until its brightest channel is full,
+     * which keeps the hue but makes the result as bright as the material allows (a dark palette would otherwise give near-black tools).
+     */
+    public static int tintColor(String materialId) {
+        TinkerDataRegistry reg = TinkerDataRegistry.instance();
+        reg.ensureLoadedFromClasspath();
+        int rgb = reg.getMaterial(materialId).map(m -> m.palette().highlightRgb()).orElse(0xFFFFFF);
+        int r = (rgb >> 16) & 0xFF;
+        int g = (rgb >> 8) & 0xFF;
+        int b = rgb & 0xFF;
+        int max = Math.max(1, Math.max(r, Math.max(g, b)));
+        float scale = 255.0F / max;
+        return (Math.min(255, Math.round(r * scale)) << 16) | (Math.min(255, Math.round(g * scale)) << 8) | Math.min(255, Math.round(b * scale));
+    }
+
+    private static String shortId(String id) {
+        int idx = id.indexOf(':');
+        return idx >= 0 ? id.substring(idx + 1) : id;
+    }
+
+    /** The worn model shared by every modular armor piece; its plating and mail layers are dyed with the core's material color. */
+    private static final net.minecraft.resources.ResourceKey<net.minecraft.world.item.equipment.EquipmentAsset> WORN_ARMOR =
+            net.minecraft.resources.ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID, ModContent.id("modular"));
+
+    /** The dye color for worn armor: the material of the armor core part, white when the piece has no core. */
+    private static int armorDyeColor(GearInstanceData gear) {
+        TinkerDataRegistry reg = TinkerDataRegistry.instance();
+        for (PartInstance p : gear.parts()) {
+            var def = reg.getPart(p.partId()).orElse(null);
+            if (def != null && def.category().equals("armor_core")) {
+                return tintColor(p.materialId());
+            }
+        }
+        return 0xFFFFFF;
+    }
+
+    /** Roles a part can play when it is drawn on a finished piece of gear. The index is the position in the stack's custom_model_data. */
+    private static final int ROLE_HANDLE = 0;
+    private static final int ROLE_BINDING = 1;
+    private static final int ROLE_GUARD = 2;
+    private static final int ROLE_HEAD = 3;
+    private static final int ROLE_STRING = 4;
+    private static final int ROLE_FLETCHING = 5;
+    private static final int ROLES = 6;
+
+    /** Which role a part draws as on this gear, by the part's category, or -1 when it has no layer of its own. */
+    private static int roleOf(GearType gear, String category) {
+        return switch (category) {
+            case "handle", "shaft", "crossbow_stock" -> ROLE_HANDLE;
+            case "binding" -> ROLE_BINDING;
+            case "guard" -> ROLE_GUARD;
+            case "head", "blade_or_head", "projectile_tip", "crossbow_prod", "bow_limb", "armor_core" -> ROLE_HEAD;
+            case "bowstring" -> ROLE_STRING;
+            case "armor_lining" -> gear.isAmmo() ? ROLE_FLETCHING : -1;
+            default -> -1;
+        };
+    }
+
+    /**
+     * What the item definition reads to stack the shared part sprites: one string and one tint color per role. The string is the part's id,
+     * which picks that part's sprite; the color is that part's material. The same part therefore looks the same on every tool that uses it.
+     */
+    private static CustomModelData gearModelData(GearInstanceData gear) {
+        TinkerDataRegistry reg = TinkerDataRegistry.instance();
+        String[] ids = new String[ROLES];
+        int[] colors = new int[ROLES];
+        java.util.Arrays.fill(ids, "");
+        java.util.Arrays.fill(colors, 0xFFFFFF);
+        for (PartInstance p : gear.parts()) {
+            var def = reg.getPart(p.partId()).orElse(null);
+            if (def == null) {
+                continue;
+            }
+            int role = roleOf(gear.gearType(), def.category());
+            if (role >= 0 && ids[role].isEmpty()) {
+                ids[role] = shortId(p.partId());
+                colors[role] = tintColor(p.materialId());
+            }
+        }
+        List<Integer> colorList = new ArrayList<>(ROLES);
+        for (int c : colors) {
+            colorList.add(c);
+        }
+        return new CustomModelData(List.of(), List.of(), List.of(ids), colorList);
+    }
+
+    public static Optional<PartInstance> readPart(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return Optional.empty();
+        }
+        PartEntry entry = stack.get(TinkerDataComponents.PART_DATA);
+        if (entry == null) {
+            return Optional.empty();
+        }
+        return Optional.of(new PartInstance(entry.partId(), entry.materialId()));
+    }
+
+    public static ItemStack createGearStack(GearInstanceData gear, int count) {
+        Item item = ModContent.item(gear.gearType().itemId());
+        if (item == null) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack stack = new ItemStack(item, Math.max(1, count));
+        writeGear(stack, gear);
+        return stack;
+    }
+
+    public static Optional<GearInstanceData> readGear(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return Optional.empty();
+        }
+        GearComponentData data = stack.get(TinkerDataComponents.GEAR_DATA);
+        if (data == null || data.parts().isEmpty()) {
+            return Optional.empty();
+        }
+        TinkerDataRegistry registry = TinkerDataRegistry.instance();
+        registry.ensureLoadedFromClasspath();
+        GearType type = GearType.fromItemId(data.gearType());
+        List<PartInstance> parts = data.parts().stream()
+                .map(p -> new PartInstance(p.partId(), p.materialId()))
+                .toList();
+        ComputedGearStats stats = GearStatCalculator.compute(type, parts, data.augments(), registry);
+        int dmg = stack.getOrDefault(DataComponents.DAMAGE, 0);
+        boolean broken = data.broken() || (!type.isAmmo() && dmg >= stats.maxDurability());
+        return Optional.of(new GearInstanceData(type, parts, data.augments(), data.bonusSlots(), dmg, broken, stats));
+    }
+
+    public static void writeGear(ItemStack stack, GearInstanceData gear) {
+        List<PartEntry> entries = gear.parts().stream()
+                .map(p -> new PartEntry(p.partId(), p.materialId()))
+                .toList();
+        stack.set(TinkerDataComponents.GEAR_DATA, new GearComponentData(
+                gear.gearType().itemId(), entries, gear.augments(), gear.bonusSlots(), gear.broken()
+        ));
+
+        GearType type = gear.gearType();
+        ComputedGearStats s = gear.stats();
+        stack.set(DataComponents.CUSTOM_MODEL_DATA, gearModelData(gear));
+        if (!type.isAmmo()) {
+            stack.set(DataComponents.MAX_DAMAGE, Math.max(1, s.maxDurability()));
+            stack.set(DataComponents.DAMAGE, Math.min(gear.damage(), Math.max(1, s.maxDurability())));
+            stack.set(DataComponents.ENCHANTABLE, new Enchantable(15));
+        }
+
+        applyAttributesAndToolComponent(stack, gear);
+    }
+
+    private static void applyAttributesAndToolComponent(ItemStack stack, GearInstanceData gear) {
+        GearType type = gear.gearType();
+        ComputedGearStats s = gear.stats();
+        ItemAttributeModifiers.Builder attrs = ItemAttributeModifiers.builder();
+
+        if (!gear.broken() && !type.isAmmo()) {
+            if (type.isArmor()) {
+                EquipmentSlot slot = armorSlotFor(type);
+                EquipmentSlotGroup group = EquipmentSlotGroup.bySlot(slot);
+                stack.set(DataComponents.EQUIPPABLE, Equippable.builder(slot).setAsset(WORN_ARMOR).build());
+                stack.set(DataComponents.DYED_COLOR, new DyedItemColor(armorDyeColor(gear)));
+                stack.set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.DYED_COLOR, true));
+                if (s.armor() > 0) {
+                    attrs.add(Attributes.ARMOR, new AttributeModifier(ARMOR_MOD_ID, s.armor(), AttributeModifier.Operation.ADD_VALUE), group);
+                }
+                if (s.toughness() > 0) {
+                    attrs.add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(TOUGH_MOD_ID, s.toughness(), AttributeModifier.Operation.ADD_VALUE), group);
+                }
+                if (s.knockbackResistance() > 0) {
+                    attrs.add(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(KB_MOD_ID, s.knockbackResistance(), AttributeModifier.Operation.ADD_VALUE), group);
+                }
+                if (s.movementSpeed() != 0) {
+                    attrs.add(Attributes.MOVEMENT_SPEED, new AttributeModifier(SPEED_MOD_ID, s.movementSpeed(), AttributeModifier.Operation.ADD_MULTIPLIED_BASE), group);
+                }
+            } else {
+                double dmg = Math.max(1.0, s.attackDamage());
+                attrs.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, dmg - 1.0, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
+                attrs.add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, s.attackSpeed(), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
+
+                int reachLevel = gear.augments().getOrDefault("barelytinkered:telescopic_shaft", 0);
+                if (reachLevel > 0) {
+                    attrs.add(Attributes.BLOCK_INTERACTION_RANGE, new AttributeModifier(REACH_MOD_ID, reachLevel, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
+                    attrs.add(Attributes.ENTITY_INTERACTION_RANGE, new AttributeModifier(ENTITY_REACH_MOD_ID, reachLevel * 0.75, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
+                }
+            }
+        }
+        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, attrs.build());
+
+        if (type.isHarvestTool()) {
+            stack.set(DataComponents.TOOL, buildToolComponent(type, s, gear.broken()));
+        }
+    }
+
+    private static Tool buildToolComponent(GearType type, ComputedGearStats s, boolean broken) {
+        if (broken) {
+            return new Tool(List.of(), 1.0F, 1, false);
+        }
+        TagKey<Block> mineable = switch (type) {
+            case AXE -> BlockTags.MINEABLE_WITH_AXE;
+            case SHOVEL -> BlockTags.MINEABLE_WITH_SHOVEL;
+            default -> BlockTags.MINEABLE_WITH_PICKAXE;
+        };
+        TagKey<Block> incorrect = switch (s.miningLevel()) {
+            case 0 -> BlockTags.INCORRECT_FOR_WOODEN_TOOL;
+            case 1 -> BlockTags.INCORRECT_FOR_STONE_TOOL;
+            case 2 -> BlockTags.INCORRECT_FOR_IRON_TOOL;
+            case 3 -> BlockTags.INCORRECT_FOR_DIAMOND_TOOL;
+            default -> BlockTags.INCORRECT_FOR_NETHERITE_TOOL;
+        };
+        var blocks = BuiltInRegistries.BLOCK;
+        List<Tool.Rule> rules = new ArrayList<>();
+        rules.add(Tool.Rule.deniesDrops(blocks.getOrThrow(incorrect)));
+        rules.add(Tool.Rule.minesAndDrops(blocks.getOrThrow(mineable), (float) s.miningSpeed()));
+        return new Tool(rules, 1.0F, 1, true);
+    }
+
+    public static EquipmentSlot armorSlotFor(GearType type) {
+        return switch (type) {
+            case HELMET -> EquipmentSlot.HEAD;
+            case CHESTPLATE -> EquipmentSlot.CHEST;
+            case LEGGINGS -> EquipmentSlot.LEGS;
+            default -> EquipmentSlot.FEET;
+        };
+    }
+
+    public static Component formatPartName(String partId, String materialId) {
+        String p = prettyId(partId);
+        String m = prettyId(materialId);
+        return Component.literal(m + " " + p);
+    }
+
+    public static String prettyId(String id) {
+        String raw = id.contains(":") ? id.substring(id.indexOf(':') + 1) : id;
+        String[] parts = raw.split("_");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < parts.length; i++) {
+            if (parts[i].isEmpty()) continue;
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(Character.toUpperCase(parts[i].charAt(0))).append(parts[i].substring(1));
+        }
+        return sb.toString();
+    }
+}

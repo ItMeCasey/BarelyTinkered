@@ -1,0 +1,50 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "barelytinkered:item/gear/javelin/0_javelin__handle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "barelytinkered:item/gear_variants/javelin_m1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "barelytinkered:item/gear_variants/javelin_m2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "barelytinkered:item/gear_variants/javelin_m3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4
+      },
+      "model": "barelytinkered:item/gear_variants/javelin_m4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 5
+      },
+      "model": "barelytinkered:item/gear_variants/javelin_m5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 6
+      },
+      "model": "barelytinkered:item/gear_variants/javelin_m6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7
+      },
+      "model": "barelytinkered:item/gear_variants/javelin_m7"
+    }
+  ]
+}

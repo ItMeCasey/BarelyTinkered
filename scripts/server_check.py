@@ -18,7 +18,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PORTS = {
-    "neoforge-26.2": 8840, "forge-26.2": 8841,
+    "neoforge-26.2": 8840, "forge-26.2": 8841, "neoforge-26.3": 8842, "forge-26.3": 8843,
+    "neoforge-26.1.2": 8844, "forge-26.1.2": 8845, "neoforge-1.21.1": 8846, "forge-1.21.1": 8847,
 }
 TIMEOUT = 420
 # Real load problems: the loader could not load a mod, or an error names this mod. Netty and log4j probe lines about native

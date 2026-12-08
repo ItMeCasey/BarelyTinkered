@@ -22,3 +22,11 @@ mandatory = true
 versionRange = "[26.3,26.9)"
 ordering = "NONE"
 side = "BOTH"
+
+# ModJS scripts read the BarelyTinkered global while ModJS loads, so this mod is constructed first.
+[[dependencies.${mod_id}]]
+modId = "modjs"
+mandatory = false
+versionRange = "[0,)"
+ordering = "BEFORE"
+side = "BOTH"

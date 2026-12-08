@@ -8,7 +8,7 @@ The global `BarelyTinkered` is available in startup and server scripts. Register
 
 ## KubeJS
 
-Barely Tinkered writes `kubejs/startup_scripts/barelytinkered.js` once, which sets `global.BarelyTinkered`. An existing file is never overwritten. Recipes and definitions are datapack JSON, so KubeJS can also change them the usual way. KubeJS has no Minecraft 26.2 build yet, so on 26.2 the datapack route is the one in use.
+Barely Tinkered writes `kubejs/startup_scripts/barelytinkered.js` once, which sets `global.BarelyTinkered`. An existing file is never overwritten. Recipes and definitions are datapack JSON, so KubeJS can also change them the usual way. KubeJS has no Minecraft 26.2 or 26.3 build yet, so there the datapack route is the one in use; the bridge was run against KubeJS on NeoForge 1.21.1 and 26.1.2. ModJS was checked on both loaders.
 
 ## Example
 

@@ -1,13 +1,13 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-07
-Summary: Barely Tinkered 2026.12.1 is built for NeoForge and Forge 26.2 (stations, gear, armor, augments, drops, viewers and scripting checked in real clients and servers); the 26.1.2, 26.3 and 1.21.1 ports and a first release are not started.
+Updated: 2026-12-08
+Summary: Barely Tinkered 2026.12.1 is built for NeoForge and Forge 26.2 (stations, gear, armor, augments, drops, viewers and scripting checked in real clients and servers); the 1.21.1, 26.1.2 and 26.3 ports on both loaders are built and checked in real clients and servers; the first release waits for Casey.
 Spend: none extra (Pixellab subscription generations used for art: 22 of the cycle allowance, 43 left until 2026-12-15)
 
 ## Foundation
 - [x] Handoff brief and PLAN.md written (w:2)
 - [x] Eight Gradle modules scaffolded (1.21.1, 26.1.2, 26.2, 26.3 on Forge and NeoForge) with metadata templates (w:2)
-- [~] Git repository initialized (nothing committed); CI build and release workflows with the change-driven matrix (26.2 layers only); the CI steps run locally pass (gradle build, unit tests, headless server check on NeoForge and Forge 26.2); never run on GitHub; CurseForge project id not set (w:2)
+- [~] Git repository initialized (nothing committed); CI build and release workflows with the change-driven matrix (all eight layers); the CI steps run locally pass (gradle build, unit tests, headless server check on NeoForge and Forge 26.2); never run on GitHub; CurseForge project id not set (w:2)
 
 ## Content and data
 - [x] Material, part, augment and alloy JSON (19, 31, 19, 6) (w:3)
@@ -40,15 +40,15 @@ Spend: none extra (Pixellab subscription generations used for art: 22 of the cyc
 
 ## Other builds
 - [x] Forge 26.2: entry written (registration, events, drops through a global loot modifier, screens, renderer), compiles, headless server reaches Done and loads 19 materials, 31 parts, 12 augments, 6 alloys and 1606 recipes (the missing pack.mcmeta that hid the mod's data was added); a Forge client ran the gear tour (hotbar, inventory, worn armor, all 19 gear types assembled) and the loot modifier smelted ore drops (iron ore to iron ingot with Thermal Core); NeoForge drops checked the same way (w:3)
-- [ ] NeoForge and Forge 26.1.2 (w:3)
-- [ ] NeoForge and Forge 26.3 (w:3)
-- [ ] 1.21.1 port, both loaders (w:5)
+- [x] NeoForge and Forge 26.1.2: build with tests, headless server check, gear/armor/stations/drops tours, ModJS, join with datapack material; NeoForge also augments, JEI, REI and KubeJS 8.0.8 (BEI popup screens not captured) (w:3)
+- [x] NeoForge and Forge 26.3: build with tests, headless server check, gear/armor/stations/drops tours, BEI pages, ModJS, join with datapack material; NeoForge also augments, JEI, REI (w:3)
+- [x] 1.21.1 port, both loaders (custom_model_data overrides and ItemColor handlers, no item definitions): build with tests, server check, tours, ModJS, join, JEI and BEI viewers; NeoForge also augments, REI and KubeJS 2101.7.2; hold tour not run (w:5)
 
 ## Compatibility and scripting
 - [x] BEI recipe categories (part stations with part names, Assembly Table, alloys, augments) on NeoForge and Forge 26.2: pages opened and looked at in a NeoForge 26.2 client with BEI; no "+" transfer (the Assembly Table has no crafting grid) (w:3)
 - [x] JEI and REI plugins on NeoForge 26.2: every category opened and looked at in real clients; no EMI build for 26.2 found, no Forge JEI/REI (w:3)
 - [x] ModJS global (events, gear reads, content add/remove), docs/scripting.md and tests; checked with ModJS 2026.11.31 in a NeoForge 26.2 client: partCrafted, gearAssembled and gearBroken fired through the real station menus with the right data, a script added a material (found and fixed a bug: shift-click output events carried an empty stack) (w:4)
-- [~] KubeJS: datapack JSON route works (a datapack material reached clients); the bridge writes its helper script and is unit-tested, but KubeJS has no 26.2 build (newest is 26.1.2), so it cannot be run yet (w:3)
+- [x] KubeJS: datapack JSON route works (a datapack material reached clients); the bridge writes its helper script and is unit-tested, but KubeJS ran for real on NeoForge 26.1.2 and 1.21.1 (events and addMaterial work); no 26.2 or 26.3 build exists (w:3)
 
 ## Release material
 - [x] README, CHANGELOG, CurseForge description, branding (icon, banner, social image, LISTING.md) written (w:2)

@@ -1,0 +1,767 @@
+package com.itmecasey.barelytinkered.dev;
+
+import com.itmecasey.barelytinkered.ModContent;
+import com.itmecasey.barelytinkered.core.GearInstanceData.PartInstance;
+import com.itmecasey.barelytinkered.core.StationServices;
+import com.itmecasey.barelytinkered.core.TinkerDataRegistry;
+import com.itmecasey.barelytinkered.data.TinkerStacks;
+import java.io.File;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+
+/**
+ * Development-only client tour (-PdevTools, env BARELYTINKERED_TOUR). Makes a flat creative world, fills the four stations,
+ * opens their real menus from the server, presses a tab through the screen's own handler (never the OS cursor),
+ * saves screenshots under run/screenshots and quits. Progress goes to the log as BT-TOUR lines.
+ */
+public final class Tour {
+    private static Minecraft mc;
+
+    private Tour() {}
+
+    public static void start() {
+        Thread t = new Thread(Tour::run, "barelytinkered-tour");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private static void log(String s) {
+        System.out.println("BT-TOUR " + s);
+    }
+
+    private static void run() {
+        try {
+            while ((mc = Minecraft.getInstance()) == null) {
+                Thread.sleep(200);
+            }
+            while (mc.level != null || mc.screen == null) {
+                Thread.sleep(500);
+            }
+            Thread.sleep(5000);
+            if ("join".equals(System.getenv("BARELYTINKERED_TOUR"))) {
+                joinTest();
+                return;
+            }
+            log("creating a fresh flat world");
+            onClient(() -> {
+                LevelSettings settings = new LevelSettings("bt_tour", GameType.CREATIVE,
+                        new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
+                mc.createWorldOpenFlows().createFreshLevel("bt_tour", settings, new WorldOptions(0L, false, false),
+                        registries -> registries.lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET)
+                                .getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
+            });
+            while (!(mc.level != null && mc.player != null && mc.getSingleplayerServer() != null && mc.screen == null)) {
+                Thread.sleep(500);
+            }
+            log("in the world");
+            Thread.sleep(6000);
+            tour();
+            log("DONE");
+        } catch (Throwable t) {
+            log("FAILED " + t);
+            t.printStackTrace();
+        } finally {
+            if (mc != null) {
+                mc.execute(() -> mc.stop());
+            }
+            try {
+                Thread.sleep(10000);
+            } catch (InterruptedException ignored) {
+                // going down anyway
+            }
+            Runtime.getRuntime().halt(0);
+        }
+    }
+
+    private static String joinPort() {
+        String p = System.getenv("BARELYTINKERED_JOIN_PORT");
+        return p == null ? "8840" : p;
+    }
+
+    private static int steelHeadDurability() {
+        return TinkerDataRegistry.instance().getMaterial("barelytinkered:steel").orElseThrow().parts().get("head").durability();
+    }
+
+    /** Joins the dedicated test server on 127.0.0.1:8840 (it carries a datapack that makes steel heads 999 durable) and logs what the client now holds. */
+    private static void joinTest() throws Exception {
+        TinkerDataRegistry.instance().ensureLoadedFromClasspath();
+        log("SYNC before joining: testium known " + TinkerDataRegistry.instance().getMaterial("barelytinkered:testium").isPresent());
+        onClient(() -> net.minecraft.client.gui.screens.ConnectScreen.startConnecting(new TitleScreen(), mc,
+                net.minecraft.client.multiplayer.resolver.ServerAddress.parseString("127.0.0.1:" + joinPort()),
+                new net.minecraft.client.multiplayer.ServerData("bt", "127.0.0.1:" + joinPort(), net.minecraft.client.multiplayer.ServerData.Type.OTHER), false, null));
+        for (int i = 0; i < 120 && !(mc.level != null && mc.player != null); i++) {
+            Thread.sleep(500);
+        }
+        Thread.sleep(4000);
+        log("SYNC after joining: connected=" + (mc.level != null) + " testium known " + TinkerDataRegistry.instance().getMaterial("barelytinkered:testium").isPresent());
+        log("DONE");
+    }
+
+    private static ItemStack part(String part, String material) {
+        return TinkerStacks.createPartStack("barelytinkered:" + part, "barelytinkered:" + material);
+    }
+
+    private static ItemStack gear(List<PartInstance> parts) {
+        var r = StationServices.tryAssemble(parts, TinkerDataRegistry.instance());
+        if (r.isEmpty()) {
+            throw new IllegalStateException("could not assemble " + parts);
+        }
+        return TinkerStacks.createGearStack(r.get().gear(), 1);
+    }
+
+    private static void tour() throws Exception {
+        MinecraftServer server = mc.getSingleplayerServer();
+        TinkerDataRegistry.instance().ensureLoadedFromClasspath();
+        if ("gear".equals(System.getenv("BARELYTINKERED_TOUR"))) {
+            gearTour(server);
+            return;
+        }
+        if ("augtest".equals(System.getenv("BARELYTINKERED_TOUR"))) {
+            augTest(server);
+            return;
+        }
+        if ("scripts".equals(System.getenv("BARELYTINKERED_TOUR"))) {
+            scriptsTour(server);
+            return;
+        }
+        if ("viewers".equals(System.getenv("BARELYTINKERED_TOUR"))) {
+            viewersTour();
+            return;
+        }
+        if ("misc".equals(System.getenv("BARELYTINKERED_TOUR"))) {
+            miscTour(server);
+            return;
+        }
+        if ("hold".equals(System.getenv("BARELYTINKERED_TOUR"))) {
+            holdTour(server);
+            return;
+        }
+        if ("drops".equals(System.getenv("BARELYTINKERED_TOUR"))) {
+            dropsTour(server);
+            return;
+        }
+        if ("stations".equals(System.getenv("BARELYTINKERED_TOUR"))) {
+            stationsTour(server);
+            return;
+        }
+        if ("augments".equals(System.getenv("BARELYTINKERED_TOUR"))) {
+            augmentTour(server);
+            return;
+        }
+        if ("tint".equals(System.getenv("BARELYTINKERED_TOUR"))) {
+            tintTour(server);
+            return;
+        }
+
+        // Hotbar with tinted parts and gear, no screen open.
+        onServer(server, player -> {
+            player.getInventory().setItem(0, part("pickaxe_head", "steel"));
+            player.getInventory().setItem(1, part("pickaxe_head", "bronze"));
+            player.getInventory().setItem(2, part("pickaxe_head", "nethersteel"));
+            player.getInventory().setItem(3, part("sword_blade", "damascus_steel"));
+            player.getInventory().setItem(4, gear(List.of(
+                    new PartInstance("barelytinkered:pickaxe_head", "barelytinkered:steel"),
+                    new PartInstance("barelytinkered:tool_handle", "barelytinkered:wood"))));
+            player.getInventory().setItem(5, gear(List.of(
+                    new PartInstance("barelytinkered:sword_blade", "barelytinkered:damascus_steel"),
+                    new PartInstance("barelytinkered:sword_crossguard", "barelytinkered:bronze"),
+                    new PartInstance("barelytinkered:tool_handle", "barelytinkered:steel"))));
+            player.getInventory().setItem(6, gear(List.of(
+                    new PartInstance("barelytinkered:chest_core", "barelytinkered:nethersteel"),
+                    new PartInstance("barelytinkered:armor_plate", "barelytinkered:steel"),
+                    new PartInstance("barelytinkered:armor_lining", "barelytinkered:phantom_membrane"))));
+            player.getInventory().setItem(7, new ItemStack(ModContent.item("steel_ingot"), 8));
+            player.getInventory().setItem(8, new ItemStack(ModContent.item("forging_hammer")));
+        });
+        Thread.sleep(1500);
+        shot("hotbar");
+
+        // Stations placed next to the player, inputs filled on the block entities, menus opened by the server.
+        station(server, 3, ModContent.FORGING_ANVIL, new ItemStack[] {
+                new ItemStack(ModContent.item("steel_ingot"), 3), ItemStack.EMPTY, new ItemStack(ModContent.item("forging_hammer")), ItemStack.EMPTY }, "forging_anvil");
+        station(server, 4, ModContent.SEWING_MACHINE, new ItemStack[] {
+                new ItemStack(Items.STRING, 3), new ItemStack(ModContent.item("thread_spool")), ItemStack.EMPTY }, "sewing_machine");
+        station(server, 5, ModContent.PART_BENCH, new ItemStack[] { new ItemStack(Items.OAK_PLANKS, 2) }, "part_bench");
+        station(server, 6, ModContent.ASSEMBLY_TABLE, new ItemStack[] {
+                part("pickaxe_head", "steel"), part("tool_handle", "wood"), part("binding_collar", "leather"), ItemStack.EMPTY }, "assembly_table");
+
+        // Socket mode: gear and an augment in the table, tab pressed through the screen's own click handler.
+        ItemStack tool = gear(List.of(
+                new PartInstance("barelytinkered:pickaxe_head", "barelytinkered:steel"),
+                new PartInstance("barelytinkered:tool_handle", "barelytinkered:wood")));
+        station(server, 6, ModContent.ASSEMBLY_TABLE, new ItemStack[] {
+                tool, new ItemStack(ModContent.item("augment_blasting_charge")), ItemStack.EMPTY, ItemStack.EMPTY }, "assembly_before_tab", false);
+        onClient(() -> {
+            var screen = mc.screen;
+            int x = (screen.width - 176) / 2 + 8 + 28 + 6;
+            int y = (screen.height - 184) / 2 + 6;
+            boolean ok = screen.mouseClicked(new MouseButtonEvent(x, y, new MouseButtonInfo(0, 0)), false);
+            log("socket tab click -> " + ok);
+        });
+        Thread.sleep(1200);
+        shot("assembly_socket");
+        onClient(() -> mc.player.closeContainer());
+    }
+
+    private static PartInstance p(String part, String material) {
+        return new PartInstance("barelytinkered:" + part, "barelytinkered:" + material);
+    }
+
+    /** One finished piece of every gear type, assembled through the same rules the Assembly Table uses; logs any that do not assemble. */
+    private static java.util.Map<String, ItemStack> assembleAll() {
+        java.util.Map<String, List<PartInstance>> recipes = new java.util.LinkedHashMap<>();
+        recipes.put("pickaxe", List.of(p("pickaxe_head", "steel"), p("tool_handle", "wood"), p("binding_collar", "leather")));
+        recipes.put("sword", List.of(p("sword_blade", "damascus_steel"), p("sword_crossguard", "bronze"), p("tool_handle", "wood")));
+        recipes.put("warhammer", List.of(p("warhammer_head", "steel"), p("long_shaft", "wood")));
+        recipes.put("bow", List.of(p("bow_limb", "wood"), p("bow_limb", "wood"), p("bowstring", "string"), p("tool_handle", "wood")));
+        recipes.put("crossbow", List.of(p("crossbow_stock", "wood"), p("crossbow_prod", "wood"), p("bowstring", "string")));
+        recipes.put("throwing_knife", List.of(p("throwing_blade", "steel"), p("tool_handle", "wood")));
+        recipes.put("javelin", List.of(p("javelin_head", "steel"), p("long_shaft", "wood")));
+        recipes.put("axe", List.of(p("axe_blade", "steel"), p("tool_handle", "wood")));
+        recipes.put("shovel", List.of(p("shovel_head", "bronze"), p("tool_handle", "wood")));
+        recipes.put("hammer", List.of(p("heavy_plate", "steel"), p("tool_handle", "wood")));
+        recipes.put("scimitar", List.of(p("scimitar_blade", "steel"), p("sword_crossguard", "bronze"), p("tool_handle", "wood")));
+        recipes.put("cleaver", List.of(p("cleaver_blade", "steel"), p("long_shaft", "wood"), p("binding_collar", "leather")));
+        recipes.put("spear", List.of(p("spear_tip", "steel"), p("long_shaft", "wood")));
+        recipes.put("arrow", List.of(p("arrow_tip", "flint"), p("arrow_shaft", "wood"), p("armor_lining", "string")));
+        recipes.put("bolt", List.of(p("bolt_tip", "steel"), p("bolt_shaft", "wood"), p("armor_lining", "string")));
+        recipes.put("helmet", List.of(p("helmet_core", "steel"), p("armor_plate", "nethersteel"), p("armor_lining", "phantom_membrane")));
+        recipes.put("chestplate", List.of(p("chest_core", "steel"), p("armor_plate", "nethersteel"), p("armor_lining", "phantom_membrane")));
+        recipes.put("leggings", List.of(p("leggings_core", "steel"), p("armor_plate", "nethersteel"), p("armor_lining", "phantom_membrane")));
+        recipes.put("boots", List.of(p("boots_core", "steel"), p("armor_plate", "nethersteel"), p("armor_lining", "phantom_membrane")));
+        java.util.Map<String, ItemStack> out = new java.util.LinkedHashMap<>();
+        for (var e : recipes.entrySet()) {
+            var r = StationServices.tryAssemble(e.getValue(), TinkerDataRegistry.instance());
+            if (r.isEmpty()) {
+                log("ASSEMBLE FAIL " + e.getKey());
+                continue;
+            }
+            String got = r.get().gear().gearType().itemId();
+            log("ASSEMBLE " + e.getKey() + " -> " + got + (got.equals("modular_" + e.getKey()) ? "" : "  (EXPECTED modular_" + e.getKey() + ")"));
+            out.put(e.getKey(), TinkerStacks.createGearStack(r.get().gear(), r.get().outputCount()));
+        }
+        return out;
+    }
+
+    private static void gearTour(MinecraftServer server) throws Exception {
+        var gear = assembleAll();
+        String[] hotbar = { "pickaxe", "sword", "warhammer", "bow", "crossbow", "throwing_knife", "javelin", "axe", "shovel" };
+        onServer(server, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            int slot = 0;
+            for (String k : hotbar) {
+                if (gear.containsKey(k)) {
+                    player.getInventory().setItem(slot, gear.get(k).copy());
+                }
+                slot++;
+            }
+            int inv = 9;
+            for (var e : gear.entrySet()) {
+                if (java.util.Arrays.asList(hotbar).contains(e.getKey())) {
+                    continue;
+                }
+                player.getInventory().setItem(inv++, e.getValue().copy());
+            }
+        });
+        Thread.sleep(1500);
+        onClient(() -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+        Thread.sleep(1500);
+        shot("gear_inventory");
+        onClient(() -> mc.player.closeContainer());
+        Thread.sleep(800);
+
+        for (int slot = 0; slot < 5; slot++) {
+            final int s = slot;
+            onClient(() -> mc.player.getInventory().setSelectedSlot(s));
+            Thread.sleep(1500);
+            shot("gear_hand_" + hotbar[slot]);
+        }
+
+        onServer(server, player -> {
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, gear.get("helmet").copy());
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, gear.get("chestplate").copy());
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, gear.get("leggings").copy());
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, gear.get("boots").copy());
+        });
+        onClient(() -> {
+            mc.player.getInventory().setSelectedSlot(1);
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        });
+        Thread.sleep(2500);
+        shot("gear_armor_front");
+        onClient(() -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        Thread.sleep(1500);
+        shot("gear_armor_back");
+    }
+
+    private static int solidCount(ServerPlayer player, BlockPos from, BlockPos to) {
+        int n = 0;
+        for (BlockPos q : BlockPos.betweenClosed(from, to)) {
+            if (!player.level().getBlockState(q).isAir()) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    private static void fillBlocks(ServerPlayer player, BlockPos from, BlockPos to, net.minecraft.world.level.block.state.BlockState state) {
+        for (BlockPos q : BlockPos.betweenClosed(from, to)) {
+            player.level().setBlock(q, state, 3);
+        }
+    }
+
+    /** Server-side checks of the mining and combat augments; every line starts with AUG. */
+    private static void augTest(MinecraftServer server) throws Exception {
+        var gear = assembleAll();
+        onServer(server, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            player.setYRot(0);
+            player.setXRot(0);
+            BlockPos base = player.blockPosition().offset(0, 1, 0);
+            // clear a stage: air above the ground in a 15 x 12 x 12 box ahead of the player, then place the test pieces
+            fillBlocks(player, base.offset(-7, -1, 2), base.offset(7, 10, 13), Blocks.AIR.defaultBlockState());
+            // 1. Blasting Charge: a 7 x 7 x 3 stone wall; break its middle with the blasting pickaxe
+            fillBlocks(player, base.offset(-3, 0, 4), base.offset(3, 6, 6), Blocks.STONE.defaultBlockState());
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, withAugments(gear.get("pickaxe"), java.util.Map.of("barelytinkered:blasting_charge", 1)));
+            int before = solidCount(player, base.offset(-3, 0, 4), base.offset(3, 6, 6));
+            player.gameMode.destroyBlock(base.offset(0, 3, 4));
+            int after = solidCount(player, base.offset(-3, 0, 4), base.offset(3, 6, 6));
+            log("AUG blasting_charge 1: removed " + (before - after) + " stone blocks (3x3 area expects 9)");
+        });
+        Thread.sleep(500);
+        onServer(server, player -> {
+            // 2. Vein Resonator: a line of 8 iron ore, break the end
+            BlockPos base = player.blockPosition().offset(0, 1, 0);
+            fillBlocks(player, base.offset(-3, 8, 8), base.offset(4, 8, 8), Blocks.IRON_ORE.defaultBlockState());
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, withAugments(gear.get("pickaxe"), java.util.Map.of("barelytinkered:vein_resonator", 1)));
+            int before = solidCount(player, base.offset(-3, 8, 8), base.offset(4, 8, 8));
+            player.gameMode.destroyBlock(base.offset(-3, 8, 8));
+            int after = solidCount(player, base.offset(-3, 8, 8), base.offset(4, 8, 8));
+            log("AUG vein_resonator 1: removed " + (before - after) + " of " + before + " ore blocks");
+            // 3. Silken Mesh: stone drops itself
+            for (var e : player.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(40))) {
+                e.discard();
+            }
+            BlockPos silk = base.offset(6, 0, 8);
+            player.level().setBlock(silk, Blocks.STONE.defaultBlockState(), 3);
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, withAugments(gear.get("pickaxe"), java.util.Map.of("barelytinkered:silken_mesh", 1)));
+            player.gameMode.destroyBlock(silk);
+        });
+        Thread.sleep(800);
+        onServer(server, player -> {
+            StringBuilder sb = new StringBuilder("AUG silken_mesh 1: stone broken drops:");
+            for (var e : player.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(20))) {
+                sb.append(' ').append(e.getItem().getItem()).append('x').append(e.getItem().getCount());
+            }
+            log(sb.toString());
+            // clear item entities, then 4. Prospector Lens (fortune): 20 diamond ores at level 3 and at level 0
+            for (var e : player.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(40))) {
+                e.discard();
+            }
+            BlockPos base = player.blockPosition().offset(0, 1, 0);
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, withAugments(gear.get("pickaxe"), java.util.Map.of("barelytinkered:prospector_lens", 3)));
+            for (int i = 0; i < 20; i++) {
+                BlockPos q = base.offset(-7 + (i % 15), 9, 10 + i / 15);
+                player.level().setBlock(q, Blocks.DIAMOND_ORE.defaultBlockState(), 3);
+                player.gameMode.destroyBlock(q);
+            }
+        });
+        Thread.sleep(800);
+        onServer(server, player -> {
+            int diamonds = 0;
+            for (var e : player.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(40))) {
+                if (e.getItem().is(net.minecraft.world.item.Items.DIAMOND)) {
+                    diamonds += e.getItem().getCount();
+                }
+            }
+            log("AUG prospector_lens 3: 20 diamond ores gave " + diamonds + " diamonds (20 without it)");
+        });
+        // 5. Combat: Siphoning Fang heals, Serrated Edge and Thermal Core hurt/ignite, Soul Snare drops xp
+        onServer(server, player -> {
+            player.setHealth(10.0F);
+            var pig = net.minecraft.world.entity.EntityType.PIG.spawn(player.level(), player.blockPosition().offset(0, 0, 2), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            pig.setHealth(20.0F);
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, withAugments(gear.get("sword"),
+                    java.util.Map.of("barelytinkered:siphoning_fang", 2, "barelytinkered:thermal_core", 1, "barelytinkered:soul_snare", 2)));
+            float hp = player.getHealth();
+            player.attack(pig);
+            log("AUG siphoning_fang 2: player health " + hp + " -> " + player.getHealth() + "; thermal_core pig on fire=" + pig.isOnFire() + "; pig health " + pig.getHealth());
+            pig.kill(player.level());
+        });
+        Thread.sleep(800);
+        onServer(server, player -> {
+            int orbs = player.level().getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, player.getBoundingBox().inflate(20)).size();
+            log("AUG soul_snare 2: experience orbs near the kill: " + orbs);
+            var stack = withAugments(gear.get("pickaxe"), java.util.Map.of("barelytinkered:telescopic_shaft", 2));
+            var mods = stack.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS);
+            log("AUG telescopic_shaft 2: attribute modifiers " + (mods == null ? "none" : mods.modifiers().size()));
+            log("AUG DONE");
+        });
+    }
+
+    /** Takes the output of a station's menu through the menu's own click handling, which is what fires the script events. */
+    private static void takeOutput(MinecraftServer server, Block block, ItemStack[] inputs, String name) throws Exception {
+        onServer(server, player -> {
+            BlockPos pos = player.blockPosition().offset(5, 0, 0);
+            player.level().setBlock(pos, block.defaultBlockState(), 3);
+            BlockEntity be = player.level().getBlockEntity(pos);
+            net.minecraft.world.Container c = (net.minecraft.world.Container) be;
+            for (int i = 0; i < inputs.length; i++) {
+                c.setItem(i, inputs[i].copy());
+            }
+            player.openMenu((MenuProvider) be);
+        });
+        Thread.sleep(800);
+        onServer(server, player -> {
+            var menu = player.containerMenu;
+            int out = -1;
+            for (int i = 0; i < menu.slots.size() - 36; i++) {
+                var slot = menu.slots.get(i);
+                if (slot.hasItem() && !slot.mayPlace(slot.getItem())) {
+                    out = i;
+                }
+            }
+            log("SCRIPTS " + name + ": output slot " + out + (out >= 0 ? " holds " + menu.slots.get(out).getItem().getItem() : ""));
+            if (out >= 0) {
+                menu.clicked(out, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+            }
+            player.closeContainer();
+        });
+        Thread.sleep(500);
+    }
+
+    /** Drives the station menus and the gear damage hook so a script listening to the events sees them; the script logs BT-MODJS lines. */
+    private static void scriptsTour(MinecraftServer server) throws Exception {
+        onServer(server, player -> player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL));
+        takeOutput(server, ModContent.FORGING_ANVIL, new ItemStack[] {
+                new ItemStack(ModContent.item("steel_ingot"), 3), ItemStack.EMPTY, new ItemStack(ModContent.item("forging_hammer")), ItemStack.EMPTY }, "forging_anvil");
+        takeOutput(server, ModContent.ASSEMBLY_TABLE, new ItemStack[] {
+                part("pickaxe_head", "steel"), part("tool_handle", "wood"), part("binding_collar", "leather"), ItemStack.EMPTY }, "assembly_table");
+        var gear = assembleAll();
+        onServer(server, player -> {
+            ItemStack pick = gear.get("pickaxe").copy();
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, pick);
+            com.itmecasey.barelytinkered.hook.TinkerHooks.damageGear(pick, 100000, player);
+            log("SCRIPTS pickaxe broken=" + TinkerStacks.readGear(pick).map(g -> g.broken()).orElse(false));
+        });
+        Thread.sleep(1000);
+        log("SCRIPTS DONE");
+    }
+
+    private static java.lang.reflect.Method beiOpen;
+
+    private static boolean beiShow(java.lang.reflect.Method open, String path) throws ReflectiveOperationException {
+        // BEI draws its recipe popup over a screen, so open the inventory first
+        mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+        Thread t = new Thread(() -> {
+            try {
+                Thread.sleep(1200);
+                mc.execute(() -> {
+                    try {
+                        open.invoke(null, List.of("barelytinkered:" + path));
+                    } catch (ReflectiveOperationException e) {
+                        log("VIEWER bei open failed " + e);
+                    }
+                });
+            } catch (InterruptedException ignored) {
+                // done
+            }
+        });
+        t.start();
+        return true;
+    }
+
+    /** Opens the recipe viewer's screen (JEI, REI or BEI, whichever is installed) on each of the mod's categories and takes a frame of each. */
+    private static void viewersTour() throws Exception {
+        String viewer = System.getenv("BARELYTINKERED_VIEWER") == null ? "jei" : System.getenv("BARELYTINKERED_VIEWER");
+        java.lang.reflect.Method show;
+        if (viewer.equals("bei")) {
+            // BEI: its facade opens the recipe popup on a category by type uid
+            Class<?> facade = Class.forName("com.itmecasey.bei.client.ViewerFacade");
+            var open = facade.getMethod("showCategories", List.class);
+            show = new Object() {
+                java.lang.reflect.Method viaProxy() throws Exception {
+                    return Tour.class.getDeclaredMethod("beiShow", java.lang.reflect.Method.class, String.class);
+                }
+            }.viaProxy();
+            beiOpen = open;
+        } else {
+            Class<?> plugin = Class.forName(viewer.equals("rei") ? "com.itmecasey.barelytinkered.compat.rei.TinkerReiPlugin"
+                    : "com.itmecasey.barelytinkered.compat.jei.TinkerJeiPlugin");
+            show = plugin.getMethod("show", String.class);
+        }
+        Thread.sleep(8000);
+        for (String path : new String[] { "forging_anvil", "sewing_machine", "part_bench", "assembly_table", "alloying", "augments" }) {
+            boolean[] ok = new boolean[1];
+            onClient(() -> {
+                try {
+                    ok[0] = viewer.equals("bei") ? beiShow(beiOpen, path) : (Boolean) show.invoke(null, path);
+                } catch (ReflectiveOperationException e) {
+                    log("VIEWER open failed " + e);
+                }
+            });
+            log("VIEWER " + viewer + " " + path + " opened=" + ok[0]);
+            Thread.sleep(2500);
+            shot("viewer_" + viewer + "_" + path);
+            onClient(() -> mc.setScreen(null));
+            Thread.sleep(700);
+        }
+    }
+
+    /** Ingots, the forging hammer and the small items in the inventory screen. */
+    private static void miscTour(MinecraftServer server) throws Exception {
+        String[] ids = { "brass_ingot", "bronze_ingot", "damascus_steel_ingot", "electrum_ingot", "nethersteel_ingot", "steel_ingot",
+                "forging_hammer", "thread_spool", "beeswax_resin", "extraction_catalyst" };
+        onServer(server, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            for (int i = 0; i < ids.length; i++) {
+                player.getInventory().setItem(i < 9 ? i : 9, new ItemStack(ModContent.item(ids[i])));
+            }
+        });
+        Thread.sleep(1200);
+        onClient(() -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+        Thread.sleep(1500);
+        shot("misc_inventory");
+    }
+
+    /** One held-item shot each of the pieces whose art was redone by hand. */
+    private static void holdTour(MinecraftServer server) throws Exception {
+        var gear = assembleAll();
+        String[] names = { "scimitar", "bolt", "shovel", "cleaver", "throwing_knife", "arrow", "sword", "spear" };
+        onServer(server, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            for (int i = 0; i < names.length; i++) {
+                player.getInventory().setItem(i, gear.get(names[i]).copy());
+            }
+        });
+        Thread.sleep(1500);
+        for (int i = 0; i < names.length; i++) {
+            final int s = i;
+            onClient(() -> mc.player.getInventory().setSelectedSlot(s));
+            Thread.sleep(1200);
+            shot("hold_" + names[i]);
+        }
+    }
+
+    /** Breaks iron ore with a pickaxe carrying Thermal Core and logs the item drops: the loader's drop hook must smelt them. */
+    private static void dropsTour(MinecraftServer server) throws Exception {
+        var gear = assembleAll();
+        onServer(server, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                    withAugments(gear.get("pickaxe"), java.util.Map.of("barelytinkered:thermal_core", 1)));
+            BlockPos pos = player.blockPosition().offset(2, 0, 0);
+            player.level().setBlock(pos, Blocks.IRON_ORE.defaultBlockState(), 3);
+            boolean ok = player.gameMode.destroyBlock(pos);
+            log("DROPS destroyBlock -> " + ok);
+        });
+        Thread.sleep(1500);
+        onServer(server, player -> {
+            StringBuilder sb = new StringBuilder("DROPS items near player:");
+            for (var e : player.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(6))) {
+                sb.append(' ').append(e.getItem().getItem().toString()).append('x').append(e.getItem().getCount());
+            }
+            sb.append(" | inventory iron ingots: ").append(player.getInventory().countItem(net.minecraft.world.item.Items.IRON_INGOT));
+            log(sb.toString());
+        });
+    }
+
+    /** The four station blocks in a row facing the player, then one close shot of each. */
+    private static void stationsTour(MinecraftServer server) throws Exception {
+        Block[] blocks = { ModContent.FORGING_ANVIL, ModContent.SEWING_MACHINE, ModContent.PART_BENCH, ModContent.ASSEMBLY_TABLE };
+        String[] names = { "forging_anvil", "sewing_machine", "part_bench", "assembly_table" };
+        final BlockPos[] base = new BlockPos[1];
+        onServer(server, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            base[0] = player.blockPosition();
+            for (int i = 0; i < 4; i++) {
+                BlockPos pos = base[0].offset(i * 3 - 4, 0, 5);
+                player.level().setBlock(pos, blocks[i].defaultBlockState().setValue(com.itmecasey.barelytinkered.block.StationBlock.FACING, net.minecraft.core.Direction.NORTH), 3);
+            }
+            player.teleportTo(base[0].getX() + 0.5, base[0].getY(), base[0].getZ() - 1.5);
+            player.setYRot(0);
+            player.setXRot(22);
+        });
+        Thread.sleep(2500);
+        shot("stations_row");
+        for (int i = 0; i < 4; i++) {
+            final int k = i;
+            onServer(server, player -> {
+                player.teleportTo(base[0].getX() + (k * 3 - 4) + 0.5, base[0].getY(), base[0].getZ() + 2.9);
+                player.setYRot(0);
+                player.setXRot(38);
+            });
+            Thread.sleep(1500);
+            shot("station_" + names[i]);
+        }
+        onServer(server, player -> {
+            player.teleportTo(base[0].getX() + 2.5, base[0].getY(), base[0].getZ() + 8.5);
+            player.setYRot(-135);
+            player.setXRot(28);
+        });
+        Thread.sleep(1500);
+        shot("stations_side");
+    }
+
+    private static ItemStack withAugments(ItemStack stack, java.util.Map<String, Integer> augments) {
+        var g = TinkerStacks.readGear(stack).orElseThrow();
+        var out = stack.copy();
+        TinkerStacks.writeGear(out, new com.itmecasey.barelytinkered.core.GearInstanceData(g.gearType(), g.parts(), new java.util.HashMap<>(augments),
+                g.bonusSlots(), g.damage(), g.broken(), g.stats()));
+        return out;
+    }
+
+    /** Wears augmented armor in survival and logs what the tick effects did on the server. */
+    private static void augmentTour(MinecraftServer server) throws Exception {
+        var gear = assembleAll();
+        onServer(server, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            player.getFoodData().setFoodLevel(6);
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, withAugments(gear.get("helmet"), java.util.Map.of("barelytinkered:aquatic_lung", 1, "barelytinkered:night_optics", 1)));
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, withAugments(gear.get("chestplate"), java.util.Map.of("barelytinkered:flight_core", 1, "barelytinkered:nourishing_weave", 3, "barelytinkered:ember_ward", 1)));
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, withAugments(gear.get("leggings"), java.util.Map.of("barelytinkered:swift_stride", 2, "barelytinkered:hunger_ward", 3)));
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, withAugments(gear.get("boots"), java.util.Map.of("barelytinkered:spring_heel", 2)));
+        });
+        Thread.sleep(6000);
+        onServer(server, player -> {
+            StringBuilder sb = new StringBuilder("AUGMENTS worn: mayfly=" + player.getAbilities().mayfly + " food=" + player.getFoodData().getFoodLevel() + " effects=");
+            player.getActiveEffects().forEach(e -> sb.append(e.getEffect().getRegisteredName()).append(':').append(e.getAmplifier()).append(' '));
+            log(sb.toString());
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.item.ItemStack.EMPTY);
+        });
+        Thread.sleep(2000);
+        onServer(server, player -> log("AUGMENTS chest removed: mayfly=" + player.getAbilities().mayfly));
+    }
+
+    /** Same tool in several materials next to the vanilla iron one, at noon, to judge brightness and held size. */
+    private static void tintTour(MinecraftServer server) throws Exception {
+        onServer(server, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set noon");
+            String[] mats = { "steel", "bronze", "damascus_steel", "nethersteel" };
+            int slot = 0;
+            for (String m : mats) {
+                player.getInventory().setItem(slot++, gear(List.of(p("pickaxe_head", m), p("tool_handle", "wood"))));
+            }
+            player.getInventory().setItem(4, new ItemStack(Items.IRON_PICKAXE));
+            player.getInventory().setItem(5, gear(List.of(p("sword_blade", "steel"), p("sword_crossguard", "bronze"), p("tool_handle", "wood"))));
+            player.getInventory().setItem(6, gear(List.of(p("sword_blade", "nethersteel"), p("sword_crossguard", "bronze"), p("tool_handle", "wood"))));
+            player.getInventory().setItem(7, new ItemStack(Items.IRON_SWORD));
+            player.getInventory().setItem(8, gear(List.of(p("scimitar_blade", "steel"), p("sword_crossguard", "bronze"), p("tool_handle", "wood"))));
+        });
+        Thread.sleep(3000);
+        shot("tint_hotbar");
+        for (int slot : new int[] { 0, 1, 3, 4, 5, 7, 8 }) {
+            final int s2 = slot;
+            onClient(() -> mc.player.getInventory().setSelectedSlot(s2));
+            Thread.sleep(1500);
+            shot("tint_hand_" + slot);
+        }
+    }
+
+
+    private static void station(MinecraftServer server, int dx, Block block, ItemStack[] inputs, String name) throws Exception {
+        station(server, dx, block, inputs, name, true);
+    }
+
+    private static void station(MinecraftServer server, int dx, Block block, ItemStack[] inputs, String name, boolean close) throws Exception {
+        onServer(server, player -> {
+            BlockPos pos = player.blockPosition().offset(dx, 0, 0);
+            player.level().setBlock(pos, block.defaultBlockState(), 3);
+            BlockEntity be = player.level().getBlockEntity(pos);
+            if (!(be instanceof MenuProvider provider) || !(be instanceof net.minecraft.world.Container c)) {
+                throw new IllegalStateException(name + " has no block entity menu");
+            }
+            for (int i = 0; i < inputs.length; i++) {
+                c.setItem(i, inputs[i].copy());
+            }
+            player.openMenu(provider);
+        });
+        Thread.sleep(2000);
+        shot(name);
+        if (close) {
+            onClient(() -> mc.player.closeContainer());
+            Thread.sleep(800);
+        }
+    }
+
+    private static void onServer(MinecraftServer server, Consumer<ServerPlayer> r) throws Exception {
+        CompletableFuture<Void> done = new CompletableFuture<>();
+        server.execute(() -> {
+            try {
+                r.accept(server.getPlayerList().getPlayers().get(0));
+                done.complete(null);
+            } catch (Throwable t) {
+                done.completeExceptionally(t);
+            }
+        });
+        done.get(30, TimeUnit.SECONDS);
+    }
+
+    private static void onClient(Runnable r) throws Exception {
+        CompletableFuture<Void> done = new CompletableFuture<>();
+        mc.execute(() -> {
+            try {
+                r.run();
+                done.complete(null);
+            } catch (Throwable t) {
+                done.completeExceptionally(t);
+            }
+        });
+        done.get(60, TimeUnit.SECONDS);
+    }
+
+    private static void shot(String name) throws Exception {
+        log("shot " + name);
+        CompletableFuture<Void> done = new CompletableFuture<>();
+        String file = "bt_" + name + ".png";
+        onClient(() -> {
+            try {
+                Object target = mc.getMainRenderTarget();
+                for (Method m : Class.forName("net.minecraft.client.Screenshot").getMethods()) {
+                    if (!m.getName().equals("grab") || !Modifier.isStatic(m.getModifiers())) {
+                        continue;
+                    }
+                    Class<?>[] p = m.getParameterTypes();
+                    Consumer<Object> after = msg -> done.complete(null);
+                    if (p.length == 4) {
+                        m.invoke(null, mc.gameDirectory, file, target, after);
+                    } else if (p.length == 5) {
+                        m.invoke(null, mc.gameDirectory, file, target, 1, after);
+                    } else {
+                        continue;
+                    }
+                    return;
+                }
+                throw new IllegalStateException("no Screenshot.grab");
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        done.get(60, TimeUnit.SECONDS);
+        log("saved " + new File(mc.gameDirectory, "screenshots/" + file));
+    }
+}

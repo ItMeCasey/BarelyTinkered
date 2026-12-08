@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "barelytinkered:item/gear/warhammer/0_vein_hammer__handle",
+    "layer1": "barelytinkered:item/gear/warhammer/3_vein_hammer__grip"
+  }
+}

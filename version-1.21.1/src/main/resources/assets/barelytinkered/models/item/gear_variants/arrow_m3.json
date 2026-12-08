@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "barelytinkered:item/gear/arrow/0_ammo__arrow_shaft",
+    "layer1": "barelytinkered:item/gear/arrow/1_ammo__arrow_head"
+  }
+}

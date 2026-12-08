@@ -1,0 +1,250 @@
+{
+  "gears": {
+    "modular_pickaxe": {
+      "roles": [
+        0,
+        3,
+        1
+      ],
+      "layers": [
+        0,
+        3,
+        1
+      ]
+    },
+    "modular_axe": {
+      "roles": [
+        0,
+        3,
+        1
+      ],
+      "layers": [
+        0,
+        3,
+        1
+      ]
+    },
+    "modular_shovel": {
+      "roles": [
+        0,
+        3,
+        1
+      ],
+      "layers": [
+        0,
+        3,
+        1
+      ]
+    },
+    "modular_hammer": {
+      "roles": [
+        0,
+        3
+      ],
+      "layers": [
+        0,
+        3,
+        3,
+        3
+      ]
+    },
+    "modular_warhammer": {
+      "roles": [
+        0,
+        3,
+        1
+      ],
+      "layers": [
+        0,
+        3,
+        3,
+        1
+      ]
+    },
+    "modular_spear": {
+      "roles": [
+        0,
+        3,
+        1
+      ],
+      "layers": [
+        0,
+        3,
+        3,
+        1
+      ]
+    },
+    "modular_javelin": {
+      "roles": [
+        0,
+        3,
+        1
+      ],
+      "layers": [
+        0,
+        3,
+        3,
+        1
+      ]
+    },
+    "modular_sword": {
+      "roles": [
+        0,
+        3,
+        2
+      ],
+      "layers": [
+        0,
+        3,
+        2
+      ]
+    },
+    "modular_scimitar": {
+      "roles": [
+        0,
+        3,
+        2
+      ],
+      "layers": [
+        0,
+        3,
+        2
+      ]
+    },
+    "modular_cleaver": {
+      "roles": [
+        0,
+        3,
+        1
+      ],
+      "layers": [
+        0,
+        3,
+        1
+      ]
+    },
+    "modular_throwing_knife": {
+      "roles": [
+        3
+      ],
+      "layers": [
+        3,
+        3
+      ]
+    },
+    "modular_bow": {
+      "roles": [
+        3,
+        0,
+        4
+      ],
+      "layers": [
+        3,
+        3,
+        0,
+        4
+      ]
+    },
+    "modular_crossbow": {
+      "roles": [
+        0,
+        3,
+        4
+      ],
+      "layers": [
+        0,
+        3,
+        4
+      ]
+    },
+    "modular_arrow": {
+      "roles": [
+        0,
+        3,
+        5
+      ],
+      "layers": [
+        0,
+        3,
+        5
+      ]
+    },
+    "modular_bolt": {
+      "roles": [
+        0,
+        3,
+        5
+      ],
+      "layers": [
+        0,
+        3,
+        5
+      ]
+    },
+    "modular_helmet": {
+      "roles": [
+        3
+      ],
+      "layers": [
+        3
+      ]
+    },
+    "modular_chestplate": {
+      "roles": [
+        3
+      ],
+      "layers": [
+        3
+      ]
+    },
+    "modular_leggings": {
+      "roles": [
+        3
+      ],
+      "layers": [
+        3
+      ]
+    },
+    "modular_boots": {
+      "roles": [
+        3
+      ],
+      "layers": [
+        3
+      ]
+    }
+  },
+  "parts": [
+    "armor_lining",
+    "armor_plate",
+    "arrow_shaft",
+    "arrow_tip",
+    "axe_blade",
+    "binding_collar",
+    "bolt_shaft",
+    "bolt_tip",
+    "boots_core",
+    "bow_limb",
+    "bowstring",
+    "chest_core",
+    "cleaver_blade",
+    "crossbow_prod",
+    "crossbow_stock",
+    "heavy_plate",
+    "helmet_core",
+    "javelin_head",
+    "leggings_core",
+    "long_shaft",
+    "pickaxe_head",
+    "scimitar_blade",
+    "shovel_head",
+    "spear_tip",
+    "sword_blade",
+    "sword_crossguard",
+    "throwing_blade",
+    "throwing_knife_head",
+    "tool_handle",
+    "warhammer_head",
+    "warhammer_heavy_head"
+  ]
+}
