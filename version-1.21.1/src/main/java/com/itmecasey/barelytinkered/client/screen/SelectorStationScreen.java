@@ -56,7 +56,7 @@ abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends Ab
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         GuiTheme theme = ThemeButton.theme();
-        g.drawString(font, title, 8, 4, theme.title, false);
+        g.drawString(font, title, 8, 5, theme.title, false);
         ThemeButton.draw(g, theme, 3, ThemeButton.hit(mouseX - leftPos, mouseY - topPos, 3), mouseX - leftPos, mouseY - topPos);
     }
 
@@ -99,7 +99,7 @@ abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends Ab
             int thumbH = Math.max(6, trackH * ROWS / labels.size());
             int maxScroll = labels.size() - ROWS;
             int thumbY = LIST_Y + (trackH - thumbH) * scroll / maxScroll;
-            g.fill(leftPos + LIST_X + LIST_W + 5, topPos + thumbY, leftPos + LIST_X + LIST_W + 9, topPos + thumbY + thumbH, theme.thumb);
+            g.fill(leftPos + LIST_X + LIST_W + 6, topPos + thumbY, leftPos + LIST_X + LIST_W + 10, topPos + thumbY + thumbH, theme.thumb);
         }
     }
 

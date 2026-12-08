@@ -114,8 +114,8 @@ def list_panel(d, th, acc, trough=True, x0=12, y0=18, x1=67, y1=71):
     rect(d, x0 - 1, y0 - 1, x1 + 1, y1 + 1, th["panel_edge"])
     rect(d, x0, y0, x1, y1, th["list_bg"])
     if trough:
-        rect(d, x1 + 3, y0 - 1, x1 + 10, y1 + 1, th["panel_edge"])
-        rect(d, x1 + 4, y0, x1 + 9, y1, th["list_bg"])
+        rect(d, x1 + 4, y0 - 1, x1 + 9, y1 + 1, th["panel_edge"])
+        rect(d, x1 + 5, y0, x1 + 8, y1, th["list_bg"])          # 4 pixels wide inside, the width of the slider
 
 
 def station_texture(station, theme):

@@ -56,7 +56,7 @@ abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends Ab
     @Override
     protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         GuiTheme theme = ThemeButton.theme();
-        g.text(font, title, 8, 4, theme.title, false);
+        g.text(font, title, 8, 5, theme.title, false);
         int relX = mouseX - leftPos;
         int relY = mouseY - topPos;
         ThemeButton.draw(g, theme, 3, ThemeButton.hit(relX, relY, 3), mouseX, mouseY);
@@ -103,7 +103,7 @@ abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends Ab
             int thumbH = Math.max(6, trackH * ROWS / labels.size());
             int maxScroll = labels.size() - ROWS;
             int thumbY = LIST_Y + (trackH - thumbH) * scroll / maxScroll;
-            g.fill(LIST_X + LIST_W + 5, thumbY, LIST_X + LIST_W + 9, thumbY + thumbH, theme.thumb);
+            g.fill(LIST_X + LIST_W + 6, thumbY, LIST_X + LIST_W + 10, thumbY + thumbH, theme.thumb);
         }
         super.extractSlots(g, mouseX, mouseY);
     }
