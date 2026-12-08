@@ -812,6 +812,22 @@ public final class Tour {
             log("SHIFT assembly pickaxes in inventory: " + gear);
             player.closeContainer();
         });
+        if ("jei".equals(System.getenv("BARELYTINKERED_VIEWER"))) {
+            Thread.sleep(8000);
+            Class<?> plugin = Class.forName("com.itmecasey.barelytinkered.compat.jei.TinkerJeiPlugin");
+            var pages = plugin.getMethod("recipePagesFor", ItemStack.class);
+            for (ItemStack probe : new ItemStack[] { part("pickaxe_head", "steel"), part("sword_blade", "iron"), part("tool_handle", "wood"), part("chest_core", "steel") }) {
+                int[] n = new int[1];
+                onClient(() -> {
+                    try {
+                        n[0] = (Integer) pages.invoke(null, probe);
+                    } catch (ReflectiveOperationException e) {
+                        log("JEI focus failed " + e);
+                    }
+                });
+                log("JEIFOCUS " + TinkerStacks.readPart(probe).orElseThrow().partId() + " " + TinkerStacks.readPart(probe).orElseThrow().materialId() + " pages=" + n[0]);
+            }
+        }
         if ("bei".equals(System.getenv("BARELYTINKERED_VIEWER"))) {
             Thread.sleep(800);
             onClient(() -> mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));

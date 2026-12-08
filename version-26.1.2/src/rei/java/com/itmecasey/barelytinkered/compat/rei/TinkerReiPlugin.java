@@ -44,6 +44,8 @@ public class TinkerReiPlugin implements REIClientPlugin {
 
     @Override
     public void registerCategories(CategoryRegistry registry) {
+        // a part item is one item for every part and material; comparing the data makes a click on one part show only that part's recipe
+        me.shedaniel.rei.api.common.entry.comparison.ItemComparatorRegistry.getInstance().registerComponents(com.itmecasey.barelytinkered.ModContent.item("modular_part"));
         ViewerData.reset();
         for (ViewerData.Kind kind : ViewerData.Kind.values()) {
             if (!ViewerData.hasPages(kind)) {

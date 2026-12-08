@@ -43,6 +43,23 @@ public class TinkerJeiPlugin implements IModPlugin {
         runtime = null;
     }
 
+    /** A part item is one item for every part and material; telling them apart makes a click on one part show only that part's recipe. */
+    @Override
+    public void registerItemSubtypes(mezz.jei.api.registration.ISubtypeRegistration registration) {
+        registration.registerSubtypeInterpreter(com.itmecasey.barelytinkered.ModContent.item("modular_part"),
+                new mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter<net.minecraft.world.item.ItemStack>() {
+                    @Override
+                    public Object getSubtypeData(net.minecraft.world.item.ItemStack stack, mezz.jei.api.ingredients.subtypes.UidContext context) {
+                        return com.itmecasey.barelytinkered.data.TinkerStacks.readPart(stack).map(p -> p.partId() + "|" + p.materialId()).orElse(null);
+                    }
+
+                    @Override
+                    public String getLegacyStringSubtypeInfo(net.minecraft.world.item.ItemStack stack, mezz.jei.api.ingredients.subtypes.UidContext context) {
+                        return com.itmecasey.barelytinkered.data.TinkerStacks.readPart(stack).map(p -> p.partId() + "|" + p.materialId()).orElse("");
+                    }
+                });
+    }
+
     /** Dev tour hook: opens JEI's recipe screen on one of this mod's page types, by page path. Returns false when JEI is not ready. */
     public static boolean show(String path) {
         if (runtime == null) {

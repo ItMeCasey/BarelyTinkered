@@ -43,6 +43,32 @@ public class TinkerJeiPlugin implements IModPlugin {
         runtime = null;
     }
 
+    /** A part item is one item for every part and material; telling them apart makes a click on one part show only that part's recipe. */
+    @Override
+    public void registerItemSubtypes(mezz.jei.api.registration.ISubtypeRegistration registration) {
+        registration.registerSubtypeInterpreter(com.itmecasey.barelytinkered.ModContent.item("modular_part"),
+                new mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter<net.minecraft.world.item.ItemStack>() {
+                    @Override
+                    public Object getSubtypeData(net.minecraft.world.item.ItemStack stack, mezz.jei.api.ingredients.subtypes.UidContext context) {
+                        return com.itmecasey.barelytinkered.data.TinkerStacks.readPart(stack).map(p -> p.partId() + "|" + p.materialId()).orElse(null);
+                    }
+                });
+    }
+
+    /** Dev tour hook: how many of this mod's recipe pages JEI finds for a clicked stack (what the player sees after a click). -1 when JEI is not ready. */
+    public static int recipePagesFor(net.minecraft.world.item.ItemStack stack) {
+        if (runtime == null) {
+            return -1;
+        }
+        var focus = runtime.getJeiHelpers().getFocusFactory().createFocus(mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT,
+                mezz.jei.api.constants.VanillaTypes.ITEM_STACK, stack);
+        int total = 0;
+        for (IRecipeType<ViewerData.Page> type : TYPES.values()) {
+            total += runtime.getRecipeManager().createRecipeLookup(type).limitFocus(java.util.List.of(focus)).get().toList().size();
+        }
+        return total;
+    }
+
     /** Dev tour hook: opens JEI's recipe screen on one of this mod's page types, by page path. Returns false when JEI is not ready. */
     public static boolean show(String path) {
         if (runtime == null) {

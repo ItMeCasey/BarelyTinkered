@@ -39,6 +39,14 @@ public class TinkerReiPlugin implements REIClientPlugin {
         return CategoryIdentifier.of(ViewerData.id(kind.path()));
     }
 
+    /** A part item is one item for every part and material; telling them apart makes a click on one part show only that part's recipe. */
+    @Override
+    public void registerItemComparators(me.shedaniel.rei.api.common.entry.comparison.ItemComparatorRegistry registry) {
+        registry.register((context, stack) -> com.itmecasey.barelytinkered.data.TinkerStacks.readPart(stack)
+                .map(p -> (long) (p.partId() + "|" + p.materialId()).hashCode()).orElse(0L),
+                com.itmecasey.barelytinkered.ModContent.item("modular_part"));
+    }
+
     @Override
     public void registerCategories(CategoryRegistry registry) {
         ViewerData.reset();
