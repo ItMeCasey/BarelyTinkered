@@ -5,6 +5,9 @@ Tool, weapon and ammo layer textures (assets/barelytinkered/textures/item/gear/)
 Tinkers' Construct (https://github.com/SlimeKnights/TinkersConstruct), 1.20.1-3.12.1.231. The Tinkers' Construct project states:
 "Code, Textures and binaries are licensed under the MIT License." Its license text follows.
 
+Part item icons (assets/barelytinkered/textures/item/part/) are taken from the part textures of the same project (tool handle, tough handle, tool binding,
+large plate, bowstring, maille and the four armor plating pieces) or are the layers above, centered. The armor lining icon is our own drawing.
+
 The shovel head, the scimitar blade and the crossbow bolt layers are our own drawings or modifications, made in the same style.
 
 MIT License
