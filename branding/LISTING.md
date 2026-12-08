@@ -21,6 +21,7 @@
 | `branding/banners/features.png` | first gallery image: every gear type |
 | `branding/banners/materials.png` | gallery: the 19 materials |
 | `branding/banners/augments.png` | gallery: the 19 augments |
+| `branding/banners/parts.png` | gallery: the 31 parts |
 | `branding/banners/social.png` | social preview (GitHub Settings, Social preview) |
 | `branding/banners/h_*.png` | section headers used in the description (features, stations, gear, materials, alloys, augments, armor, modders, faq) |
 | `art/stations/previews/` | station art |

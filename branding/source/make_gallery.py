@@ -4,7 +4,7 @@
   python branding/source/make_gallery.py
 
 Writes branding/banners/h_<name>.png (description section headers, 1600x92) and the gallery images
-features.png, materials.png and augments.png (1920x1080). Sprites are the mod's own icons.
+features.png, materials.png, augments.png and parts.png (1920x1080). Sprites are the mod's own icons.
 """
 import json
 import sys
@@ -16,6 +16,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 import make_branding as mb  # noqa: E402
+
+
+def g_tinted(img, rgb):
+    return mb.g.tinted(img, rgb)
 
 DATA = ROOT / "common/src/main/resources/data/barelytinkered/barely_tinkered"
 AUG_ICONS = ROOT / "common/src/main/resources/assets/barelytinkered/textures/item/augment"
@@ -118,6 +122,36 @@ def materials():
     return im.convert("RGB")
 
 
+PART_ICONS = ROOT / "common/src/main/resources/assets/barelytinkered/textures/item/part"
+WOODEN = {"tool_handle", "long_shaft", "arrow_shaft", "bolt_shaft", "bow_limb", "crossbow_stock"}
+PART_TINT = {"bowstring": (232, 230, 222), "binding_collar": (190, 120, 80), "armor_lining": (190, 120, 80)}
+
+
+def part_tint(stem):
+    if stem in PART_TINT:
+        return PART_TINT[stem]
+    return mb.HANDLE if stem in WOODEN else mb.HEAD
+
+
+def parts():
+    stems = sorted(p.stem for p in PART_ICONS.glob("*.png"))
+    im = mb.backdrop(1920, 1080).convert("RGBA")
+    title_block(im, "PARTS", f"{len(stems)} parts. Each one is made at a station, from one material.")
+    d = ImageDraw.Draw(im)
+    name_f = font(21)
+    cols, cell_w, cell_h = 8, 238, 192
+    x0 = (1920 - cols * cell_w) // 2
+    y0 = 250
+    for i, stem in enumerate(stems):
+        cx = x0 + (i % cols) * cell_w + cell_w // 2
+        cy = y0 + (i // cols) * cell_h
+        tex = Image.open(PART_ICONS / f"{stem}.png").convert("RGBA")
+        spr = mb.outlined(g_tinted(tex, part_tint(stem)), 7)
+        im.alpha_composite(spr, (cx - spr.width // 2, cy))
+        centered(d, cx, cy + spr.height + 6, stem.replace("_", " ").capitalize(), name_f, mb.TEXT)
+    return im.convert("RGB")
+
+
 CATEGORY_LABELS = {
     "harvest_tools": "Tools", "melee_weapons": "Melee", "ranged_weapons": "Ranged", "throwable_weapons": "Thrown",
     "helmet": "Helmet", "chestplate": "Chestplate", "leggings": "Leggings", "boots": "Boots", "pickaxe": "Pickaxe", "shovel": "Shovel",
@@ -168,6 +202,7 @@ def main():
     features().save(OUT / "features.png", optimize=True)
     materials().save(OUT / "materials.png", optimize=True)
     augments().save(OUT / "augments.png", optimize=True)
+    parts().save(OUT / "parts.png", optimize=True)
     print("wrote gallery")
 
 
