@@ -117,4 +117,11 @@ public class ModularGearItem extends Item {
     public static void handleArmorBreakProtection(ItemStack stack, LivingEntity entity, EquipmentSlot slot) {
         TinkerHooks.damageGear(stack, 1, entity);
     }
+
+    /** A finished sample, so item viewers show a real item instead of an empty one. */
+    @Override
+    public ItemStack getDefaultInstance() {
+        ItemStack sample = com.itmecasey.barelytinkered.data.TinkerSamples.gear(gearType);
+        return sample.isEmpty() ? super.getDefaultInstance() : sample;
+    }
 }

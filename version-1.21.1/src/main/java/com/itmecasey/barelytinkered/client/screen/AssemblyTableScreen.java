@@ -2,11 +2,15 @@ package com.itmecasey.barelytinkered.client.screen;
 
 import com.itmecasey.barelytinkered.BarelyTinkered;
 import com.itmecasey.barelytinkered.ModContent;
+import com.itmecasey.barelytinkered.core.GearBlueprints;
 import com.itmecasey.barelytinkered.core.GearInstanceData;
 import com.itmecasey.barelytinkered.core.TinkerDataRegistry;
 import com.itmecasey.barelytinkered.data.TinkerStacks;
 import com.itmecasey.barelytinkered.menu.AssemblyTableMenu;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -20,14 +24,27 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
     private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath(BarelyTinkered.MODID, "textures/gui/assembly_table.png");
     private static final String[] TAB_NAMES = { "Assemble", "Socket", "Repair", "Disassemble", "Swap part" };
     private static final int TAB_X = 8;
-    private static final int TAB_STEP = 28;
-    private static final int TAB_W = 24;
-    private static final int TAB_H = 15;
+    private static final int TAB_STEP = 24;
+    private static final int TAB_W = 22;
+    /** Tabs rise above the window: from TAB_TOP down to the frame, tall enough to hold a 16 pixel icon with room around it. */
+    private static final int TAB_TOP = -6;
+    private static final int TAB_BOTTOM = 18;
+    private static final int LIST_PANEL_X = -74;
+    private static final int LIST_X = -69;
+    private static final int LIST_W = 62;
+    private static final int LIST_Y = 33;
+    private static final int ROW_H = 10;
+    private static final int LIST_ROWS = 13;
+    private static final float LIST_TEXT_SCALE = 0.7F;
     private static final int DRAWER_X = 178;
     private static final int DRAWER_W = 70;
     private static final int DRAWER_Y = 25;
     private static final int DRAWER_H = 150;
     private static final float DRAWER_TEXT_SCALE = 0.8F;
+
+    private final Map<String, ItemStack> ghostStacks = new HashMap<>();
+    private int listScroll;
+    private int selectedRow = -1;
 
     public AssemblyTableScreen(AssemblyTableMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -39,18 +56,40 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         g.blit(BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight);
         g.blit(BACKGROUND, leftPos + DRAWER_X, topPos, DRAWER_X, 0, 78, 184);
+        if (menu.activeMode() == AssemblyTableMenu.MODE_ASSEMBLE) {
+            g.blit(BACKGROUND, leftPos + LIST_PANEL_X, topPos, DRAWER_X, 0, 78, 184);
+            drawGearList(g);
+        }
         int active = menu.activeMode();
         for (int i = 0; i < TAB_NAMES.length; i++) {
             int x = leftPos + TAB_X + i * TAB_STEP;
-            if (i == active) {
-                g.fill(x, topPos, x + TAB_W, topPos + TAB_H, 0x55FFFFFF);
-            }
-            g.renderItem(tabIcon(i), x + 4, topPos - 1);
-            if (mouseX >= x && mouseX < x + TAB_W && mouseY >= topPos && mouseY < topPos + TAB_H) {
+            drawTab(g, x, topPos + TAB_TOP, topPos + TAB_BOTTOM, i == active);
+            g.renderItem(tabIcon(i), x + 3, topPos + TAB_TOP + 4);
+            if (mouseX >= x && mouseX < x + TAB_W && mouseY >= topPos + TAB_TOP && mouseY < topPos + TAB_BOTTOM) {
                 g.renderTooltip(font, Component.literal(TAB_NAMES[i]), mouseX, mouseY);
             }
         }
         drawDrawer(g);
+    }
+
+    /** A tab in the frame's own colors; the active one is the color of the frame and runs into it. */
+    private static void drawTab(GuiGraphics g, int x, int top, int bottom, boolean active) {
+        g.fill(x, top, x + TAB_W, bottom, 0xFF18181C);
+        g.fill(x + 1, top + 1, x + TAB_W - 1, bottom, active ? 0xFFB8BCC2 : 0xFF9AA0A8);
+        g.fill(x + 1, top + 1, x + TAB_W - 1, top + 2, 0xFFC6CCD4);
+        g.fill(x + 1, top + 1, x + 2, bottom, 0xFFC6CCD4);
+        g.fill(x + TAB_W - 2, top + 2, x + TAB_W - 1, bottom, 0xFF626870);
+        if (active) {
+            g.fill(x + 1, bottom - 1, x + TAB_W - 1, bottom + 2, 0xFFB8BCC2);
+        }
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.render(g, mouseX, mouseY, partialTick);
+        if (menu.activeMode() == AssemblyTableMenu.MODE_ASSEMBLE) {
+            drawGhosts(g, mouseX, mouseY);
+        }
     }
 
     private static ItemStack tabIcon(int mode) {
@@ -65,7 +104,7 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        // Names and values only: no title or inventory caption.
+        g.drawString(font, title, 13, 32, 0xFFE8ECF2, false);
     }
 
     private void drawDrawer(GuiGraphics g) {
@@ -100,6 +139,61 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
         }
     }
 
+    private void drawGearList(GuiGraphics g) {
+        List<GearBlueprints.Row> rows = GearBlueprints.rows();
+        listScroll = Math.max(0, Math.min(listScroll, Math.max(0, rows.size() - LIST_ROWS)));
+        for (int i = 0; i < LIST_ROWS; i++) {
+            int index = listScroll + i;
+            if (index >= rows.size()) {
+                break;
+            }
+            GearBlueprints.Row row = rows.get(index);
+            int y = topPos + LIST_Y + i * ROW_H;
+            if (index == selectedRow) {
+                g.fill(leftPos + LIST_X, y, leftPos + LIST_X + LIST_W, y + ROW_H, 0xFF5A6B85);
+            }
+            g.pose().pushPose();
+            g.pose().scale(LIST_TEXT_SCALE, LIST_TEXT_SCALE, 1.0F);
+            int color = row.heading() ? 0xFFE0C58A : (index == selectedRow ? 0xFFFFFFFF : 0xFFC8CEDA);
+            int indent = row.heading() ? 1 : 4;
+            g.drawString(font, row.label(), (int) ((leftPos + LIST_X + indent) / LIST_TEXT_SCALE), (int) ((y + 2) / LIST_TEXT_SCALE), color, false);
+            g.pose().popPose();
+        }
+        if (rows.size() > LIST_ROWS) {
+            int trackH = LIST_ROWS * ROW_H;
+            int thumbH = Math.max(6, trackH * LIST_ROWS / rows.size());
+            int thumbY = topPos + LIST_Y + (trackH - thumbH) * listScroll / (rows.size() - LIST_ROWS);
+            g.fill(leftPos + LIST_X + LIST_W - 3, thumbY, leftPos + LIST_X + LIST_W, thumbY + thumbH, 0xFF8892A6);
+        }
+    }
+
+    /** Faded part icons in the empty input slots of the chosen gear, showing which parts it needs and where they go. */
+    private void drawGhosts(GuiGraphics g, int mouseX, int mouseY) {
+        List<GearBlueprints.Row> rows = GearBlueprints.rows();
+        if (selectedRow < 0 || selectedRow >= rows.size() || rows.get(selectedRow).heading()) {
+            return;
+        }
+        List<GearBlueprints.PartSlot> needed = rows.get(selectedRow).slots();
+        for (int i = 0; i < needed.size() && i < 4; i++) {
+            var slot = menu.slots.get(i);
+            if (!slot.getItem().isEmpty()) {
+                continue;
+            }
+            GearBlueprints.PartSlot part = needed.get(i);
+            int sx = leftPos + slot.x;
+            int sy = topPos + slot.y;
+            g.renderItem(ghost(part.partId()), sx, sy);
+            g.fill(sx, sy, sx + 16, sy + 16, part.optional() ? 0xB03A4452 : 0x703A4452);
+            if (mouseX >= sx && mouseX < sx + 16 && mouseY >= sy && mouseY < sy + 16 && menu.getCarried().isEmpty()) {
+                g.renderTooltip(font, Component.literal(TinkerStacks.prettyId(part.partId()) + (part.optional() ? " (optional)" : "")), mouseX, mouseY);
+            }
+        }
+    }
+
+    private ItemStack ghost(String partId) {
+        return ghostStacks.computeIfAbsent(partId, id -> TinkerStacks.createPartStack(id, GearBlueprints.ghostMaterial(id)));
+    }
+
     private int stat(GuiGraphics g, String label, double value, int x, int y) {
         return drawLine(g, label + " " + String.format(Locale.ROOT, "%.1f", value), x, y, 0xFFC8CEDA);
     }
@@ -123,7 +217,7 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         double relX = mouseX - leftPos;
         double relY = mouseY - topPos;
-        if (relY >= 0 && relY < TAB_H) {
+        if (relY >= TAB_TOP && relY < TAB_BOTTOM) {
             for (int i = 0; i < TAB_NAMES.length; i++) {
                 double tx = TAB_X + i * TAB_STEP;
                 if (relX >= tx && relX < tx + TAB_W) {
@@ -134,6 +228,27 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
                 }
             }
         }
+        if (menu.activeMode() == AssemblyTableMenu.MODE_ASSEMBLE && relX >= LIST_X && relX < LIST_X + LIST_W
+                && relY >= LIST_Y && relY < LIST_Y + LIST_ROWS * ROW_H) {
+            int index = listScroll + (int) ((relY - LIST_Y) / ROW_H);
+            List<GearBlueprints.Row> rows = GearBlueprints.rows();
+            if (index < rows.size() && !rows.get(index).heading()) {
+                selectedRow = index == selectedRow ? -1 : index;
+                return true;
+            }
+        }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        double relX = x - leftPos;
+        double relY = y - topPos;
+        if (menu.activeMode() == AssemblyTableMenu.MODE_ASSEMBLE && relX >= LIST_PANEL_X && relX < 0 && relY >= 24 && relY < 176) {
+            int max = Math.max(0, GearBlueprints.rows().size() - LIST_ROWS);
+            listScroll = Math.max(0, Math.min(max, listScroll - (int) Math.signum(scrollY)));
+            return true;
+        }
+        return super.mouseScrolled(x, y, scrollX, scrollY);
     }
 }

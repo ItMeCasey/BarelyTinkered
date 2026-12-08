@@ -175,6 +175,10 @@ public final class Tour {
             tintTour(server);
             return;
         }
+        if ("gui".equals(System.getenv("BARELYTINKERED_TOUR"))) {
+            guiTour(server);
+            return;
+        }
 
         // Hotbar with tinted parts and gear, no screen open.
         onServer(server, player -> {
@@ -705,6 +709,124 @@ public final class Tour {
         if (close) {
             onClient(() -> mc.player.closeContainer());
             Thread.sleep(800);
+        }
+    }
+
+    /** A real client shift-click on a slot of the open menu (what the player does with the mouse), through the game mode so the server hears it. */
+    private static void clientShiftClick(int slotIndex) throws Exception {
+        onClient(() -> {
+            try {
+                for (Method m : mc.gameMode.getClass().getMethods()) {
+                    Class<?>[] p = m.getParameterTypes();
+                    if (p.length == 5 && p[3] == net.minecraft.world.inventory.ContainerInput.class) {
+                        m.invoke(mc.gameMode, mc.player.containerMenu.containerId, slotIndex, 0,
+                                net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, mc.player);
+                        return;
+                    }
+                }
+                throw new IllegalStateException("no container click method");
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        Thread.sleep(700);
+    }
+
+    private static int hotbarSlot(int hotbar) {
+        for (var slot : mc.player.containerMenu.slots) {
+            if (slot.container == mc.player.getInventory() && slot.getContainerSlot() == hotbar) {
+                return slot.index;
+            }
+        }
+        return -1;
+    }
+
+    private static String slotsText(MinecraftServer server) throws Exception {
+        StringBuilder out = new StringBuilder();
+        onServer(server, player -> {
+            var menu = player.containerMenu;
+            for (int i = 0; i < menu.slots.size() - 36; i++) {
+                out.append(i).append('=').append(menu.slots.get(i).getItem().isEmpty() ? "-" : menu.slots.get(i).getItem().getCount() + "x" + menu.slots.get(i).getItem().getItem()).append(' ');
+            }
+        });
+        return out.toString();
+    }
+
+    /** Screens with titles, the assembly list and ghosts, and real client shift-clicks into inputs and out of outputs. */
+    private static void guiTour(MinecraftServer server) throws Exception {
+        onServer(server, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            player.getInventory().setItem(0, new ItemStack(ModContent.item("steel_ingot"), 16));
+            player.getInventory().setItem(1, part("pickaxe_head", "steel"));
+            player.getInventory().setItem(2, part("tool_handle", "wood"));
+            player.getInventory().setItem(3, part("binding_collar", "leather"));
+        });
+        Thread.sleep(800);
+        // Forging Anvil and Sewing Machine: titles and list layout
+        station(server, 5, ModContent.FORGING_ANVIL, new ItemStack[0], "gui_forging_anvil");
+        station(server, 5, ModContent.SEWING_MACHINE, new ItemStack[0], "gui_sewing_machine");
+        // Part Bench: title, list, shift-click an ingot in, then the part out
+        station(server, 5, ModContent.PART_BENCH, new ItemStack[0], "gui_part_bench", false);
+        log("SHIFT part_bench before " + slotsText(server));
+        clientShiftClick(hotbarSlot(0));
+        log("SHIFT part_bench after ingot in " + slotsText(server));
+        clientShiftClick(1);
+        log("SHIFT part_bench after output out " + slotsText(server));
+        onServer(server, player -> {
+            int parts = 0;
+            for (ItemStack st : player.getInventory().getNonEquipmentItems()) {
+                if (st.is(ModContent.item("modular_part"))) {
+                    parts += st.getCount();
+                }
+            }
+            log("SHIFT part_bench part items in inventory: " + parts);
+            player.closeContainer();
+        });
+        Thread.sleep(600);
+        // Assembly Table: choose Pickaxe in the list, ghosts, shift-click parts in, output out
+        station(server, 5, ModContent.ASSEMBLY_TABLE, new ItemStack[0], "gui_assembly_empty", false);
+        onClient(() -> {
+            try {
+                var f = mc.gui.screen().getClass().getDeclaredField("selectedRow");
+                f.setAccessible(true);
+                f.setInt(mc.gui.screen(), 1);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        Thread.sleep(500);
+        shot("gui_assembly_ghosts");
+        clientShiftClick(hotbarSlot(1));
+        clientShiftClick(hotbarSlot(2));
+        log("SHIFT assembly after parts in " + slotsText(server));
+        shot("gui_assembly_filled");
+        clientShiftClick(4);
+        log("SHIFT assembly after output out " + slotsText(server));
+        onServer(server, player -> {
+            int gear = 0;
+            for (ItemStack st : player.getInventory().getNonEquipmentItems()) {
+                if (st.is(ModContent.item("modular_pickaxe"))) {
+                    gear += st.getCount();
+                }
+            }
+            log("SHIFT assembly pickaxes in inventory: " + gear);
+            player.closeContainer();
+        });
+        if ("bei".equals(System.getenv("BARELYTINKERED_VIEWER"))) {
+            Thread.sleep(800);
+            onClient(() -> mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+            Thread.sleep(8000);
+            for (String text : new String[] { "@barelytinkered", "@barelytinkered modular" }) {
+                onClient(() -> {
+                    try {
+                        Class.forName("com.itmecasey.bei.client.ViewerFacade").getMethod("setSearchText", String.class).invoke(null, text);
+                    } catch (ReflectiveOperationException e) {
+                        log("BEI search failed " + e);
+                    }
+                });
+                Thread.sleep(2500);
+                shot("gui_bei_list_" + (text.contains("modular") ? "modular" : "all"));
+            }
         }
     }
 

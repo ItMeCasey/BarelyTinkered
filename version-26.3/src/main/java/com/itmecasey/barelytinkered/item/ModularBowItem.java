@@ -92,4 +92,11 @@ public class ModularBowItem extends BowItem {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> out, TooltipFlag flag) {
         TinkerTooltips.appendGearTooltip(stack, out);
     }
+
+    /** A finished sample, so item viewers show a real item instead of an empty one. */
+    @Override
+    public ItemStack getDefaultInstance() {
+        ItemStack sample = com.itmecasey.barelytinkered.data.TinkerSamples.gear(com.itmecasey.barelytinkered.core.GearType.BOW);
+        return sample.isEmpty() ? super.getDefaultInstance() : sample;
+    }
 }

@@ -34,4 +34,11 @@ public class ModularPartItem extends Item {
             }
         });
     }
+
+    /** A finished sample, so item viewers show a real item instead of an empty one. */
+    @Override
+    public ItemStack getDefaultInstance() {
+        ItemStack sample = com.itmecasey.barelytinkered.data.TinkerSamples.part();
+        return sample.isEmpty() ? super.getDefaultInstance() : sample;
+    }
 }

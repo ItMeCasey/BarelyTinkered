@@ -25,6 +25,8 @@ abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends Ab
     private final Identifier background;
     /** Left edge of the list's dark panel in the background texture (the Part Bench art is one pixel further right). */
     private final int listX;
+    /** The Forging Anvil's frame is dark gray, the other two are light. */
+    private final int titleColor;
     private int scroll;
     private int lastSelected = -1;
 
@@ -32,6 +34,7 @@ abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends Ab
         super(menu, inventory, title, 176, 166);
         this.background = Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "textures/gui/" + textureName + ".png");
         this.listX = "part_bench".equals(textureName) ? 13 : 12;
+        this.titleColor = "forging_anvil".equals(textureName) ? 0xFFE8ECF2 : 0xFF2A2E34;
     }
 
     /** Row labels, in the order of the menu's button ids. */
@@ -49,7 +52,7 @@ abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends Ab
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        // Names and values only: no title or inventory caption.
+        g.text(font, title, 8, 5, titleColor, false);
     }
 
     @Override
