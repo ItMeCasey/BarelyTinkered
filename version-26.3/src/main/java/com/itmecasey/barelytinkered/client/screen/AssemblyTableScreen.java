@@ -4,6 +4,7 @@ import com.itmecasey.barelytinkered.BarelyTinkered;
 import com.itmecasey.barelytinkered.ModContent;
 import com.itmecasey.barelytinkered.core.GearBlueprints;
 import com.itmecasey.barelytinkered.core.GearInstanceData;
+import com.itmecasey.barelytinkered.core.GuiTheme;
 import com.itmecasey.barelytinkered.core.TinkerDataRegistry;
 import com.itmecasey.barelytinkered.data.TinkerStacks;
 import com.itmecasey.barelytinkered.menu.AssemblyTableMenu;
@@ -23,7 +24,7 @@ import net.minecraft.world.item.Items;
 
 /** Assembly Table: five mode tabs along the top and a stat drawer on the right showing the previewed gear. */
 public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMenu> {
-    private static final Identifier BACKGROUND = Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "textures/gui/assembly_table.png");
+    private final Map<GuiTheme, Identifier> backgrounds = new HashMap<>();
     private static final String[] TAB_NAMES = { "Assemble", "Socket", "Repair", "Disassemble", "Swap part" };
     private static final int TAB_X = 8;
     private static final int TAB_STEP = 24;
@@ -56,15 +57,18 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
         super.extractBackground(g, mouseX, mouseY, a);
-        g.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
-        g.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos + DRAWER_X, topPos, (float) DRAWER_X, 0.0F, 78, 184, 256, 256);
+        GuiTheme theme = ThemeButton.theme();
+        Identifier background = backgrounds.computeIfAbsent(theme,
+                t -> Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "textures/gui/" + t.folder + "/assembly_table.png"));
+        g.blit(RenderPipelines.GUI_TEXTURED, background, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
+        g.blit(RenderPipelines.GUI_TEXTURED, background, leftPos + DRAWER_X, topPos, (float) DRAWER_X, 0.0F, 78, 184, 256, 256);
         if (menu.activeMode() == AssemblyTableMenu.MODE_ASSEMBLE) {
-            g.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos + LIST_PANEL_X, topPos, (float) DRAWER_X, 0.0F, 78, 184, 256, 256);
+            g.blit(RenderPipelines.GUI_TEXTURED, background, leftPos + LIST_PANEL_X, topPos, (float) DRAWER_X, 0.0F, 78, 184, 256, 256);
         }
         int active = menu.activeMode();
         for (int i = 0; i < TAB_NAMES.length; i++) {
             int x = leftPos + TAB_X + i * TAB_STEP;
-            drawTab(g, x, topPos + TAB_TOP, topPos + TAB_BOTTOM, i == active);
+            drawTab(g, theme, x, topPos + TAB_TOP, topPos + TAB_BOTTOM, i == active);
             g.item(tabIcon(i), x + 3, topPos + TAB_TOP + 4);
             if (mouseX >= x && mouseX < x + TAB_W && mouseY >= topPos + TAB_TOP && mouseY < topPos + TAB_BOTTOM) {
                 g.setTooltipForNextFrame(Component.literal(TAB_NAMES[i]), mouseX, mouseY);
@@ -72,15 +76,12 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
         }
     }
 
-    /** A tab in the frame's own colors; the active one is the color of the frame and runs into it. */
-    private static void drawTab(GuiGraphicsExtractor g, int x, int top, int bottom, boolean active) {
-        g.fill(x, top, x + TAB_W, bottom, 0xFF18181C);
-        g.fill(x + 1, top + 1, x + TAB_W - 1, bottom, active ? 0xFFB8BCC2 : 0xFF9AA0A8);
-        g.fill(x + 1, top + 1, x + TAB_W - 1, top + 2, 0xFFC6CCD4);
-        g.fill(x + 1, top + 1, x + 2, bottom, 0xFFC6CCD4);
-        g.fill(x + TAB_W - 2, top + 2, x + TAB_W - 1, bottom, 0xFF626870);
+    /** A flat tab in the window's colors; the active one is the window's color and runs into it. */
+    private static void drawTab(GuiGraphicsExtractor g, GuiTheme theme, int x, int top, int bottom, boolean active) {
+        g.fill(x, top, x + TAB_W, bottom, theme.edge);
+        g.fill(x + 1, top + 1, x + TAB_W - 1, bottom, active ? theme.window : theme.panel);
         if (active) {
-            g.fill(x + 1, bottom - 1, x + TAB_W - 1, bottom + 2, 0xFFB8BCC2);
+            g.fill(x + 1, bottom - 1, x + TAB_W - 1, bottom + 1, theme.window);
         }
     }
 
@@ -96,15 +97,18 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        g.text(font, title, 9, 21, 0xFF2A2E34, false);
+        GuiTheme theme = ThemeButton.theme();
+        g.text(font, title, 9, 22, theme.title, false);
+        ThemeButton.draw(g, theme, 20, ThemeButton.hit(mouseX - leftPos, mouseY - topPos, 20), mouseX, mouseY);
     }
 
     @Override
     protected void extractSlots(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         super.extractSlots(g, mouseX, mouseY);
+        GuiTheme theme = ThemeButton.theme();
         if (menu.activeMode() == AssemblyTableMenu.MODE_ASSEMBLE) {
-            drawGearList(g);
-            drawGhosts(g, mouseX, mouseY);
+            drawGearList(g, theme);
+            drawGhosts(g, mouseX, mouseY, theme);
         }
         GearInstanceData gear = menu.previewGear();
         int x = DRAWER_X + 5;
@@ -114,8 +118,8 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
         }
         var s = gear.stats();
         String material = gear.parts().isEmpty() ? "" : TinkerStacks.prettyId(gear.parts().get(0).materialId()) + " ";
-        y = drawLine(g, material + TinkerStacks.prettyId(gear.gearType().itemId().replace("modular_", "")), x, y, 0xFFFFFFFF);
-        y = drawLine(g, "Durability " + (s.maxDurability() - gear.damage()) + "/" + s.maxDurability(), x, y, 0xFFC8CEDA);
+        y = drawLine(g, material + TinkerStacks.prettyId(gear.gearType().itemId().replace("modular_", "")), x, y, ThemeButton.theme().title);
+        y = drawLine(g, "Durability " + (s.maxDurability() - gear.damage()) + "/" + s.maxDurability(), x, y, ThemeButton.theme().text);
         if (gear.gearType().isArmor()) {
             y = stat(g, "Armor", s.armor(), x, y);
             y = stat(g, "Toughness", s.toughness(), x, y);
@@ -124,20 +128,20 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
             y = stat(g, "Speed", s.attackSpeed(), x, y);
             if (gear.gearType().isHarvestTool()) {
                 y = stat(g, "Mining", s.miningSpeed(), x, y);
-                y = drawLine(g, "Tier " + s.miningLevel(), x, y, 0xFFC8CEDA);
+                y = drawLine(g, "Tier " + s.miningLevel(), x, y, ThemeButton.theme().text);
             }
         }
         TinkerDataRegistry reg = TinkerDataRegistry.instance();
-        y = drawLine(g, "Slots " + gear.usedUpgradeSlots(reg) + "/" + gear.totalUpgradeSlots(), x, y, 0xFFC8CEDA);
+        y = drawLine(g, "Slots " + gear.usedUpgradeSlots(reg) + "/" + gear.totalUpgradeSlots(), x, y, ThemeButton.theme().text);
         for (var aug : gear.augments().entrySet()) {
-            y = drawLine(g, TinkerStacks.prettyId(aug.getKey()) + " " + aug.getValue(), x, y, 0xFF9FD6A8);
+            y = drawLine(g, TinkerStacks.prettyId(aug.getKey()) + " " + aug.getValue(), x, y, ThemeButton.theme().good);
         }
         for (var trait : s.traits().entrySet()) {
-            y = drawLine(g, TinkerStacks.prettyId(trait.getKey()) + " " + trait.getValue(), x, y, 0xFFE0C58A);
+            y = drawLine(g, TinkerStacks.prettyId(trait.getKey()) + " " + trait.getValue(), x, y, ThemeButton.theme().heading);
         }
     }
 
-    private void drawGearList(GuiGraphicsExtractor g) {
+    private void drawGearList(GuiGraphicsExtractor g, GuiTheme theme) {
         List<GearBlueprints.Row> rows = GearBlueprints.rows();
         listScroll = Math.max(0, Math.min(listScroll, Math.max(0, rows.size() - LIST_ROWS)));
         for (int i = 0; i < LIST_ROWS; i++) {
@@ -148,11 +152,11 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
             GearBlueprints.Row row = rows.get(index);
             int y = LIST_Y + i * ROW_H;
             if (index == selectedRow) {
-                g.fill(LIST_X, y, LIST_X + LIST_W, y + ROW_H, 0xFF5A6B85);
+                g.fill(LIST_X, y, LIST_X + LIST_W, y + ROW_H, theme.selected);
             }
             g.pose().pushMatrix();
             g.pose().scale(LIST_TEXT_SCALE, LIST_TEXT_SCALE);
-            int color = row.heading() ? 0xFFE0C58A : (index == selectedRow ? 0xFFFFFFFF : 0xFFC8CEDA);
+            int color = row.heading() ? theme.heading : (index == selectedRow ? theme.selectedText : theme.text);
             int indent = row.heading() ? 1 : 4;
             g.text(font, row.label(), (int) ((LIST_X + indent) / LIST_TEXT_SCALE), (int) ((y + 2) / LIST_TEXT_SCALE), color, false);
             g.pose().popMatrix();
@@ -161,12 +165,12 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
             int trackH = LIST_ROWS * ROW_H;
             int thumbH = Math.max(6, trackH * LIST_ROWS / rows.size());
             int thumbY = LIST_Y + (trackH - thumbH) * listScroll / (rows.size() - LIST_ROWS);
-            g.fill(LIST_X + LIST_W - 3, thumbY, LIST_X + LIST_W, thumbY + thumbH, 0xFF8892A6);
+            g.fill(LIST_X + LIST_W - 3, thumbY, LIST_X + LIST_W, thumbY + thumbH, theme.thumb);
         }
     }
 
     /** Faded part icons in the empty input slots of the chosen gear, showing which parts it needs and where they go. */
-    private void drawGhosts(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    private void drawGhosts(GuiGraphicsExtractor g, int mouseX, int mouseY, GuiTheme theme) {
         List<GearBlueprints.Row> rows = GearBlueprints.rows();
         if (selectedRow < 0 || selectedRow >= rows.size() || rows.get(selectedRow).heading()) {
             return;
@@ -179,7 +183,7 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
             }
             GearBlueprints.PartSlot part = needed.get(i);
             g.item(ghost(part.partId()), slot.x, slot.y);
-            g.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, part.optional() ? 0xB03A4452 : 0x703A4452);
+            g.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, (theme.ghost & 0x00FFFFFF) | (part.optional() ? 0xC0000000 : 0x80000000));
             int relX = mouseX - leftPos;
             int relY = mouseY - topPos;
             if (relX >= slot.x && relX < slot.x + 16 && relY >= slot.y && relY < slot.y + 16 && menu.getCarried().isEmpty()) {
@@ -193,7 +197,7 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
     }
 
     private int stat(GuiGraphicsExtractor g, String label, double value, int x, int y) {
-        return drawLine(g, label + " " + String.format(Locale.ROOT, "%.1f", value), x, y, 0xFFC8CEDA);
+        return drawLine(g, label + " " + String.format(Locale.ROOT, "%.1f", value), x, y, ThemeButton.theme().text);
     }
 
     /** Draws one stat line small and wraps it inside the drawer; returns the y for the next line. */
@@ -215,6 +219,10 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double relX = event.x() - leftPos;
         double relY = event.y() - topPos;
+        if (ThemeButton.hit(relX, relY, 20)) {
+            ThemeButton.click();
+            return true;
+        }
         if (relY >= TAB_TOP && relY < TAB_BOTTOM) {
             for (int i = 0; i < TAB_NAMES.length; i++) {
                 double tx = TAB_X + i * TAB_STEP;

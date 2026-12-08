@@ -179,6 +179,10 @@ public final class Tour {
             guiTour(server);
             return;
         }
+        if ("themes".equals(System.getenv("BARELYTINKERED_TOUR"))) {
+            themesTour(server);
+            return;
+        }
 
         // Hotbar with tinted parts and gear, no screen open.
         onServer(server, player -> {
@@ -843,6 +847,43 @@ public final class Tour {
                 Thread.sleep(2500);
                 shot("gui_bei_list_" + (text.contains("modular") ? "modular" : "all"));
             }
+        }
+    }
+
+    /** Every station in dark, medium and light, switched the way the mode button does it. */
+    private static void themesTour(MinecraftServer server) throws Exception {
+        var gameDir = mc.gameDirectory.toPath();
+        while (!com.itmecasey.barelytinkered.core.GuiTheme.get(gameDir).folder.equals("dark")) {
+            com.itmecasey.barelytinkered.core.GuiTheme.cycle(gameDir);
+        }
+        onServer(server, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            player.getInventory().setItem(0, part("pickaxe_head", "steel"));
+            player.getInventory().setItem(1, part("tool_handle", "wood"));
+            player.getInventory().setItem(2, part("sword_blade", "iron"));
+            player.getInventory().setItem(3, new ItemStack(ModContent.item("steel_ingot"), 8));
+        });
+        Thread.sleep(800);
+        for (int i = 0; i < 3; i++) {
+            String theme = com.itmecasey.barelytinkered.core.GuiTheme.get(gameDir).folder;
+            station(server, 5, ModContent.FORGING_ANVIL, new ItemStack[0], "theme_" + theme + "_forging_anvil");
+            station(server, 5, ModContent.SEWING_MACHINE, new ItemStack[0], "theme_" + theme + "_sewing_machine");
+            station(server, 5, ModContent.PART_BENCH, new ItemStack[0], "theme_" + theme + "_part_bench");
+            station(server, 5, ModContent.ASSEMBLY_TABLE, new ItemStack[0], "theme_" + theme + "_assembly_empty", false);
+            onClient(() -> {
+                try {
+                    var f = mc.gui.screen().getClass().getDeclaredField("selectedRow");
+                    f.setAccessible(true);
+                    f.setInt(mc.gui.screen(), 1);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            Thread.sleep(500);
+            shot("theme_" + theme + "_assembly");
+            onClient(() -> mc.player.closeContainer());
+            Thread.sleep(600);
+            com.itmecasey.barelytinkered.core.GuiTheme.cycle(gameDir);
         }
     }
 

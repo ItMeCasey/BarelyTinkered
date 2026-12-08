@@ -1,6 +1,9 @@
 package com.itmecasey.barelytinkered.client.screen;
 
 import com.itmecasey.barelytinkered.BarelyTinkered;
+import com.itmecasey.barelytinkered.core.GuiTheme;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -16,26 +19,22 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
  * (Forging Anvil, Sewing Machine, Part Bench). The list panel is the dark area at 8,8 to 66,70 in the 176x166 background.
  */
 abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends AbstractContainerScreen<M> {
+    private static final int LIST_X = 12;
     private static final int LIST_Y = 20;
     private static final int LIST_W = 54;
     private static final int ROW_H = 10;
     private static final int ROWS = 5;
     private static final float TEXT_SCALE = 0.6F;
 
-    private final Identifier background;
-    /** Left edge of the list's dark panel in the background texture (the Part Bench art is one pixel further right). */
-    private final int listX;
-    /** The Forging Anvil's frame is dark gray, the other two are light. */
-    private final int titleColor;
+    private final String station;
+    private final Map<GuiTheme, Identifier> backgrounds = new HashMap<>();
     private int scroll;
     private boolean draggingBar;
     private int lastSelected = -1;
 
     protected SelectorStationScreen(M menu, Inventory inventory, Component title, String textureName) {
         super(menu, inventory, title, 176, 166);
-        this.background = Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "textures/gui/" + textureName + ".png");
-        this.listX = "part_bench".equals(textureName) ? 13 : 12;
-        this.titleColor = "forging_anvil".equals(textureName) ? 0xFFE8ECF2 : 0xFF2A2E34;
+        this.station = textureName;
     }
 
     /** Row labels, in the order of the menu's button ids. */
@@ -48,12 +47,19 @@ abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends Ab
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
         super.extractBackground(g, mouseX, mouseY, a);
+        GuiTheme theme = ThemeButton.theme();
+        Identifier background = backgrounds.computeIfAbsent(theme,
+                t -> Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "textures/gui/" + t.folder + "/" + station + ".png"));
         g.blit(RenderPipelines.GUI_TEXTURED, background, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
     }
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        g.text(font, title, 8, 5, titleColor, false);
+        GuiTheme theme = ThemeButton.theme();
+        g.text(font, title, 8, 4, theme.title, false);
+        int relX = mouseX - leftPos;
+        int relY = mouseY - topPos;
+        ThemeButton.draw(g, theme, 3, ThemeButton.hit(relX, relY, 3), mouseX, mouseY);
     }
 
     @Override
@@ -71,6 +77,7 @@ abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends Ab
             }
             clampScroll(labels.size());
         }
+        GuiTheme theme = ThemeButton.theme();
         int relX = mouseX - leftPos;
         int relY = mouseY - topPos;
         for (int row = 0; row < ROWS; row++) {
@@ -79,16 +86,16 @@ abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends Ab
                 break;
             }
             int y = LIST_Y + row * ROW_H;
-            boolean hovered = relX >= listX && relX < listX + LIST_W && relY >= y && relY < y + ROW_H;
+            boolean hovered = relX >= LIST_X && relX < LIST_X + LIST_W && relY >= y && relY < y + ROW_H;
             if (index == selected) {
-                g.fill(listX, y, listX + LIST_W, y + ROW_H, 0xFF5A6B85);
+                g.fill(LIST_X, y, LIST_X + LIST_W, y + ROW_H, theme.selected);
             } else if (hovered) {
-                g.fill(listX, y, listX + LIST_W, y + ROW_H, 0x60FFFFFF);
+                g.fill(LIST_X, y, LIST_X + LIST_W, y + ROW_H, theme.hover);
             }
             g.pose().pushMatrix();
             g.pose().scale(TEXT_SCALE, TEXT_SCALE);
             g.text(font, fit(labels.get(index)),
-                    (int) ((listX + 1) / TEXT_SCALE), (int) ((y + 2) / TEXT_SCALE), index == selected ? 0xFFFFFFFF : 0xFFC8CEDA, false);
+                    (int) ((LIST_X + 1) / TEXT_SCALE), (int) ((y + 2) / TEXT_SCALE), index == selected ? theme.selectedText : theme.text, false);
             g.pose().popMatrix();
         }
         if (labels.size() > ROWS) {
@@ -96,7 +103,7 @@ abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends Ab
             int thumbH = Math.max(6, trackH * ROWS / labels.size());
             int maxScroll = labels.size() - ROWS;
             int thumbY = LIST_Y + (trackH - thumbH) * scroll / maxScroll;
-            g.fill(listX + LIST_W + 5, thumbY, listX + LIST_W + 9, thumbY + thumbH, 0xFF8892A6);
+            g.fill(LIST_X + LIST_W + 5, thumbY, LIST_X + LIST_W + 9, thumbY + thumbH, theme.thumb);
         }
         super.extractSlots(g, mouseX, mouseY);
     }
@@ -105,13 +112,17 @@ abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends Ab
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double relX = event.x() - leftPos;
         double relY = event.y() - topPos;
-        if (labels().size() > ROWS && relX >= listX + LIST_W + 4 && relX < listX + LIST_W + 11
+        if (ThemeButton.hit(relX, relY, 3)) {
+            ThemeButton.click();
+            return true;
+        }
+        if (labels().size() > ROWS && relX >= LIST_X + LIST_W + 4 && relX < LIST_X + LIST_W + 11
                 && relY >= LIST_Y - 1 && relY < LIST_Y + ROWS * ROW_H + 1) {
             draggingBar = true;
             dragTo(relY);
             return true;
         }
-        if (relX >= listX && relX < listX + LIST_W && relY >= LIST_Y && relY < LIST_Y + ROWS * ROW_H) {
+        if (relX >= LIST_X && relX < LIST_X + LIST_W && relY >= LIST_Y && relY < LIST_Y + ROWS * ROW_H) {
             int index = scroll + (int) ((relY - LIST_Y) / ROW_H);
             if (index < labels().size()) {
                 select(index);
@@ -125,7 +136,7 @@ abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends Ab
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
         double relX = x - leftPos;
         double relY = y - topPos;
-        if (relX >= listX && relX < listX + LIST_W + 6 && relY >= LIST_Y && relY < LIST_Y + ROWS * ROW_H) {
+        if (relX >= LIST_X && relX < LIST_X + LIST_W + 6 && relY >= LIST_Y && relY < LIST_Y + ROWS * ROW_H) {
             scroll -= (int) Math.signum(scrollY);
             clampScroll(labels().size());
             return true;

@@ -123,7 +123,7 @@ def station_texture(station, theme):
     acc = accent(station, th)
     im, d = window(th, 176, 166)
     panel(d, th, 7, 15, 168, 78)
-    list_panel(d, th, acc, x0=13 if station == "part_bench" else 12)
+    list_panel(d, th, acc, x0=12)
     for i, (sx, sy) in enumerate(INPUTS[station]):
         tint = acc if (station == "forging_anvil" and i >= 2) or (station == "sewing_machine" and i >= 1) else None
         slot(d, th, sx, sy, tint)
@@ -138,18 +138,18 @@ def station_texture(station, theme):
 def assembly_texture(theme):
     th = THEMES[theme]
     acc = accent("assembly_table", th)
-    im, d = window(th, 176, 184)
-    cut_box(d, 0, 0, 175, 183, th["bg"], th["edge"], cut=3)
-    panel(d, th, 7, 26, 168, 98)
+    im = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    cut_box(d, 0, 18, 175, 183, th["bg"], th["edge"])          # the tabs, drawn by the screen, sit above this
+    panel(d, th, 7, 31, 168, 98)
     for sx, sy in INPUTS["assembly_table"]:
         slot(d, th, sx, sy)
     ring_slot(d, th, 121, 50, acc)
     arrow(d, 84, 58, acc)
     inventory(d, th, 102)
-    # the stat drawer on the right and the gear list on the left
-    for x0 in (178,):
-        cut_box(d, x0, 24, x0 + 71, 175, th["bg"], th["edge"], cut=3)
-        rect(d, x0 + 4, 28, x0 + 67, 171, th["list_bg"])
+    # the drawer art the screen uses for the stat panel on the right and the gear list on the left
+    cut_box(d, 178, 24, 249, 175, th["bg"], th["edge"])
+    rect(d, 182, 28, 245, 171, th["list_bg"])
     return im
 
 
@@ -184,16 +184,16 @@ def mock(station, theme):
     f = font(8)
     if station == "assembly_table":
         canvas.alpha_composite(base.crop((178, 0, 250, h)), (ox + 178, oy))
-        d.text((ox + 9, oy + 14), "Assembly Table", font=font(11), fill=th["text"] + (255,))
+        d.text((ox + 9, oy + 21), "Assembly Table", font=font(11), fill=th["text"] + (255,))
         # tabs
         for i in range(5):
-            x = ox + 8 + i * 25
+            x = ox + 8 + i * 24
             active = i == 0
-            top = oy - 20
-            d.rounded_rectangle((x, top, x + 22, oy + 4), radius=0, fill=(th["bg"] if active else th["panel"]) + (255,), outline=th["edge"] + (255,))
-            d.rectangle((x + 6, top + 6, x + 16, top + 16), fill=mix(th["muted"], acc, 0.5 if active else 0.0) + (255,))
+            top = oy - 6
+            d.rounded_rectangle((x, top, x + 22, oy + 18), radius=0, fill=(th["bg"] if active else th["panel"]) + (255,), outline=th["edge"] + (255,))
+            d.rectangle((x + 6, top + 4, x + 16, top + 14), fill=mix(th["muted"], acc, 0.5 if active else 0.0) + (255,))
         # gear list drawer on the left
-        cut_box(d, ox - 76, oy + 24, ox - 5, oy + 175, th["bg"], th["edge"], cut=3)
+        cut_box(d, ox - 76, oy + 24, ox - 5, oy + 175, th["bg"], th["edge"])
         rect(d, ox - 72, oy + 28, ox - 9, oy + 171, th["list_bg"])
         rows = [("Tools", 1), ("Pickaxe", 2), ("Axe", 0), ("Shovel", 0), ("Hammer", 0), ("Weapons", 1), ("Sword", 0), ("Scimitar", 0), ("Cleaver", 0), ("Spear", 0), ("Warhammer", 0)]
         for i, (label, kind) in enumerate(rows):
@@ -250,7 +250,15 @@ def board(stations, themes, scale, path, cols_gap=24):
     sheet.save(path)
 
 
+GUI = ROOT / "common" / "src" / "main" / "resources" / "assets" / "barelytinkered" / "textures" / "gui"
+
+
 def main():
+    for theme in THEMES:
+        (GUI / theme).mkdir(parents=True, exist_ok=True)
+        for station in ("forging_anvil", "sewing_machine", "part_bench"):
+            station_texture(station, theme).save(GUI / theme / f"{station}.png")
+        assembly_texture(theme).save(GUI / theme / "assembly_table.png")
     for theme in THEMES:
         (OUT / theme).mkdir(parents=True, exist_ok=True)
         for station in ("forging_anvil", "sewing_machine", "part_bench"):
