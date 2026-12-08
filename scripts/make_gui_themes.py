@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Modern station GUIs in three themes (dark, medium, light): thin borders, flat panels, slim result rings, small corner cuts.
+"""Modern station GUIs in three themes (dark, medium, light): thin borders, flat panels, slim result rings, square corners.
 
   python scripts/make_gui_themes.py            # writes art/gui_themes/<theme>/<station>.png and the preview boards
 
@@ -54,8 +54,9 @@ def rect(d, x0, y0, x1, y1, color):
     d.rectangle((x0, y0, x1, y1), fill=color + (255,))
 
 
-def cut_box(d, x0, y0, x1, y1, fill, edge, cut=2):
-    """A box with an outline and its corners cut off diagonally by `cut` pixels."""
+def cut_box(d, x0, y0, x1, y1, fill, edge, cut=0):
+    """A box with a 1 pixel outline and square corners (the cut argument is kept so corners can be softened later)."""
+    cut = 0
     pts = [(x0 + cut, y0), (x1 - cut, y0), (x1, y0 + cut), (x1, y1 - cut), (x1 - cut, y1), (x0 + cut, y1), (x0, y1 - cut), (x0, y0 + cut)]
     d.polygon(pts, fill=edge + (255,))
     inner = [(x0 + cut + 1, y0 + 1), (x1 - cut - 1, y0 + 1), (x1 - 1, y0 + cut + 1), (x1 - 1, y1 - cut - 1), (x1 - cut - 1, y1 - 1), (x0 + cut + 1, y1 - 1),
@@ -194,7 +195,7 @@ def mock(station, theme):
             x = ox + 8 + i * 25
             active = i == 0
             top = oy - 20
-            d.rounded_rectangle((x, top, x + 22, oy + 4), radius=3, fill=(th["bg"] if active else th["panel"]) + (255,), outline=th["edge"] + (255,))
+            d.rounded_rectangle((x, top, x + 22, oy + 4), radius=0, fill=(th["bg"] if active else th["panel"]) + (255,), outline=th["edge"] + (255,))
             d.rectangle((x + 6, top + 6, x + 16, top + 16), fill=mix(th["muted"], acc, 0.5 if active else 0.0) + (255,))
         # gear list drawer on the left
         cut_box(d, ox - 76, oy + 24, ox - 5, oy + 175, th["bg"], th["edge"], cut=3)
