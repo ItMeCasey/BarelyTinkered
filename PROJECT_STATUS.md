@@ -54,4 +54,4 @@ Spend: none extra (Pixellab subscription generations used for art: 22 of the cyc
 - [x] README, CHANGELOG, full CurseForge description (stations, gear, materials, alloys, augments, armor, Modders section, FAQ), branding (icon, banner, social image, nine section headers, three gallery images, LISTING.md) written (w:2)
 - [x] Wiki built (ten pages: home, stations, gear, materials, alloys, augments, armor, datapacks, scripting, compatibility; tables generated from the mod data by scripts/make_wiki.py) and deployed to itmecasey.com/wiki/barelytinkered, live check 200 (w:2)
 - [x] Release 2026.12.1: tag v2026.12.1, eight jars on CurseForge (beta) and a GitHub pre-release (w:1)
-- [ ] Check in a real client: station sounds play, mode button glyph, 1.21.1 and Forge GUI changes (w:2)
+- [ ] Open the 1.21.1 and Forge screens (themes, gear list, scrollbars) in a real client (w:2)
