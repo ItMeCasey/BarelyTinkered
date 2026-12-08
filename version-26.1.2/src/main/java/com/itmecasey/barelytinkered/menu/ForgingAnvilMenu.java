@@ -92,7 +92,7 @@ public class ForgingAnvilMenu extends BaseStationMenu {
             }
         });
 
-        this.addSlot(new Slot(resultContainer, 0, 149, 34) {
+        this.addSlot(new Slot(resultContainer, 0, 145, 34) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
             @Override public void onTake(Player player, ItemStack taken) {
                 consumeCraft();
