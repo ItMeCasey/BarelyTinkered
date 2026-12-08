@@ -9,3 +9,10 @@ First release (Minecraft 1.21.1, 26.1.2, 26.2 and 26.3, NeoForge and Forge).
 - 19 socketed augments, including worn-armor effects and creative flight.
 - Armor renders on the player, dyed by its core material, and accepts armor trims.
 - Materials, parts, augments and alloy recipes are datapack JSON and are sent to multiplayer clients.
+- Flat station screens in dark, medium and light, switched with a mode button on each title line; the choice is saved.
+- The Assembly Table lists every tool, weapon, ranged weapon, ammo and armor piece; picking one shows faded part icons in the inputs.
+- A sound for each station when a finished item is taken from its output slot.
+- Part icons from Tinkers' Construct part textures and tool layers, and a quilted pad for the armor lining.
+- Part tooltips show what the part adds; parts are single items; the creative tab lists every part and one sample of every gear type.
+- JEI and REI treat each part and material as its own ingredient, so a click shows only that part's recipe.
+- Draggable scrollbars on the station lists.

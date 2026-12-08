@@ -63,7 +63,8 @@ page("home", {
 2. [[gear]] shows which parts every gear type needs and what each part adds.
 3. [[materials]] and [[alloys]] cover the 19 materials and how to make the alloys.
 4. [[augments]] and [[armor]] cover the abilities you socket into gear.
-5. [[datapacks]], [[scripting]] and [[compatibility]] are for pack makers.
+5. [[interface]] covers the screen themes and the station sounds.
+6. [[datapacks]], [[scripting]] and [[compatibility]] are for pack makers.
 """)
 
 page("stations", {"title": "Stations", "summary": "The four crafting stations and what each one makes."}, """
@@ -91,6 +92,8 @@ Handles, shafts and the wooden parts of ranged weapons: tool handle, long shaft,
 ## Assembly Table
 
 Combines the parts into finished gear and shows the stats before you take it. It also sockets and extracts [[augments]], repairs gear, takes gear apart and swaps one part for another. A Resonance Extraction Catalyst takes an augment back out.
+
+In the Assemble tab a list on the left holds every tool, weapon, ranged weapon, ammo and armor piece. Pick one and faded part icons appear in the empty input slots, showing which part goes where; a fainter icon is an optional part. Pick the same row again to clear it. Parts are quick-moved into the inputs with Shift-click, and Shift-click on the output takes the result.
 """)
 
 page("gear", {"title": "Gear", "summary": "Every gear type, the parts it is made from and what the parts decide."}, """
@@ -122,7 +125,9 @@ A tool or weapon is a head or blade and a handle, with an optional binding for e
 - Traits (Sturdy, Sharp, Tempered, Reinforced, Flexible, Insulated, Lightweight, Padded, Bulwark, Conductive) come from materials.
 - Upgrade slots decide how many [[augments]] a piece can hold.
 
-Hold Shift on a piece to see what each part contributes.
+Hold Shift on a piece to see what each part contributes. A part item shows what it adds on its own tooltip, and parts do not stack: each one is a single item.
+
+The creative tab lists every part in every material it can be made of, and one finished sample of every gear type.
 """)
 
 rows = []
@@ -189,6 +194,27 @@ Armor is built from a core, a plate and a lining, at the [[stations]]. It render
 Armor [[augments]] (Night Optics, Aquatic Lung, Ember Ward, Nourishing Weave, Hunger Ward, Swift Stride, Spring Heel and Flight Core) work while the piece is worn.
 """)
 
+page("interface", {"title": "Interface", "summary": "The three screen themes, the mode button and the station sounds."}, """
+Every station screen has a flat look in three themes: dark, medium and light.
+
+## Mode button
+
+A small square button with a gradient glyph sits on the title line of each station, at the right. Click it to switch to the next theme (dark, then medium, then light, then dark again). Hover it to see the name of the current theme. The choice is shared by all four stations and is saved in `config/barelytinkered-gui.txt` in the game folder, so it is kept between sessions. Delete that file to go back to dark.
+
+## Sounds
+
+Each station has its own sound, played when you take a finished item from its output slot:
+
+| Station | Sound |
+|---|---|
+| Forging Anvil | a hammer strike on the anvil with a short quench hiss |
+| Sewing Machine | a soft run of stitches and a thread snip |
+| Part Bench | a chisel tap, a plane stroke and a clamp click |
+| Assembly Table | parts clicking together with a bright final clink |
+
+The Assembly Table plays its sound for every result it gives you, not only when it builds new gear. Everyone nearby hears it. The sounds are in the mod's `sounds.json`, so a resource pack can replace them.
+""")
+
 page("datapacks", {"title": "Datapacks", "summary": "Add, change or remove materials, parts, augments and alloys with a datapack."}, """
 Everything the mod adds is data in `data/<namespace>/barely_tinkered/`:
 
@@ -230,7 +256,7 @@ None of these is required. Barely Tinkered runs the same without any of them.
 
 ## Recipe viewers
 
-Pages come from the same data the game runs: one category for each station, the Assembly Table, alloys and augments.
+Pages come from the same data the game runs: one category for each station, the Assembly Table, alloys and augments. In JEI and REI each part and material is its own ingredient, so clicking one part shows only the recipe that makes it.
 
 | Viewer | NeoForge, all versions | Forge 1.21.1 | Forge 26.1.2, 26.2, 26.3 |
 |---|---|---|---|
@@ -256,6 +282,7 @@ A server sends its materials, parts, augments and alloy recipes to each client w
 nav = [
     {"title": "Getting started", "pages": [{"slug": "home", "title": "Barely Tinkered"}, {"slug": "stations", "title": "Stations"}]},
     {"title": "Building gear", "pages": [{"slug": s, "title": t} for s, t in (("gear", "Gear"), ("materials", "Materials"), ("alloys", "Alloys"), ("augments", "Augments"), ("armor", "Armor"))]},
+    {"title": "Using it", "pages": [{"slug": "interface", "title": "Interface"}]},
     {"title": "Pack makers", "pages": [{"slug": s, "title": t} for s, t in (("datapacks", "Datapacks"), ("scripting", "Scripting with ModJS and KubeJS"), ("compatibility", "Compatibility"))]},
 ]
 mod = {
