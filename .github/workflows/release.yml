@@ -52,7 +52,13 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: ${{ matrix.java }}
+          java-version: |
+            8
+            ${{ matrix.java }}
+      - name: Let Gradle find the Java 8 that ForgeGradle's server launcher asks for
+        run: |
+          mkdir -p ~/.gradle
+          echo "org.gradle.java.installations.fromEnv=JAVA_HOME_8_X64" >> ~/.gradle/gradle.properties
       - run: chmod +x ${{ matrix.layer }}/gradlew
       - name: Build and unit tests
         working-directory: ${{ matrix.layer }}
