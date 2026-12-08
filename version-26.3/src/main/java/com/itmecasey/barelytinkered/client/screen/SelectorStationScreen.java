@@ -16,20 +16,22 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
  * (Forging Anvil, Sewing Machine, Part Bench). The list panel is the dark area at 8,8 to 66,70 in the 176x166 background.
  */
 abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends AbstractContainerScreen<M> {
-    private static final int LIST_X = 9;
-    private static final int LIST_Y = 15;
-    private static final int LIST_W = 57;
-    private static final int ROW_H = 11;
+    private static final int LIST_Y = 20;
+    private static final int LIST_W = 54;
+    private static final int ROW_H = 10;
     private static final int ROWS = 5;
-    private static final float TEXT_SCALE = 0.7F;
+    private static final float TEXT_SCALE = 0.6F;
 
     private final Identifier background;
+    /** Left edge of the list's dark panel in the background texture (the Part Bench art is one pixel further right). */
+    private final int listX;
     private int scroll;
     private int lastSelected = -1;
 
     protected SelectorStationScreen(M menu, Inventory inventory, Component title, String textureName) {
         super(menu, inventory, title, 176, 166);
         this.background = Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "textures/gui/" + textureName + ".png");
+        this.listX = "part_bench".equals(textureName) ? 13 : 12;
     }
 
     /** Row labels, in the order of the menu's button ids. */
@@ -73,16 +75,16 @@ abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends Ab
                 break;
             }
             int y = LIST_Y + row * ROW_H;
-            boolean hovered = relX >= LIST_X && relX < LIST_X + LIST_W && relY >= y && relY < y + ROW_H;
+            boolean hovered = relX >= listX && relX < listX + LIST_W && relY >= y && relY < y + ROW_H;
             if (index == selected) {
-                g.fill(LIST_X - 1, y, LIST_X + LIST_W, y + ROW_H, 0xFF5A6B85);
+                g.fill(listX, y, listX + LIST_W, y + ROW_H, 0xFF5A6B85);
             } else if (hovered) {
-                g.fill(LIST_X - 1, y, LIST_X + LIST_W, y + ROW_H, 0x60FFFFFF);
+                g.fill(listX, y, listX + LIST_W, y + ROW_H, 0x60FFFFFF);
             }
             g.pose().pushMatrix();
             g.pose().scale(TEXT_SCALE, TEXT_SCALE);
-            g.text(font, font.plainSubstrByWidth(labels.get(index), (int) ((LIST_W - 2) / TEXT_SCALE)),
-                    (int) ((LIST_X + 1) / TEXT_SCALE), (int) ((y + 2) / TEXT_SCALE), index == selected ? 0xFFFFFFFF : 0xFFC8CEDA, false);
+            g.text(font, fit(labels.get(index)),
+                    (int) ((listX + 1) / TEXT_SCALE), (int) ((y + 2) / TEXT_SCALE), index == selected ? 0xFFFFFFFF : 0xFFC8CEDA, false);
             g.pose().popMatrix();
         }
         if (labels.size() > ROWS) {
@@ -90,7 +92,7 @@ abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends Ab
             int thumbH = Math.max(6, trackH * ROWS / labels.size());
             int maxScroll = labels.size() - ROWS;
             int thumbY = LIST_Y + (trackH - thumbH) * scroll / maxScroll;
-            g.fill(LIST_X + LIST_W + 3, thumbY, LIST_X + LIST_W + 7, thumbY + thumbH, 0xFF8892A6);
+            g.fill(listX + LIST_W + 5, thumbY, listX + LIST_W + 9, thumbY + thumbH, 0xFF8892A6);
         }
         super.extractSlots(g, mouseX, mouseY);
     }
@@ -99,7 +101,7 @@ abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends Ab
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double relX = event.x() - leftPos;
         double relY = event.y() - topPos;
-        if (relX >= LIST_X && relX < LIST_X + LIST_W && relY >= LIST_Y && relY < LIST_Y + ROWS * ROW_H) {
+        if (relX >= listX && relX < listX + LIST_W && relY >= LIST_Y && relY < LIST_Y + ROWS * ROW_H) {
             int index = scroll + (int) ((relY - LIST_Y) / ROW_H);
             if (index < labels().size()) {
                 select(index);
@@ -113,12 +115,22 @@ abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends Ab
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
         double relX = x - leftPos;
         double relY = y - topPos;
-        if (relX >= LIST_X && relX < LIST_X + LIST_W + 6 && relY >= LIST_Y && relY < LIST_Y + ROWS * ROW_H) {
+        if (relX >= listX && relX < listX + LIST_W + 6 && relY >= LIST_Y && relY < LIST_Y + ROWS * ROW_H) {
             scroll -= (int) Math.signum(scrollY);
             clampScroll(labels().size());
             return true;
         }
         return super.mouseScrolled(x, y, scrollX, scrollY);
+    }
+
+    /** The label cut to fit the list panel, with two dots when it was shortened.
+     */
+    private String fit(String label) {
+        int avail = (int) ((LIST_W - 3) / TEXT_SCALE);
+        if (font.width(label) <= avail) {
+            return label;
+        }
+        return font.plainSubstrByWidth(label, avail - font.width("..")) + "..";
     }
 
     private void clampScroll(int size) {

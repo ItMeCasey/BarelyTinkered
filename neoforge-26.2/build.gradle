@@ -115,6 +115,10 @@ dependencies {
     if (devMods.contains("bei") || devMods.contains("all")) {
         fileTree("devlibs").matching { include "*.jar" }.each { f -> if (f.name.startsWith("bei-")) runtimeOnly files(f) }
     }
+    // -PextraModsDir=<folder without spaces> adds every jar in it to the dev client (other mods to play with).
+    if (project.hasProperty("extraModsDir")) {
+        fileTree(project.property("extraModsDir")).matching { include "*.jar" }.each { f -> runtimeOnly files(f) }
+    }
 }
 sourceSets.main.java.srcDir '../version-26.2/src/jei/java'
 sourceSets.main.java.srcDir '../version-26.2/src/rei/java'

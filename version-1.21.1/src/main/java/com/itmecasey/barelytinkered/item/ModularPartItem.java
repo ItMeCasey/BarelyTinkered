@@ -25,7 +25,11 @@ public class ModularPartItem extends Item {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> out, TooltipFlag flag) {
         TinkerStacks.readPart(stack).ifPresent(p -> {
             out.add(Component.literal("Part: " + TinkerStacks.prettyId(p.partId())).withStyle(ChatFormatting.GRAY));
-            out.add(Component.literal("Material: " + TinkerStacks.prettyId(p.materialId())).withStyle(ChatFormatting.AQUA));
+            for (String line : TinkerTooltips.partBonus(com.itmecasey.barelytinkered.core.TinkerDataRegistry.instance(), p).split(", ")) {
+                if (!line.isEmpty()) {
+                    out.add(Component.literal(line).withStyle(ChatFormatting.AQUA));
+                }
+            }
         });
     }
 }

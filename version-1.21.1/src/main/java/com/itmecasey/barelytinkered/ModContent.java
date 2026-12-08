@@ -209,22 +209,45 @@ public final class ModContent {
                         Item augItem = ITEMS.get("augment_" + aug.id().split(":")[1]);
                         if (augItem != null) output.accept(augItem);
                     }
-                    // Sample showcase gear
-                    StationServices.tryAssemble(List.of(
-                            new PartInstance("barelytinkered:pickaxe_head", "barelytinkered:steel"),
-                            new PartInstance("barelytinkered:tool_handle", "barelytinkered:wood"),
-                            new PartInstance("barelytinkered:binding_collar", "barelytinkered:leather")
-                    ), reg).ifPresent(r -> output.accept(TinkerStacks.createGearStack(r.gear(), 1)));
-                    StationServices.tryAssemble(List.of(
-                            new PartInstance("barelytinkered:sword_blade", "barelytinkered:damascus_steel"),
-                            new PartInstance("barelytinkered:sword_crossguard", "barelytinkered:bronze"),
-                            new PartInstance("barelytinkered:tool_handle", "barelytinkered:steel")
-                    ), reg).ifPresent(r -> output.accept(TinkerStacks.createGearStack(r.gear(), 1)));
-                    StationServices.tryAssemble(List.of(
-                            new PartInstance("barelytinkered:chest_core", "barelytinkered:nethersteel"),
-                            new PartInstance("barelytinkered:armor_plate", "barelytinkered:steel"),
-                            new PartInstance("barelytinkered:armor_lining", "barelytinkered:phantom_membrane")
-                    ), reg).ifPresent(r -> output.accept(TinkerStacks.createGearStack(r.gear(), 1)));
+                    // Every part in every material it can be made of, so creative mode and the item viewers list them.
+                    for (var part : reg.allParts()) {
+                        for (var material : reg.allMaterials()) {
+                            if (com.itmecasey.barelytinkered.core.GearStatCalculator.supportsPart(material, part)) {
+                                output.accept(TinkerStacks.createPartStack(part.id(), material.id()));
+                            }
+                        }
+                    }
+                    // One assembled sample of every gear type, so the item viewers list real gear instead of blank defaults.
+
+                    String[][] samples = {
+                            {"pickaxe_head:steel", "tool_handle:wood", "binding_collar:leather"},
+                            {"axe_blade:iron", "tool_handle:wood"},
+                            {"shovel_head:copper", "tool_handle:wood"},
+                            {"heavy_plate:steel", "tool_handle:wood"},
+                            {"cleaver_blade:iron", "tool_handle:wood"},
+                            {"spear_tip:flint", "long_shaft:wood"},
+                            {"javelin_head:iron", "tool_handle:wood"},
+                            {"warhammer_head:steel", "tool_handle:wood"},
+                            {"throwing_knife_head:iron", "tool_handle:wood"},
+                            {"sword_blade:damascus_steel", "sword_crossguard:bronze", "tool_handle:steel"},
+                            {"scimitar_blade:bronze", "sword_crossguard:brass", "tool_handle:wood"},
+                            {"bow_limb:wood", "bow_limb:wood", "bowstring:string", "tool_handle:wood"},
+                            {"crossbow_stock:wood", "crossbow_prod:iron", "bowstring:string"},
+                            {"arrow_tip:flint", "arrow_shaft:wood", "armor_lining:wool"},
+                            {"bolt_tip:iron", "bolt_shaft:wood", "armor_lining:wool"},
+                            {"helmet_core:iron", "armor_plate:iron", "armor_lining:leather"},
+                            {"chest_core:nethersteel", "armor_plate:steel", "armor_lining:phantom_membrane"},
+                            {"leggings_core:iron", "armor_plate:iron", "armor_lining:leather"},
+                            {"boots_core:iron", "armor_plate:iron", "armor_lining:leather"},
+                    };
+                    for (String[] sample : samples) {
+                        java.util.List<PartInstance> parts = new java.util.ArrayList<>();
+                        for (String entry : sample) {
+                            String[] pm = entry.split(":");
+                            parts.add(new PartInstance("barelytinkered:" + pm[0], "barelytinkered:" + pm[1]));
+                        }
+                        StationServices.tryAssemble(parts, reg).ifPresent(r -> output.accept(TinkerStacks.createGearStack(r.gear(), 1)));
+                    }
                 })
                 .build();
     }
