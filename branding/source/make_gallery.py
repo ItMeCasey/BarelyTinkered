@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Section headers and gallery images for the CurseForge page, in the same look as banner.png.
+
+  python branding/source/make_gallery.py
+
+Writes branding/banners/h_<name>.png (description section headers, 1600x92) and the gallery images
+features.png, materials.png and augments.png (1920x1080). Sprites are the mod's own icons.
+"""
+import json
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+sys.path.insert(0, str(HERE))
+import make_branding as mb  # noqa: E402
+
+DATA = ROOT / "common/src/main/resources/data/barelytinkered/barely_tinkered"
+AUG_ICONS = ROOT / "common/src/main/resources/assets/barelytinkered/textures/item/augment"
+OUT = ROOT / "branding" / "banners"
+BODY = "bahnschrift.ttf"
+
+
+def font(size):
+    return ImageFont.truetype(str(mb.FONTS / BODY), size)
+
+
+def hexrgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def header(label):
+    w, h = 1600, 92
+    im = mb.backdrop(w, h).convert("RGBA")
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, w, 3), fill=mb.GOLD)
+    icon = mb.frame_icon(60)
+    im.alpha_composite(icon, (32, (h - 60) // 2 + 1))
+    title = mb.pixel_title(label, 6)
+    im.alpha_composite(title, (118, (h - title.height) // 2 + 2))
+    return im.convert("RGB")
+
+
+def title_block(im, text, tagline):
+    icon = mb.frame_icon(130)
+    title = mb.pixel_title(text, 9)
+    tag_font = font(30)
+    d = ImageDraw.Draw(im)
+    tag_w = int(d.textlength(tagline, font=tag_font))
+    total = icon.width + 36 + max(title.width, tag_w)
+    x = (im.width - total) // 2
+    im.alpha_composite(icon, (x, 40))
+    im.alpha_composite(title, (x + icon.width + 36, 40))
+    d.text((x + icon.width + 36, 40 + title.height + 14), tagline, font=tag_font, fill=mb.MUTED)
+
+
+def centered(d, x, y, text, fnt, fill):
+    d.text((x - d.textlength(text, font=fnt) / 2, y), text, font=fnt, fill=fill)
+
+
+def pills(im, y, labels):
+    f = font(22)
+    d = ImageDraw.Draw(im)
+    widths = [int(d.textlength(t, font=f)) + 28 + 12 for t, _ in labels]
+    x = (im.width - sum(widths) + 12) // 2
+    for (t, on), _ in zip(labels, widths):
+        x = mb.pill(im, x, y, t, f, on)
+
+
+GEAR_LABELS = [
+    ("pickaxe", "Pickaxe"), ("axe", "Axe"), ("shovel", "Shovel"), ("hammer", "Hammer"), ("warhammer", "Warhammer"),
+    ("sword", "Sword"), ("scimitar", "Scimitar"), ("cleaver", "Cleaver"), ("spear", "Spear"), ("javelin", "Javelin"),
+    ("throwing_knife", "Throwing knife"), ("bow", "Bow"), ("crossbow", "Crossbow"), ("arrow", "Arrow"), ("bolt", "Bolt"),
+]
+
+
+def features():
+    im = mb.backdrop(1920, 1080).convert("RGBA")
+    title_block(im, "BARELY TINKERED", "Build gear from parts. Pick every material.")
+    d = ImageDraw.Draw(im)
+    f = font(28)
+    cols, cell_w, cell_h = 5, 300, 250
+    x0 = (1920 - cols * cell_w) // 2
+    y0 = 250
+    for i, (key, label) in enumerate(GEAR_LABELS):
+        cx = x0 + (i % cols) * cell_w + cell_w // 2
+        cy = y0 + (i // cols) * cell_h
+        spr = mb.outlined(mb.sprite(key), 8)
+        im.alpha_composite(spr, (cx - spr.width // 2, cy))
+        centered(d, cx, cy + spr.height + 8, label, f, mb.TEXT)
+    pills(im, 1000, [("Forge", True), ("NeoForge", True), ("Four crafting stations", False), ("19 materials", False), ("19 augments", False), ("Worn armor", False)])
+    return im.convert("RGB")
+
+
+def materials():
+    mats = []
+    for p in sorted((DATA / "materials").glob("*.json")):
+        j = json.load(open(p, encoding="utf8"))
+        mats.append((j["tier"], p.stem.replace("_", " ").title(), hexrgb(j["color_palette"]["primary"])))
+    mats.sort(key=lambda m: (m[0], m[1]))
+    im = mb.backdrop(1920, 1080).convert("RGBA")
+    title_block(im, "MATERIALS", "19 materials. Every part takes the color and stats of its material.")
+    d = ImageDraw.Draw(im)
+    name_f, tier_f = font(26), font(20)
+    cols, cell_w, cell_h = 7, 250, 255
+    x0 = (1920 - cols * cell_w) // 2
+    y0 = 250
+    for i, (tier, name, rgb) in enumerate(mats):
+        cx = x0 + (i % cols) * cell_w + cell_w // 2
+        cy = y0 + (i // cols) * cell_h
+        spr = mb.outlined(mb.sprite("pickaxe", head=rgb), 8)
+        im.alpha_composite(spr, (cx - spr.width // 2, cy))
+        centered(d, cx, cy + spr.height + 6, name, name_f, mb.TEXT)
+        centered(d, cx, cy + spr.height + 40, f"Tier {tier}", tier_f, mb.MUTED)
+    return im.convert("RGB")
+
+
+CATEGORY_LABELS = {
+    "harvest_tools": "Tools", "melee_weapons": "Melee", "ranged_weapons": "Ranged", "throwable_weapons": "Thrown",
+    "helmet": "Helmet", "chestplate": "Chestplate", "leggings": "Leggings", "boots": "Boots", "pickaxe": "Pickaxe", "shovel": "Shovel",
+}
+
+
+def augments():
+    items = []
+    for p in sorted((DATA / "augments").glob("*.json")):
+        j = json.load(open(p, encoding="utf8"))
+        labels = []
+        for c in j["applicable_categories"]:
+            lab = CATEGORY_LABELS.get(c.split(":")[1], c.split(":")[1].title())
+            if lab not in labels:
+                labels.append(lab)
+        items.append((p.stem.replace("_", " ").title(), ", ".join(labels), p.stem))
+    im = mb.backdrop(1920, 1080).convert("RGBA")
+    title_block(im, "AUGMENTS", "19 augments. Socket extra abilities into finished gear.")
+    d = ImageDraw.Draw(im)
+    name_f, sub_f = font(28), font(20)
+    cols, cell_w, cell_h = 4, 440, 150
+    x0 = (1920 - cols * cell_w) // 2
+    y0 = 250
+    for i, (name, cats, stem) in enumerate(items):
+        x = x0 + (i % cols) * cell_w
+        y = y0 + (i // cols) * cell_h
+        tile = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
+        td = ImageDraw.Draw(tile)
+        td.rounded_rectangle((0, 0, 95, 95), radius=10, fill=(255, 255, 255, 14), outline=mb.EDGE, width=2)
+        icon = Image.open(AUG_ICONS / f"{stem}.png").convert("RGBA")
+        icon = icon.resize((64, 64), Image.NEAREST)
+        tile.alpha_composite(icon, (16, 16))
+        im.alpha_composite(tile, (x, y))
+        d.text((x + 116, y + 16), name, font=name_f, fill=mb.TEXT)
+        d.text((x + 116, y + 54), cats, font=sub_f, fill=mb.MUTED)
+    return im.convert("RGB")
+
+
+HEADERS = ["features", "stations", "gear", "materials", "augments", "armor", "alloys", "modders", "faq"]
+LABELS = {"features": "Features", "stations": "Stations", "gear": "Gear", "materials": "Materials", "augments": "Augments",
+          "armor": "Armor", "alloys": "Alloys", "modders": "Modders", "faq": "FAQ"}
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    for key in HEADERS:
+        header(LABELS[key]).save(OUT / f"h_{key}.png", optimize=True)
+    features().save(OUT / "features.png", optimize=True)
+    materials().save(OUT / "materials.png", optimize=True)
+    augments().save(OUT / "augments.png", optimize=True)
+    print("wrote gallery")
+
+
+if __name__ == "__main__":
+    main()

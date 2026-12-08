@@ -18,7 +18,11 @@
 | File | Use |
 |---|---|
 | `branding/banners/banner.png` | description header |
+| `branding/banners/features.png` | first gallery image: every gear type |
+| `branding/banners/materials.png` | gallery: the 19 materials |
+| `branding/banners/augments.png` | gallery: the 19 augments |
 | `branding/banners/social.png` | social preview (GitHub Settings, Social preview) |
+| `branding/banners/h_*.png` | section headers used in the description (features, stations, gear, materials, alloys, augments, armor, modders, faq) |
 | `art/stations/previews/` | station art |
 
 ## Checklist

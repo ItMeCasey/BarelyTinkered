@@ -51,6 +51,6 @@ Spend: none extra (Pixellab subscription generations used for art: 22 of the cyc
 - [x] KubeJS: datapack JSON route works (a datapack material reached clients); the bridge writes its helper script and is unit-tested, but KubeJS ran for real on NeoForge 26.1.2 and 1.21.1 (events and addMaterial work); no 26.2 or 26.3 build exists (w:3)
 
 ## Release material
-- [x] README, CHANGELOG, CurseForge description, branding (icon, banner, social image, LISTING.md) written (w:2)
+- [x] README, CHANGELOG, full CurseForge description (stations, gear, materials, alloys, augments, armor, Modders section, FAQ), branding (icon, banner, social image, nine section headers, three gallery images, LISTING.md) written (w:2)
 - [~] Wiki pages (home, compatibility, scripting) written in the site folder; not in mods.json, not deployed (w:2)
 - [ ] Release (only when Casey says) (w:1)
