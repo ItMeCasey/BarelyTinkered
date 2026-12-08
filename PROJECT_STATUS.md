@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-08
-Summary: Barely Tinkered 2026.12.1 is built for NeoForge and Forge 26.2 (stations, gear, armor, augments, drops, viewers and scripting checked in real clients and servers); the 1.21.1, 26.1.2 and 26.3 ports on both loaders are built and checked in real clients and servers; CI is green on GitHub and the wiki is live; the first release waits for Casey.
+Summary: Barely Tinkered 2026.12.1 is built for NeoForge and Forge 26.2 (stations, gear, armor, augments, drops, viewers and scripting checked in real clients and servers); the 1.21.1, 26.1.2 and 26.3 ports on both loaders are built and checked in real clients and servers; CI is green on GitHub, the wiki is live, themes, station sounds and the Assembly Table gear list are in, and 2026.12.1 is released (CurseForge beta, GitHub pre-release).
 Spend: none extra (Pixellab subscription generations used for art: 22 of the cycle allowance, 43 left until 2026-12-15)
 
 ## Foundation
@@ -53,4 +53,5 @@ Spend: none extra (Pixellab subscription generations used for art: 22 of the cyc
 ## Release material
 - [x] README, CHANGELOG, full CurseForge description (stations, gear, materials, alloys, augments, armor, Modders section, FAQ), branding (icon, banner, social image, nine section headers, three gallery images, LISTING.md) written (w:2)
 - [x] Wiki built (ten pages: home, stations, gear, materials, alloys, augments, armor, datapacks, scripting, compatibility; tables generated from the mod data by scripts/make_wiki.py) and deployed to itmecasey.com/wiki/barelytinkered, live check 200 (w:2)
-- [ ] Release (only when Casey says) (w:1)
+- [x] Release 2026.12.1: tag v2026.12.1, eight jars on CurseForge (beta) and a GitHub pre-release (w:1)
+- [ ] Check in a real client: station sounds play, mode button glyph, 1.21.1 and Forge GUI changes (w:2)
