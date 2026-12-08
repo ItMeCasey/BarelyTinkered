@@ -102,3 +102,5 @@ if (project.hasProperty('modjsJar')) {
         runtimeOnly files(project.property('modjsJar'))
     }
 }
+
+// ForgeGradle's runServer launcher asks for a Java 8 toolchain; the CI workflow installs one.
