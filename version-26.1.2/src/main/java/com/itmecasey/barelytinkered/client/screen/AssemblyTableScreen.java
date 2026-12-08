@@ -95,7 +95,7 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        g.text(font, title, 13, 32, 0xFFE8ECF2, false);
+        g.text(font, title, 9, 21, 0xFF2A2E34, false);
     }
 
     @Override

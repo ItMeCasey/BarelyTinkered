@@ -104,7 +104,7 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        g.drawString(font, title, 13, 32, 0xFFE8ECF2, false);
+        g.drawString(font, title, 9, 21, 0xFF2A2E34, false);
     }
 
     private void drawDrawer(GuiGraphics g) {
