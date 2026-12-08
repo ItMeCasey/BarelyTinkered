@@ -11,7 +11,7 @@ import net.minecraft.world.item.TooltipFlag;
 /** Represents any crafted modular component (tool head, handle, armor plate, bow limb, etc.). */
 public class ModularPartItem extends Item {
     public ModularPartItem(Properties properties) {
-        super(properties.stacksTo(16));
+        super(properties.stacksTo(1));
     }
 
     @Override
