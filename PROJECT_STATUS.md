@@ -1,13 +1,13 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-08
-Summary: Barely Tinkered 2026.12.1 is built for NeoForge and Forge 26.2 (stations, gear, armor, augments, drops, viewers and scripting checked in real clients and servers); the 1.21.1, 26.1.2 and 26.3 ports on both loaders are built and checked in real clients and servers; the first release waits for Casey.
+Summary: Barely Tinkered 2026.12.1 is built for NeoForge and Forge 26.2 (stations, gear, armor, augments, drops, viewers and scripting checked in real clients and servers); the 1.21.1, 26.1.2 and 26.3 ports on both loaders are built and checked in real clients and servers; CI is green on GitHub and the wiki is live; the first release waits for Casey.
 Spend: none extra (Pixellab subscription generations used for art: 22 of the cycle allowance, 43 left until 2026-12-15)
 
 ## Foundation
 - [x] Handoff brief and PLAN.md written (w:2)
 - [x] Eight Gradle modules scaffolded (1.21.1, 26.1.2, 26.2, 26.3 on Forge and NeoForge) with metadata templates (w:2)
-- [~] Git repository initialized (nothing committed); CI build and release workflows with the change-driven matrix (all eight layers); the CI steps run locally pass (gradle build, unit tests, headless server check on NeoForge and Forge 26.2); never run on GitHub; CurseForge project id not set (w:2)
+- [x] Repository public at github.com/ItMeCasey/BarelyTinkered; CI (change-driven matrix, all eight layers) green on GitHub; CurseForge project id 1860727 recorded (w:2)
 
 ## Content and data
 - [x] Material, part, augment and alloy JSON (19, 31, 19, 6) (w:3)
@@ -52,5 +52,5 @@ Spend: none extra (Pixellab subscription generations used for art: 22 of the cyc
 
 ## Release material
 - [x] README, CHANGELOG, full CurseForge description (stations, gear, materials, alloys, augments, armor, Modders section, FAQ), branding (icon, banner, social image, nine section headers, three gallery images, LISTING.md) written (w:2)
-- [~] Wiki pages (home, compatibility, scripting) written in the site folder; not in mods.json, not deployed (w:2)
+- [x] Wiki built (ten pages: home, stations, gear, materials, alloys, augments, armor, datapacks, scripting, compatibility; tables generated from the mod data by scripts/make_wiki.py) and deployed to itmecasey.com/wiki/barelytinkered, live check 200 (w:2)
 - [ ] Release (only when Casey says) (w:1)

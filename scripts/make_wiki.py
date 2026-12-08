@@ -1,0 +1,276 @@
+#!/usr/bin/env python3
+"""Writes the itmecasey.com wiki for Barely Tinkered from the mod's own data files.
+
+  python scripts/make_wiki.py "<site folder>/wiki/barelytinkered"
+
+Materials, augments and alloys come straight from common/src/main/resources so the tables cannot drift from the game.
+"""
+import json
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "common/src/main/resources/data/barelytinkered/barely_tinkered"
+OUT = Path(sys.argv[1])
+(OUT / "pages").mkdir(parents=True, exist_ok=True)
+(OUT / "images").mkdir(exist_ok=True)
+
+shutil.copy(ROOT / "branding/icon/icon_256.png", OUT / "images/icon.png")
+shutil.copy(ROOT / "branding/banners/banner.png", OUT / "images/header.png")
+for n in ("features", "materials", "augments"):
+    shutil.copy(ROOT / f"branding/banners/{n}.png", OUT / f"images/{n}.png")
+
+
+def load(kind):
+    return {p.stem: json.load(open(p, encoding="utf8")) for p in sorted((DATA / kind).glob("*.json"))}
+
+
+def title(s):
+    return s.replace("_", " ").title()
+
+
+def page(slug, front, body):
+    head = "---\n" + "\n".join(f"{k}: {v}" for k, v in front.items() if k != "infobox")
+    if "infobox" in front:
+        head += "\ninfobox:\n" + "\n".join(f"  {k}: {v}" for k, v in front["infobox"].items())
+    (OUT / "pages" / f"{slug}.md").write_text(head + "\n---\n" + body.strip() + "\n", encoding="utf8", newline="\n")
+
+
+materials, augments, alloys, parts = load("materials"), load("augments"), load("alloy_recipes"), load("parts")
+
+page("home", {
+    "title": "Barely Tinkered",
+    "summary": "Build tools, weapons, ranged weapons, ammo and armor from parts made of different materials, then socket augments.",
+    "image": "images/icon.png",
+    "infobox": {
+        "Loaders": "NeoForge, Forge",
+        "Minecraft": "1.21.1, 26.1.2, 26.2, 26.3",
+        "Side": "Both (install on the server and the client)",
+        "Required mods": "None",
+        "License": "MIT",
+    },
+}, """
+![Barely Tinkered](images/header.png)
+
+**Barely Tinkered** builds every tool, weapon, ranged weapon, ammo and armor piece from parts. The material of each part sets how the finished piece performs and what color it is. Parts are made at the [[stations|Forging Anvil, Sewing Machine and Part Bench]], the Assembly Table puts them together, and finished gear takes socketed [[augments]].
+
+![Gear](images/features.png)
+
+## Where to start
+
+1. [[stations]] lists what each station makes.
+2. [[gear]] shows which parts every gear type needs and what each part adds.
+3. [[materials]] and [[alloys]] cover the 19 materials and how to make the alloys.
+4. [[augments]] and [[armor]] cover the abilities you socket into gear.
+5. [[datapacks]], [[scripting]] and [[compatibility]] are for pack makers.
+""")
+
+page("stations", {"title": "Stations", "summary": "The four crafting stations and what each one makes."}, """
+Parts come from three stations and are put together at the fourth. Each station has its own screen and takes the material in the slot you give it.
+
+## Forging Anvil
+
+Heads, blades, tips and armor cores from metal and other hard materials, and alloys with the Forging Hammer (see [[alloys]]).
+
+| Category | Parts |
+|---|---|
+| Tool heads | pickaxe head, axe blade, shovel head, heavy plate (hammer) |
+| Blades and heads | sword blade, scimitar blade, cleaver blade, spear tip, warhammer head, warhammer heavy head |
+| Projectile tips | arrow tip, bolt tip, javelin head, throwing blade, throwing knife head |
+| Armor | helmet core, chest core, leggings core, boots core, armor plate |
+
+## Sewing Machine
+
+Bindings, bowstrings and armor linings from leather, string, wool and phantom membrane: binding collar, bowstring, armor lining.
+
+## Part Bench
+
+Handles, shafts and the wooden parts of ranged weapons: tool handle, long shaft, sword crossguard, arrow shaft, bolt shaft, bow limb, crossbow stock, crossbow prod.
+
+## Assembly Table
+
+Combines the parts into finished gear and shows the stats before you take it. It also sockets and extracts [[augments]], repairs gear, takes gear apart and swaps one part for another. A Resonance Extraction Catalyst takes an augment back out.
+""")
+
+page("gear", {"title": "Gear", "summary": "Every gear type, the parts it is made from and what the parts decide."}, """
+A tool or weapon is a head or blade and a handle, with an optional binding for extra durability and traits. Which gear you get depends on the head you use.
+
+| Gear | Head part | Handle |
+|---|---|---|
+| Pickaxe | pickaxe head | tool handle |
+| Axe | axe blade | tool handle |
+| Shovel | shovel head | tool handle |
+| Hammer | heavy plate | tool handle |
+| Cleaver | cleaver blade | tool handle |
+| Spear | spear tip | long shaft |
+| Javelin | javelin head or spear tip | tool handle |
+| Warhammer | warhammer head or heavy head | tool handle |
+| Throwing knife | throwing knife head or blade | tool handle |
+| Sword and scimitar | sword blade or scimitar blade, with a crossguard | tool handle |
+| Bow | bow limbs and a bowstring | |
+| Crossbow | crossbow prod, stock and a bowstring | |
+| Arrow and bolt | arrow or bolt tip and shaft | |
+| Armor | a core, a plate and a lining ([[armor]]) | |
+
+## What the parts decide
+
+- Durability, mining speed and mining level come from the head, adjusted by the handle and binding.
+- Attack damage and attack speed come from the head or blade.
+- Draw speed and projectile velocity come from bowstrings and limbs.
+- Armor and toughness come from the armor core and plate.
+- Traits (Sturdy, Sharp, Tempered, Reinforced, Flexible, Insulated, Lightweight, Padded, Bulwark, Conductive) come from materials.
+- Upgrade slots decide how many [[augments]] a piece can hold.
+
+Hold Shift on a piece to see what each part contributes.
+""")
+
+rows = []
+for stem, m in sorted(materials.items(), key=lambda kv: (kv[1]["tier"], kv[0])):
+    h = m["parts"].get("head")
+    stats = f'{h["durability"]} | {h["mining_speed"]} | {h["mining_level"].split(":")[1]} | {h["attack_damage"]}' if h else "- | - | - | -"
+    made = ", ".join(sorted(k.replace("_", " ") for k in m["parts"]))
+    need = " (needs another mod's ingots)" if m.get("requires_external_tag") else ""
+    rows.append(f'| {title(stem)}{need} | {m["tier"]} | {stats} | {made} |')
+page("materials", {"title": "Materials", "summary": "All 19 materials with tier and head stats."}, """
+![Materials](images/materials.png)
+
+Every part is made of a material, which sets its stats and color. Head stats below are the base values for a head or blade of that material.
+
+| Material | Tier | Durability | Mining speed | Mining level | Attack damage | Part kinds |
+|---|---|---|---|---|---|---|
+""" + "\n".join(rows) + """
+
+Materials without a head (leather, string, wool, phantom membrane) make bindings, bowstrings and armor linings. Tin and silver need another mod that adds those ingots. Steel, bronze, brass, electrum, damascus steel and nethersteel are [[alloys]].
+""")
+
+arows = []
+for stem, a in sorted(alloys.items()):
+    ins = " + ".join(f'{i["count"]} {(i.get("tag") or i.get("item")).split(":")[1].replace("ingots/", "").replace("_", " ")}' for i in a["inputs"])
+    arows.append(f'| {title(stem.replace("_ingot", ""))} | {ins} | {a["result_count"]} | {a["hammer_damage"]} |')
+page("alloys", {"title": "Alloys", "summary": "The six alloys made at the Forging Anvil."}, """
+Alloys are made at the Forging Anvil with the Forging Hammer, from ingots you already have, and need flux.
+
+| Alloy | Inputs | Makes | Hammer damage |
+|---|---|---|---|
+""" + "\n".join(arows) + "\n")
+
+CAT = {"harvest_tools": "tools", "melee_weapons": "melee", "ranged_weapons": "ranged", "throwable_weapons": "thrown", "helmet": "helmet",
+       "chestplate": "chestplate", "leggings": "leggings", "boots": "boots", "pickaxe": "pickaxe", "shovel": "shovel"}
+EFFECT = {
+    "aoe_mining": "mines a wider area (up to 5 by 5 at level 3)", "vein_mining": "breaks a connected vein (12, 24, 40 blocks)",
+    "fortune": "fortune", "silk_touch": "silk touch", "auto_smelt_fire": "smelts what you mine", "magnet": "pulls drops to you",
+    "reach": "extra reach", "bleed_pierce": "bleeding and armor piercing", "lifesteal": "heals you when you hit",
+    "looting_xp": "more experience from kills", "kinetic_boost": "extra damage while you are moving", "night_vision": "night vision",
+    "water_breathing": "water breathing", "fire_resistance": "fire resistance", "saturation": "restores food and saturation over time",
+    "slow_hunger": "slows hunger", "speed": "speed", "jump_boost": "jump boost", "creative_flight": "creative flight",
+}
+grows = []
+for stem, a in sorted(augments.items()):
+    fits = ", ".join(sorted({CAT.get(c.split(":")[1], c.split(":")[1]) for c in a["applicable_categories"]}))
+    excl = ", ".join(title(x.split(":")[1]) for x in a["incompatible_with"]) or "-"
+    eff = EFFECT.get(a["effect"]["type"].split(":")[1], a["effect"]["type"])
+    grows.append(f'| {title(stem)} | {eff} | {a["max_level"]} | {a["slot_cost_per_level"]} | {fits} | {excl} |')
+page("augments", {"title": "Augments", "summary": "All 19 augments, what they do, where they fit and what they cost."}, """
+![Augments](images/augments.png)
+
+Augments are crafted items you socket at the Assembly Table. Each one costs slots per level, and a piece only has as many slots as its parts give it. Some cannot share a piece.
+
+| Augment | Effect | Levels | Slots per level | Fits | Cannot be combined with |
+|---|---|---|---|---|---|
+""" + "\n".join(grows) + """
+
+Flight Core needs a very hard recipe. Armor augments work while the piece is worn.
+""")
+
+page("armor", {"title": "Armor", "summary": "Helmets, chestplates, leggings and boots built from parts."}, """
+Armor is built from a core, a plate and a lining, at the [[stations]]. It renders on the player in the colors of its materials and takes armor trims like vanilla armor.
+
+Armor [[augments]] (Night Optics, Aquatic Lung, Ember Ward, Nourishing Weave, Hunger Ward, Swift Stride, Spring Heel and Flight Core) work while the piece is worn.
+""")
+
+page("datapacks", {"title": "Datapacks", "summary": "Add, change or remove materials, parts, augments and alloys with a datapack."}, """
+Everything the mod adds is data in `data/<namespace>/barely_tinkered/`:
+
+| Folder | Holds |
+|---|---|
+| `materials` | a material: tier, color palette, ingredient and the stats it gives each part kind |
+| `parts` | a part: the station that makes it, its category, material cost and stat weights |
+| `augments` | an augment: levels, slot cost, the gear categories it fits and its effect |
+| `alloy_recipes` | an alloy: inputs, result and the hammer damage |
+
+A new file adds a definition, and a file with the same id replaces one. A multiplayer server sends its definitions to every client when it joins and after a reload, so a modded server needs no matching resource pack.
+
+## A material
+
+```json
+{
+  "id": "mypack:ruby",
+  "tier": 3,
+  "color_palette": { "shadow": "#5a0a14", "primary": "#c0182c", "highlight": "#ff6a78" },
+  "ingredients": [{ "item": "minecraft:amethyst_shard" }],
+  "craftable": true,
+  "parts": {
+    "head": { "durability": 520, "mining_speed": 7.0, "mining_level": "minecraft:iron", "attack_damage": 3.0, "attack_speed": -0.1 }
+  }
+}
+```
+
+Look at the files in the mod jar for every field: they are the same format the mod uses itself. For scripts see [[scripting]].
+""")
+
+shutil.copy(ROOT / "docs/scripting.md", OUT / "pages/_scripting_src.md")
+src = (OUT / "pages/_scripting_src.md").read_text(encoding="utf8")
+(OUT / "pages/_scripting_src.md").unlink()
+body = src.split("\n", 1)[1].lstrip("\n")
+page("scripting", {"title": "Scripting with ModJS and KubeJS", "summary": "Listen to events, read gear and change materials, parts, augments and alloys from scripts."}, body)
+
+page("compatibility", {"title": "Compatibility", "summary": "Recipe viewers and scripting mods that work with Barely Tinkered, by Minecraft version."}, """
+None of these is required. Barely Tinkered runs the same without any of them.
+
+## Recipe viewers
+
+Pages come from the same data the game runs: one category for each station, the Assembly Table, alloys and augments.
+
+| Viewer | NeoForge, all versions | Forge 1.21.1 | Forge 26.1.2, 26.2, 26.3 |
+|---|---|---|---|
+| Barely Enough Items | yes | yes | yes |
+| JEI | yes | yes | no |
+| REI | yes | no | no |
+| EMI | no | no | no |
+
+No EMI build exists for 26.2 or 26.3, and REI and JEI do not exist for the Forge builds marked no.
+
+## Scripting
+
+| Mod | What it gets |
+|---|---|
+| ModJS | the `BarelyTinkered` global with events, reads and content changes, see [[scripting]]. Checked on NeoForge and Forge, all four versions |
+| KubeJS | the same API as `global.BarelyTinkered`, and every definition and recipe as datapack JSON. Run for real on NeoForge 1.21.1 and 26.1.2; KubeJS has no 26.2 or 26.3 build yet, so the datapack route is the one there |
+
+## Multiplayer
+
+A server sends its materials, parts, augments and alloy recipes to each client when it joins and after a reload.
+""")
+
+nav = [
+    {"title": "Getting started", "pages": [{"slug": "home", "title": "Barely Tinkered"}, {"slug": "stations", "title": "Stations"}]},
+    {"title": "Building gear", "pages": [{"slug": s, "title": t} for s, t in (("gear", "Gear"), ("materials", "Materials"), ("alloys", "Alloys"), ("augments", "Augments"), ("armor", "Armor"))]},
+    {"title": "Pack makers", "pages": [{"slug": s, "title": t} for s, t in (("datapacks", "Datapacks"), ("scripting", "Scripting with ModJS and KubeJS"), ("compatibility", "Compatibility"))]},
+]
+mod = {
+    "name": "Barely Tinkered",
+    "tagline": "Tools, weapons, ranged weapons, ammo and armor built from material parts at four stations, with socketed augments, for Forge and NeoForge.",
+    "icon": "images/icon.png",
+    "home": "home",
+    "minecraft": "1.21.1, 26.1.2, 26.2, 26.3",
+    "loaders": "NeoForge, Forge",
+    "license": "Barely Tinkered is released under the MIT License.",
+    "links": [
+        {"label": "Source", "url": "https://github.com/ItMeCasey/BarelyTinkered"},
+        {"label": "Issues", "url": "https://github.com/ItMeCasey/BarelyTinkered/issues"},
+    ],
+    "nav": nav,
+}
+(OUT / "mod.json").write_text(json.dumps(mod, indent=2) + "\n", encoding="utf8", newline="\n")
+print("wrote", OUT)
