@@ -59,15 +59,6 @@ public enum GuiTheme {
         return all[(ordinal() + 1) % all.length];
     }
 
-    /** The glyph on the mode button: a moon, a half disc and a sun, as 7 rows of 7 pixels ('#' filled). */
-    public String[] glyph() {
-        return switch (this) {
-            case DARK -> new String[] {"..###..", ".##....", "##.....", "##.....", "##.....", ".##....", "..###.."};
-            case MEDIUM -> new String[] {"..###..", ".####.#", "#####.#", "#####.#", "#####.#", ".####.#", "..###.."};
-            case LIGHT -> new String[] {"#..#..#", ".#####.", "..###..", "#.###.#", "..###..", ".#####.", "#..#..#"};
-        };
-    }
-
     private static GuiTheme current;
 
     private static Path file(Path gameDir) {
