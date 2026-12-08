@@ -28,6 +28,7 @@ abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends Ab
     /** The Forging Anvil's frame is dark gray, the other two are light. */
     private final int titleColor;
     private int scroll;
+    private boolean draggingBar;
     private int lastSelected = -1;
 
     protected SelectorStationScreen(M menu, Inventory inventory, Component title, String textureName) {
@@ -104,6 +105,12 @@ abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends Ab
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double relX = event.x() - leftPos;
         double relY = event.y() - topPos;
+        if (labels().size() > ROWS && relX >= listX + LIST_W + 4 && relX < listX + LIST_W + 11
+                && relY >= LIST_Y - 1 && relY < LIST_Y + ROWS * ROW_H + 1) {
+            draggingBar = true;
+            dragTo(relY);
+            return true;
+        }
         if (relX >= listX && relX < listX + LIST_W && relY >= LIST_Y && relY < LIST_Y + ROWS * ROW_H) {
             int index = scroll + (int) ((relY - LIST_Y) / ROW_H);
             if (index < labels().size()) {
@@ -134,6 +141,34 @@ abstract class SelectorStationScreen<M extends AbstractContainerMenu> extends Ab
             return label;
         }
         return font.plainSubstrByWidth(label, avail - font.width("..")) + "..";
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        if (draggingBar) {
+            dragTo(event.y() - topPos);
+            return true;
+        }
+        return super.mouseDragged(event, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        draggingBar = false;
+        return super.mouseReleased(event);
+    }
+
+    /** Moves the list so the scroll thumb follows the mouse, like a slider. */
+    private void dragTo(double relY) {
+        int size = labels().size();
+        int max = size - ROWS;
+        if (max <= 0) {
+            return;
+        }
+        int trackH = ROWS * ROW_H;
+        int thumbH = Math.max(6, trackH * ROWS / size);
+        double t = (relY - LIST_Y - thumbH / 2.0) / (trackH - thumbH);
+        scroll = (int) Math.round(Math.max(0.0, Math.min(1.0, t)) * max);
     }
 
     private void clampScroll(int size) {

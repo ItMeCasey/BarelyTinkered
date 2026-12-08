@@ -45,6 +45,7 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
     private final Map<String, ItemStack> ghostStacks = new HashMap<>();
     private int listScroll;
     private int selectedRow = -1;
+    private boolean draggingBar;
 
     public AssemblyTableScreen(AssemblyTableMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -228,6 +229,12 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
                 }
             }
         }
+        if (menu.activeMode() == AssemblyTableMenu.MODE_ASSEMBLE && GearBlueprints.rows().size() > LIST_ROWS
+                && relX >= LIST_X + LIST_W - 5 && relX < LIST_X + LIST_W + 3 && relY >= LIST_Y - 1 && relY < LIST_Y + LIST_ROWS * ROW_H + 1) {
+            draggingBar = true;
+            dragTo(relY);
+            return true;
+        }
         if (menu.activeMode() == AssemblyTableMenu.MODE_ASSEMBLE && relX >= LIST_X && relX < LIST_X + LIST_W
                 && relY >= LIST_Y && relY < LIST_Y + LIST_ROWS * ROW_H) {
             int index = listScroll + (int) ((relY - LIST_Y) / ROW_H);
@@ -238,6 +245,34 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
+        if (draggingBar) {
+            dragTo(mouseY - topPos);
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        draggingBar = false;
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    /** Moves the gear list so the scroll thumb follows the mouse, like a slider. */
+    private void dragTo(double relY) {
+        int size = GearBlueprints.rows().size();
+        int max = size - LIST_ROWS;
+        if (max <= 0) {
+            return;
+        }
+        int trackH = LIST_ROWS * ROW_H;
+        int thumbH = Math.max(6, trackH * LIST_ROWS / size);
+        double t = (relY - LIST_Y - thumbH / 2.0) / (trackH - thumbH);
+        listScroll = (int) Math.round(Math.max(0.0, Math.min(1.0, t)) * max);
     }
 
     @Override
