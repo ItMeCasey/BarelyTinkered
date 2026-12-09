@@ -159,9 +159,12 @@ public final class BookContent {
     public static Chapter stations() {
         return new Chapter("Stations", List.of(
                 new Entry("Forging Anvil", "Heads and cores", List.of(
-                        "Forges the hard parts from metal: pickaxe heads, blades, tips and armor cores. Needs a Forging Hammer.",
-                        "Also makes alloys (bronze, steel, brass, electrum, damascus steel, nethersteel) from ingots you already have, with flux."),
+                        "Forges the hard parts from metal: pickaxe heads, blades, tips and armor cores. Needs a Forging Hammer."),
                         Icon.item("forging_anvil")),
+                new Entry("Smeltry", "Alloys", List.of(
+                        "Melts two kinds of ingot together into an alloy: bronze, steel, brass, electrum, damascus steel and nethersteel.",
+                        "Burns a piece of fuel (coal, blaze powder or redstone) for each batch."),
+                        Icon.item("smeltry")),
                 new Entry("Sewing Machine", "Soft parts", List.of(
                         "Sews armor linings and bindings from leather, string, wool, paper and phantom membrane. Needs thread."),
                         Icon.item("sewing_machine")),
@@ -222,6 +225,7 @@ public final class BookContent {
             case SEWING_MACHINE -> "Sewing Machine";
             case PART_BENCH -> "Part Bench";
             case ASSEMBLY_TABLE -> "Assembly Table";
+            case SMELTRY -> "Smeltry";
         };
     }
 

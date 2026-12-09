@@ -2,6 +2,7 @@ package com.itmecasey.barelytinkered;
 
 import com.itmecasey.barelytinkered.block.AssemblyTableBlockEntity;
 import com.itmecasey.barelytinkered.block.ForgingAnvilBlockEntity;
+import com.itmecasey.barelytinkered.block.SmeltryBlockEntity;
 import com.itmecasey.barelytinkered.block.PartBenchBlockEntity;
 import com.itmecasey.barelytinkered.block.SewingMachineBlockEntity;
 import com.itmecasey.barelytinkered.block.StationBlock;
@@ -23,6 +24,7 @@ import com.itmecasey.barelytinkered.item.ModularGearItem;
 import com.itmecasey.barelytinkered.item.ModularPartItem;
 import com.itmecasey.barelytinkered.menu.AssemblyTableMenu;
 import com.itmecasey.barelytinkered.menu.ForgingAnvilMenu;
+import com.itmecasey.barelytinkered.menu.SmeltryMenu;
 import com.itmecasey.barelytinkered.menu.PartBenchMenu;
 import com.itmecasey.barelytinkered.menu.SewingMachineMenu;
 import java.util.LinkedHashMap;
@@ -60,11 +62,13 @@ public final class ModContent {
     private static final Map<String, Item> ITEMS = new LinkedHashMap<>();
 
     public static final Block FORGING_ANVIL;
+    public static final Block SMELTRY;
     public static final Block SEWING_MACHINE;
     public static final Block PART_BENCH;
     public static final Block ASSEMBLY_TABLE;
 
     public static final BlockEntityType<ForgingAnvilBlockEntity> FORGING_ANVIL_BE;
+    public static final BlockEntityType<SmeltryBlockEntity> SMELTRY_BE;
     public static final BlockEntityType<SewingMachineBlockEntity> SEWING_MACHINE_BE;
     public static final BlockEntityType<PartBenchBlockEntity> PART_BENCH_BE;
     public static final BlockEntityType<AssemblyTableBlockEntity> ASSEMBLY_TABLE_BE;
@@ -80,6 +84,7 @@ public final class ModContent {
     public static final Holder<ArmorMaterial> ARMOR_MATERIAL_HOLDER = Holder.direct(ARMOR_MATERIAL);
 
     public static final MenuType<ForgingAnvilMenu> FORGING_ANVIL_MENU = new MenuType<>(ForgingAnvilMenu::new, FeatureFlags.VANILLA_SET);
+    public static final MenuType<SmeltryMenu> SMELTRY_MENU = new MenuType<>(SmeltryMenu::new, FeatureFlags.VANILLA_SET);
     public static final MenuType<SewingMachineMenu> SEWING_MACHINE_MENU = new MenuType<>(SewingMachineMenu::new, FeatureFlags.VANILLA_SET);
     public static final MenuType<PartBenchMenu> PART_BENCH_MENU = new MenuType<>(PartBenchMenu::new, FeatureFlags.VANILLA_SET);
     public static final MenuType<AssemblyTableMenu> ASSEMBLY_TABLE_MENU = new MenuType<>(AssemblyTableMenu::new, FeatureFlags.VANILLA_SET);
@@ -100,11 +105,13 @@ public final class ModContent {
 
     static {
         FORGING_ANVIL = block("forging_anvil", new StationBlock(blockProps("forging_anvil").noOcclusion().mapColor(MapColor.METAL).strength(4.0F, 12.0F).sound(SoundType.ANVIL).requiresCorrectToolForDrops(), ForgingAnvilBlockEntity::new));
+        SMELTRY = block("smeltry", new StationBlock(blockProps("smeltry").noOcclusion().mapColor(MapColor.STONE).strength(3.5F, 8.0F).sound(SoundType.STONE).requiresCorrectToolForDrops(), SmeltryBlockEntity::new));
         SEWING_MACHINE = block("sewing_machine", new StationBlock(blockProps("sewing_machine").noOcclusion().mapColor(MapColor.WOOD).strength(2.5F, 5.0F).sound(SoundType.WOOD), SewingMachineBlockEntity::new));
         PART_BENCH = block("part_bench", new StationBlock(blockProps("part_bench").noOcclusion().mapColor(MapColor.WOOD).strength(2.5F, 5.0F).sound(SoundType.WOOD), PartBenchBlockEntity::new));
         ASSEMBLY_TABLE = block("assembly_table", new StationBlock(blockProps("assembly_table").noOcclusion().mapColor(MapColor.METAL).strength(3.5F, 8.0F).sound(SoundType.METAL).requiresCorrectToolForDrops(), AssemblyTableBlockEntity::new));
 
         FORGING_ANVIL_BE = BlockEntityType.Builder.of(ForgingAnvilBlockEntity::new, FORGING_ANVIL).build(null);
+        SMELTRY_BE = BlockEntityType.Builder.of(SmeltryBlockEntity::new, SMELTRY).build(null);
         SEWING_MACHINE_BE = BlockEntityType.Builder.of(SewingMachineBlockEntity::new, SEWING_MACHINE).build(null);
         PART_BENCH_BE = BlockEntityType.Builder.of(PartBenchBlockEntity::new, PART_BENCH).build(null);
         ASSEMBLY_TABLE_BE = BlockEntityType.Builder.of(AssemblyTableBlockEntity::new, ASSEMBLY_TABLE).build(null);
@@ -175,6 +182,7 @@ public final class ModContent {
 
     public static void registerBlockEntities(BiConsumer<String, BlockEntityType<?>> out) {
         out.accept("forging_anvil", FORGING_ANVIL_BE);
+        out.accept("smeltry", SMELTRY_BE);
         out.accept("sewing_machine", SEWING_MACHINE_BE);
         out.accept("part_bench", PART_BENCH_BE);
         out.accept("assembly_table", ASSEMBLY_TABLE_BE);
@@ -182,6 +190,7 @@ public final class ModContent {
 
     public static void registerMenus(BiConsumer<String, MenuType<?>> out) {
         out.accept("forging_anvil", FORGING_ANVIL_MENU);
+        out.accept("smeltry", SMELTRY_MENU);
         out.accept("sewing_machine", SEWING_MACHINE_MENU);
         out.accept("part_bench", PART_BENCH_MENU);
         out.accept("assembly_table", ASSEMBLY_TABLE_MENU);
@@ -199,6 +208,7 @@ public final class ModContent {
                     TinkerDataRegistry reg = TinkerDataRegistry.instance();
                     reg.ensureLoadedFromClasspath();
                     output.accept(FORGING_ANVIL);
+                    output.accept(SMELTRY);
                     output.accept(SEWING_MACHINE);
                     output.accept(PART_BENCH);
                     output.accept(ASSEMBLY_TABLE);

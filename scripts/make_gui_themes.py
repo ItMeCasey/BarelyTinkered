@@ -23,17 +23,18 @@ THEMES = {
     "light": dict(bg=(207, 212, 219), edge=(88, 95, 107), hi=(246, 248, 250), panel=(224, 228, 234), panel_edge=(150, 157, 168), slot=(178, 185, 196), slot_lo=(138, 146, 158),
                   slot_hi=(248, 250, 252), list_bg=(236, 239, 243), text=(28, 32, 40), muted=(98, 106, 119), sel=(176, 196, 226), accent_scale=0.82),
 }
-ACCENTS = {"forging_anvil": (232, 122, 50), "sewing_machine": (214, 168, 66), "part_bench": (68, 172, 150), "assembly_table": (90, 142, 232)}
-TITLES = {"forging_anvil": "Forging Anvil", "sewing_machine": "Sewing Machine", "part_bench": "Part Bench", "assembly_table": "Assembly Table"}
+ACCENTS = {"forging_anvil": (232, 122, 50), "smeltry": (226, 84, 52), "sewing_machine": (214, 168, 66), "part_bench": (68, 172, 150), "assembly_table": (90, 142, 232)}
+TITLES = {"forging_anvil": "Forging Anvil", "smeltry": "Smeltry", "sewing_machine": "Sewing Machine", "part_bench": "Part Bench", "assembly_table": "Assembly Table"}
 
 # slot top-left corners of the 16 pixel item area, as the menus place them
 INPUTS = {
-    "forging_anvil": [(83, 23), (103, 23), (83, 49), (103, 49)],
+    "forging_anvil": [(83, 23), (83, 49), (103, 49)],
+    "smeltry": [(83, 23), (103, 23), (93, 49)],
     "sewing_machine": [(83, 23), (83, 49), (103, 49)],
     "part_bench": [(89, 35)],
     "assembly_table": [(42, 37), (60, 50), (53, 71), (31, 71), (24, 50)],
 }
-OUTPUT = {"forging_anvil": (144, 34), "sewing_machine": (144, 34), "part_bench": (145, 34), "assembly_table": (121, 50)}
+OUTPUT = {"forging_anvil": (144, 34), "smeltry": (144, 34), "sewing_machine": (144, 34), "part_bench": (145, 34), "assembly_table": (121, 50)}
 
 
 def mix(a, b, t):
@@ -125,7 +126,7 @@ def station_texture(station, theme):
     panel(d, th, 7, 15, 168, 78)
     list_panel(d, th, acc, x0=12)
     for i, (sx, sy) in enumerate(INPUTS[station]):
-        tint = acc if (station == "forging_anvil" and i >= 2) or (station == "sewing_machine" and i >= 1) else None
+        tint = acc if (station == "forging_anvil" and i >= 1) or (station == "sewing_machine" and i >= 1) or (station == "smeltry" and i >= 2) else None
         slot(d, th, sx, sy, tint)
     ox, oy = OUTPUT[station]
     ring_slot(d, th, ox, oy, acc)
@@ -213,7 +214,8 @@ def mock(station, theme):
     else:
         d.text((ox + 8, oy + 3), TITLES[station], font=font(11), fill=th["text"] + (255,))
         names = {"forging_anvil": ["Heavy Plate", "Helmet Core", "Javelin Head", "Leggings Core", "Pickaxe Head"], "sewing_machine": ["Armor Lining", "Binding Collar", "Bowstring"],
-                 "part_bench": ["Crossbow Prod", "Crossbow Stock", "Long Shaft", "Sword Crossguard", "Tool Handle"]}[station]
+                 "part_bench": ["Crossbow Prod", "Crossbow Stock", "Long Shaft", "Sword Crossguard", "Tool Handle"],
+                 "smeltry": ["Brass Ingot", "Bronze Ingot", "Electrum Ingot", "Nethersteel", "Steel Ingot"]}[station]
         lx = ox + (13 if station == "part_bench" else 12)
         for i, label in enumerate(names):
             y = oy + 20 + i * 10
@@ -224,7 +226,7 @@ def mock(station, theme):
         rect(d, ox + 12 + 55 + 6, oy + 38, ox + 12 + 55 + 9, oy + 52, mix(th["muted"], acc, 0.4))
         ic = sample_part("pickaxe_head", (190, 200, 220))
         canvas.alpha_composite(ic, (ox + OUTPUT[station][0], oy + OUTPUT[station][1]))
-        mats = {"forging_anvil": "heavy_plate", "sewing_machine": "bowstring", "part_bench": "tool_handle"}
+        mats = {"forging_anvil": "heavy_plate", "smeltry": "heavy_plate", "sewing_machine": "bowstring", "part_bench": "tool_handle"}
         canvas.alpha_composite(sample_part(mats[station], (205, 215, 235)), (ox + INPUTS[station][0][0], oy + INPUTS[station][0][1]))
     # a hotbar with a few parts so the inventory reads as real
     hot = oy + (160 if station == "assembly_table" else 142)
@@ -258,15 +260,15 @@ GUI = ROOT / "common" / "src" / "main" / "resources" / "assets" / "barelytinkere
 def main():
     for theme in THEMES:
         (GUI / theme).mkdir(parents=True, exist_ok=True)
-        for station in ("forging_anvil", "sewing_machine", "part_bench"):
+        for station in ("forging_anvil", "smeltry", "sewing_machine", "part_bench"):
             station_texture(station, theme).save(GUI / theme / f"{station}.png")
         assembly_texture(theme).save(GUI / theme / "assembly_table.png")
     for theme in THEMES:
         (OUT / theme).mkdir(parents=True, exist_ok=True)
-        for station in ("forging_anvil", "sewing_machine", "part_bench"):
+        for station in ("forging_anvil", "smeltry", "sewing_machine", "part_bench"):
             station_texture(station, theme).save(OUT / theme / f"{station}.png")
         assembly_texture(theme).save(OUT / theme / "assembly_table.png")
-    board(["forging_anvil", "sewing_machine", "part_bench"], list(THEMES), 2, OUT / "preview_stations.png")
+    board(["forging_anvil", "smeltry", "sewing_machine", "part_bench"], list(THEMES), 2, OUT / "preview_stations.png")
     board(["assembly_table"], list(THEMES), 2, OUT / "preview_assembly.png")
     print("wrote", OUT)
 

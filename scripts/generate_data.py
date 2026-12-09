@@ -456,12 +456,12 @@ def generate_augments() -> list[str]:
 
 def generate_alloys() -> list[str]:
     alloys = [
-        {"id": "barelytinkered:bronze_ingot", "result_item": "barelytinkered:bronze_ingot", "result_count": 4, "result_material": "barelytinkered:bronze", "inputs": [{"tag": "c:ingots/copper", "count": 3}, {"tag": "c:ingots/iron", "count": 1}], "requires_flux": True, "hammer_damage": 2},
-        {"id": "barelytinkered:steel_ingot", "result_item": "barelytinkered:steel_ingot", "result_count": 2, "result_material": "barelytinkered:steel", "inputs": [{"tag": "c:ingots/iron", "count": 2}, {"tag": "minecraft:coals", "count": 2}], "requires_flux": True, "hammer_damage": 3},
-        {"id": "barelytinkered:brass_ingot", "result_item": "barelytinkered:brass_ingot", "result_count": 3, "result_material": "barelytinkered:brass", "inputs": [{"tag": "c:ingots/copper", "count": 2}, {"tag": "c:ingots/gold", "count": 1}], "requires_flux": True, "hammer_damage": 2},
-        {"id": "barelytinkered:electrum_ingot", "result_item": "barelytinkered:electrum_ingot", "result_count": 2, "result_material": "barelytinkered:electrum", "inputs": [{"tag": "c:ingots/gold", "count": 1}, {"tag": "c:ingots/copper", "count": 1}], "requires_flux": True, "hammer_damage": 2},
-        {"id": "barelytinkered:damascus_steel_ingot", "result_item": "barelytinkered:damascus_steel_ingot", "result_count": 2, "result_material": "barelytinkered:damascus_steel", "inputs": [{"tag": "c:ingots/steel", "count": 2}, {"tag": "c:ingots/iron", "count": 1}], "requires_flux": True, "hammer_damage": 4},
-        {"id": "barelytinkered:nethersteel_ingot", "result_item": "barelytinkered:nethersteel_ingot", "result_count": 2, "result_material": "barelytinkered:nethersteel", "inputs": [{"tag": "c:ingots/steel", "count": 2}, {"item": "minecraft:netherite_scrap", "count": 1}], "requires_flux": True, "hammer_damage": 5},
+        {"id": "barelytinkered:bronze_ingot", "result_item": "barelytinkered:bronze_ingot", "result_count": 4, "result_material": "barelytinkered:bronze", "inputs": [{"tag": "c:ingots/copper", "count": 3}, {"tag": "c:ingots/iron", "count": 1}], "requires_flux": True},
+        {"id": "barelytinkered:steel_ingot", "result_item": "barelytinkered:steel_ingot", "result_count": 2, "result_material": "barelytinkered:steel", "inputs": [{"tag": "c:ingots/iron", "count": 2}, {"tag": "minecraft:coals", "count": 2}], "requires_flux": True},
+        {"id": "barelytinkered:brass_ingot", "result_item": "barelytinkered:brass_ingot", "result_count": 3, "result_material": "barelytinkered:brass", "inputs": [{"tag": "c:ingots/copper", "count": 2}, {"tag": "c:ingots/gold", "count": 1}], "requires_flux": True},
+        {"id": "barelytinkered:electrum_ingot", "result_item": "barelytinkered:electrum_ingot", "result_count": 2, "result_material": "barelytinkered:electrum", "inputs": [{"tag": "c:ingots/gold", "count": 1}, {"tag": "c:ingots/copper", "count": 1}], "requires_flux": True},
+        {"id": "barelytinkered:damascus_steel_ingot", "result_item": "barelytinkered:damascus_steel_ingot", "result_count": 2, "result_material": "barelytinkered:damascus_steel", "inputs": [{"tag": "c:ingots/steel", "count": 2}, {"tag": "c:ingots/iron", "count": 1}], "requires_flux": True},
+        {"id": "barelytinkered:nethersteel_ingot", "result_item": "barelytinkered:nethersteel_ingot", "result_count": 2, "result_material": "barelytinkered:nethersteel", "inputs": [{"tag": "c:ingots/steel", "count": 2}, {"item": "minecraft:netherite_scrap", "count": 1}], "requires_flux": True},
     ]
     names = []
     for r in alloys:
@@ -477,7 +477,7 @@ def tinted_model(model: str) -> dict:
 
 
 def generate_mc_resources(augments: list[str], alloys: list[str]):
-    stations = ["forging_anvil", "sewing_machine", "part_bench", "assembly_table"]
+    stations = ["forging_anvil", "smeltry", "sewing_machine", "part_bench", "assembly_table"]
     misc_items = ["forging_hammer", "thread_spool", "beeswax_resin", "extraction_catalyst", "guide_book", "modular_part"] + alloys
     aug_items = [f"augment_{a}" for a in augments]
     gear_items = [
@@ -582,7 +582,7 @@ def generate_mc_resources(augments: list[str], alloys: list[str]):
         })
     write_json(COMMON_RES / "data" / "minecraft" / "tags" / "block" / "mineable" / "pickaxe.json", {
         "replace": False,
-        "values": ["barelytinkered:forging_anvil", "barelytinkered:assembly_table"],
+        "values": ["barelytinkered:forging_anvil", "barelytinkered:smeltry", "barelytinkered:assembly_table"],
     })
     write_json(COMMON_RES / "data" / "minecraft" / "tags" / "block" / "mineable" / "axe.json", {
         "replace": False,
@@ -593,6 +593,7 @@ def generate_mc_resources(augments: list[str], alloys: list[str]):
     lang = {
         "itemGroup.barelytinkered.main": "Barely Tinkered",
         "block.barelytinkered.forging_anvil": "Forging Anvil",
+        "block.barelytinkered.smeltry": "Smeltry",
         "block.barelytinkered.sewing_machine": "Sewing Machine",
         "block.barelytinkered.part_bench": "Part Bench",
         "block.barelytinkered.assembly_table": "Assembly Table",
@@ -669,6 +670,7 @@ def generate_versioned_recipes(augments: list[str]):
             "forging_anvil": (["III", " S ", "CCC"], {"I": "minecraft:iron_ingot", "S": "minecraft:smooth_stone", "C": "minecraft:cobblestone"}, "barelytinkered:forging_anvil", 1),
             "sewing_machine": ([" I ", "PWP", "S S"], {"I": "minecraft:iron_ingot", "P": "#minecraft:planks", "W": "#minecraft:wool", "S": "minecraft:stick"}, "barelytinkered:sewing_machine", 1),
             "assembly_table": (["III", "PBP", "P P"], {"I": "minecraft:iron_ingot", "P": "#minecraft:planks", "B": "minecraft:smithing_table"}, "barelytinkered:assembly_table", 1),
+            "smeltry": (["BBB", "BFB", "III"], {"B": "minecraft:stone_bricks", "F": "minecraft:furnace", "I": "minecraft:iron_ingot"}, "barelytinkered:smeltry", 1),
             "forging_hammer": (["III", "ISI", " S "], {"I": "minecraft:iron_ingot", "S": "minecraft:stick"}, "barelytinkered:forging_hammer", 1),
             "thread_spool": ([" S ", "SWS", " S "], {"S": "minecraft:string", "W": "minecraft:stick"}, "barelytinkered:thread_spool", 2),
             "extraction_catalyst": ([" A ", "AEA", " A "], {"A": "minecraft:amethyst_shard", "E": "minecraft:ender_pearl"}, "barelytinkered:extraction_catalyst", 2),

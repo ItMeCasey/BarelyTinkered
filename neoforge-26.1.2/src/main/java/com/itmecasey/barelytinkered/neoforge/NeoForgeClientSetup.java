@@ -32,6 +32,7 @@ final class NeoForgeClientSetup {
 
     private static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModContent.FORGING_ANVIL_MENU, StationScreens.ForgingAnvil::new);
+        event.register(ModContent.SMELTRY_MENU, StationScreens.Smeltry::new);
         event.register(ModContent.SEWING_MACHINE_MENU, StationScreens.SewingMachine::new);
         event.register(ModContent.PART_BENCH_MENU, StationScreens.PartBench::new);
         event.register(ModContent.ASSEMBLY_TABLE_MENU, AssemblyTableScreen::new);

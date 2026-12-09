@@ -95,7 +95,7 @@ def features():
         spr = mb.outlined(mb.sprite(key), 8)
         im.alpha_composite(spr, (cx - spr.width // 2, cy))
         centered(d, cx, cy + spr.height + 8, label, f, mb.TEXT)
-    pills(im, 1000, [("Forge", True), ("NeoForge", True), ("Four crafting stations", False), ("28 materials", False), ("22 augments", False), ("Worn armor", False)])
+    pills(im, 1000, [("Forge", True), ("NeoForge", True), ("Five crafting stations", False), ("28 materials", False), ("22 augments", False), ("Worn armor", False)])
     return im.convert("RGB")
 
 

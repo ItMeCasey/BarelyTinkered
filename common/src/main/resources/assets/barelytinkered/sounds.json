@@ -1,6 +1,42 @@
 {
-  "station.forging_anvil.craft": { "sounds": [ { "name": "barelytinkered:station/forging_anvil", "stream": false } ] },
-  "station.sewing_machine.craft": { "sounds": [ { "name": "barelytinkered:station/sewing_machine", "stream": false } ] },
-  "station.part_bench.craft": { "sounds": [ { "name": "barelytinkered:station/part_bench", "stream": false } ] },
-  "station.assembly_table.craft": { "sounds": [ { "name": "barelytinkered:station/assembly_table", "stream": false } ] }
+  "station.forging_anvil.craft": {
+    "sounds": [
+      {
+        "name": "barelytinkered:station/forging_anvil",
+        "stream": false
+      }
+    ]
+  },
+  "station.smeltry.craft": {
+    "sounds": [
+      {
+        "name": "barelytinkered:station/smeltry",
+        "stream": false
+      }
+    ]
+  },
+  "station.sewing_machine.craft": {
+    "sounds": [
+      {
+        "name": "barelytinkered:station/sewing_machine",
+        "stream": false
+      }
+    ]
+  },
+  "station.part_bench.craft": {
+    "sounds": [
+      {
+        "name": "barelytinkered:station/part_bench",
+        "stream": false
+      }
+    ]
+  },
+  "station.assembly_table.craft": {
+    "sounds": [
+      {
+        "name": "barelytinkered:station/assembly_table",
+        "stream": false
+      }
+    ]
+  }
 }

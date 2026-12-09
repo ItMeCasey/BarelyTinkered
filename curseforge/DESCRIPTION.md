@@ -8,7 +8,7 @@ Docs and recipes: [itmecasey.com/wiki/barelytinkered](https://itmecasey.com/wiki
 
 ![Features](https://raw.githubusercontent.com/ItMeCasey/BarelyTinkered/main/branding/banners/h_features.png)
 
-- **Four crafting stations:** Forging Anvil, Sewing Machine, Part Bench and Assembly Table, each making its own kind of part.
+- **Five crafting stations:** Forging Anvil, Smeltry, Sewing Machine, Part Bench and Assembly Table, each with its own job.
 - **28 materials in five tiers:** from wood, flint and leather to steel, bronze, damascus steel and nethersteel, with alloys you smelt yourself.
 - **16 kinds of tool, weapon and ammo, plus four armor pieces:** pickaxe, axe, shovel, hammer, Trinity Tool (an axe, pickaxe and shovel in one that strips logs and makes paths), warhammer, sword, scimitar, cleaver, spear, javelin, throwing knife, bow, crossbow, arrows and bolts.
 - **Parts are shared:** the same handle counts the same wherever it is used, but every tool draws its own picture of it.
@@ -22,9 +22,10 @@ Docs and recipes: [itmecasey.com/wiki/barelytinkered](https://itmecasey.com/wiki
 
 ![Stations](https://raw.githubusercontent.com/ItMeCasey/BarelyTinkered/main/branding/banners/h_stations.png)
 
-Parts are made at three stations and put together at the fourth.
+Parts are made at three stations, alloys at a fourth, and everything is put together at the fifth.
 
-- **Forging Anvil:** heads, blades, tips and armor cores from metal and other hard materials (pickaxe head, axe blade, sword blade, warhammer head, javelin head, arrow tip, helmet core and more). Alloys are made here with the Forging Hammer.
+- **Forging Anvil:** heads, blades, tips and armor cores from metal and other hard materials (pickaxe head, axe blade, sword blade, warhammer head, javelin head, arrow tip, helmet core and more).
+- **Smeltry:** melts two kinds of ingot into an alloy, burning a piece of fuel (coal, blaze powder or redstone) for each batch.
 - **Sewing Machine:** bindings, bowstrings and armor linings from leather, string, wool and phantom membrane.
 - **Part Bench:** handles, long shafts, crossguards, bow limbs and the crossbow stock and prod.
 - **Assembly Table:** combines the parts into finished gear, shows the stats before you take it, sockets and extracts augments, repairs, takes gear apart and swaps one part for another.
@@ -56,7 +57,7 @@ Each material only works for the parts it makes sense for: wool and leather make
 
 ![Alloys](https://raw.githubusercontent.com/ItMeCasey/BarelyTinkered/main/branding/banners/h_alloys.png)
 
-Six alloys are made at the Forging Anvil with the hammer, from ingots you already have:
+Six alloys are made at the Smeltry, from ingots you already have:
 
 - **Steel:** 2 iron and 2 coal make 2 steel.
 - **Bronze:** 3 copper and 1 iron make 4 bronze.

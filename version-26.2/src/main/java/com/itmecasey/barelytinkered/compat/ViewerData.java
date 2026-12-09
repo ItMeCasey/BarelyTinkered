@@ -41,7 +41,7 @@ public final class ViewerData {
         SEWING("sewing_machine", "sewing_machine"),
         BENCH("part_bench", "part_bench"),
         ASSEMBLY("assembly_table", "assembly_table"),
-        ALLOY("alloying", "forging_anvil"),
+        ALLOY("alloying", "smeltry"),
         AUGMENT("augments", "assembly_table");
 
         private final String path;
@@ -213,7 +213,6 @@ public final class ViewerData {
             if (inputs == null) {
                 continue;
             }
-            inputs.add(List.of(new ItemStack(ModContent.item("forging_hammer"))));
             if (alloy.requiresFlux()) {
                 List<ItemStack> flux = new ArrayList<>();
                 tagStacks("minecraft:coals", 1, flux);

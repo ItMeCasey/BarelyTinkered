@@ -483,6 +483,38 @@ public final class Tour {
             log("VERIFY config sweep: Barely Tinkered pickaxe enchanted " + enchantedGear.isEnchanted() + ", plain vanilla pickaxe enchanted " + enchantedVanilla.isEnchanted()
                     + " " + verdict(!enchantedGear.isEnchanted() && enchantedVanilla.isEnchanted()));
         }
+        // 9. Smeltry: bronze through the real menu (3 copper, 1 iron, coal), taken with a shift-click; and the Forging Anvil no longer lists alloys
+        station(server, 3, ModContent.SMELTRY, new ItemStack[] {
+                new ItemStack(net.minecraft.world.item.Items.COPPER_INGOT, 3), new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 1),
+                new ItemStack(net.minecraft.world.item.Items.COAL, 1) }, "verify_smeltry", false);
+        onClient(() -> {
+            var out = mc.player.containerMenu.slots.get(3).getItem();
+            log("VERIFY smeltry: output " + out.getCount() + " x " + out.getItem() + " " + verdict(out.getItem() == ModContent.item("bronze_ingot") && out.getCount() == 4));
+        });
+        clientShiftClick(3);
+        Thread.sleep(600);
+        onClient(() -> {
+            var menu = mc.player.containerMenu;
+            boolean emptied = menu.slots.get(0).getItem().isEmpty() && menu.slots.get(1).getItem().isEmpty() && menu.slots.get(2).getItem().isEmpty();
+            int bronze = 0;
+            for (var slot : menu.slots) {
+                if (slot.container == mc.player.getInventory() && slot.getItem().getItem() == ModContent.item("bronze_ingot")) {
+                    bronze += slot.getItem().getCount();
+                }
+            }
+            log("VERIFY smeltry take: inputs used up " + emptied + ", bronze in the inventory " + bronze + " " + verdict(emptied && bronze == 4));
+        });
+        shot("verify_smeltry_after");
+        onClient(() -> mc.player.closeContainer());
+        Thread.sleep(600);
+        station(server, 3, ModContent.FORGING_ANVIL, new ItemStack[] { ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY }, "verify_anvil_no_alloys", false);
+        onClient(() -> {
+            var menu = (com.itmecasey.barelytinkered.menu.ForgingAnvilMenu) mc.player.containerMenu;
+            int parts = reg.partsForStation(com.itmecasey.barelytinkered.core.StationType.FORGING_ANVIL).size();
+            log("VERIFY forging anvil lists " + menu.totalOptions() + " options, all of them parts (" + parts + ") " + verdict(menu.totalOptions() == parts && parts > 0));
+        });
+        onClient(() -> mc.player.closeContainer());
+        Thread.sleep(600);
         bookTour();
         log("VERIFY done");
     }
@@ -516,6 +548,13 @@ public final class Tour {
         }
         onClient(() -> mc.setScreen(null));
         Thread.sleep(500);
+    }
+
+    /** A real client shift-click on a slot of the open menu, through the game mode so the server hears it. */
+    private static void clientShiftClick(int slotIndex) throws Exception {
+        onClient(() -> mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, slotIndex, 0,
+                net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, mc.player));
+        Thread.sleep(700);
     }
 
     private static PartInstance p(String part, String material) {

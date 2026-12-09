@@ -173,6 +173,28 @@ def assembly_top():
     return c
 
 
+# ------------------------------------------------------------------ smeltry
+
+def smeltry_top():
+    """Flat top: an iron rim around a crucible of molten metal, two ingots waiting beside it."""
+    c = Canvas("smeltry_top")
+    c.rect(0, 0, 15, 15, IRON[3])
+    c.frame(IRON[1], IRON[5])
+    c.rect(3, 3, 12, 12, IRON[4])               # crucible wall
+    c.rect(4, 4, 11, 11, GLOW[3])
+    for y in range(4, 12):                      # molten metal, brighter in the middle
+        for x in range(4, 12):
+            d = max(abs(x - 7.5), abs(y - 7.5))
+            c.p(x, y, GLOW[0] if d < 1.6 else GLOW[1] if d < 2.6 else GLOW[2] if d < 3.4 else GLOW[3])
+    for (x, y) in [(6, 6), (9, 8), (7, 9), (10, 5)]:
+        c.p(x, y, GLOW[0])
+    c.rect(1, 13, 4, 14, BRASS[1])             # ingots resting on the rim
+    c.rect(1, 13, 4, 13, BRASS[0])
+    c.rect(11, 13, 14, 14, IRON[0])
+    c.rect(11, 13, 14, 13, rgb("#dfe4ee"))
+    return c
+
+
 # Side and front textures: rows 0..5 are the 6 pixel thick top slab's edge, columns 0..2 of rows 6..15 are a leg (the model
 # cuts the legs out of the block, so the space between them is empty).
 
@@ -244,6 +266,7 @@ DESIGNS = {
     "sewing_machine": (sewing_top, None),
     "part_bench": (bench_top, None),
     "assembly_table": (assembly_top, None),
+    "smeltry": (smeltry_top, None),
 }
 
 # The base of each block is a vanilla texture, referenced rather than copied: (slab, legs).
@@ -252,6 +275,7 @@ BASES = {
     "sewing_machine": ("minecraft:block/spruce_planks", "minecraft:block/polished_blackstone"),
     "part_bench": ("minecraft:block/oak_planks", "minecraft:block/oak_log"),
     "assembly_table": ("minecraft:block/dark_oak_planks", "minecraft:block/iron_block"),
+    "smeltry": ("minecraft:block/stone_bricks", "minecraft:block/blackstone"),
 }
 
 

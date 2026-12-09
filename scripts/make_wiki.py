@@ -67,12 +67,12 @@ page("home", {
 6. [[datapacks]], [[scripting]] and [[compatibility]] are for pack makers.
 """)
 
-page("stations", {"title": "Stations", "summary": "The four crafting stations and what each one makes."}, """
-Parts come from three stations and are put together at the fourth. Each station has its own screen and takes the material in the slot you give it.
+page("stations", {"title": "Stations", "summary": "The five crafting stations and what each one makes."}, """
+Parts come from three stations, alloys at a fourth, and everything is put together at the fifth. Each station has its own screen and takes the material in the slot you give it.
 
 ## Forging Anvil
 
-Heads, blades, tips and armor cores from metal and other hard materials, and alloys with the Forging Hammer (see [[alloys]]).
+Heads, blades, tips and armor cores from metal and other hard materials, with the Forging Hammer.
 
 | Category | Parts |
 |---|---|
@@ -80,6 +80,10 @@ Heads, blades, tips and armor cores from metal and other hard materials, and all
 | Blades and heads | sword blade, scimitar blade, cleaver blade, spear tip, warhammer head, warhammer heavy head |
 | Projectile tips | arrow tip, bolt tip, javelin head, throwing blade, throwing knife head |
 | Armor | helmet core, chest core, leggings core, boots core, armor plate |
+
+## Smeltry
+
+Melts two kinds of ingot together into an alloy (see [[alloys]]). Put the two ingots in the top slots and a fuel (coal, blaze powder or redstone) in the slot below them, pick the alloy in the list and take the result. No hammer is needed.
 
 ## Sewing Machine
 
@@ -153,12 +157,12 @@ Materials without a head (leather, string, wool, phantom membrane) make bindings
 arows = []
 for stem, a in sorted(alloys.items()):
     ins = " + ".join(f'{i["count"]} {(i.get("tag") or i.get("item")).split(":")[1].replace("ingots/", "").replace("_", " ")}' for i in a["inputs"])
-    arows.append(f'| {title(stem.replace("_ingot", ""))} | {ins} | {a["result_count"]} | {a["hammer_damage"]} |')
-page("alloys", {"title": "Alloys", "summary": "The six alloys made at the Forging Anvil."}, """
-Alloys are made at the Forging Anvil with the Forging Hammer, from ingots you already have, and need flux.
+    arows.append(f'| {title(stem.replace("_ingot", ""))} | {ins} | {a["result_count"]} |')
+page("alloys", {"title": "Alloys", "summary": "The six alloys made at the Smeltry."}, """
+Alloys are made at the Smeltry from ingots you already have, and burn a piece of fuel (coal, blaze powder or redstone) for each batch.
 
-| Alloy | Inputs | Makes | Hammer damage |
-|---|---|---|---|
+| Alloy | Inputs | Makes |
+|---|---|---|
 """ + "\n".join(arows) + "\n")
 
 CAT = {"harvest_tools": "tools", "melee_weapons": "melee", "ranged_weapons": "ranged", "throwable_weapons": "thrown", "helmet": "helmet",
@@ -209,6 +213,7 @@ Each station has its own sound, played when you take a finished item from its ou
 | Station | Sound |
 |---|---|
 | Forging Anvil | a hammer strike on the anvil with a short quench hiss |
+| Smeltry | a roar of furnace fire, molten metal poured into a mold, a hiss and a stone clink |
 | Sewing Machine | a soft run of stitches and a thread snip |
 | Part Bench | a chisel tap, a plane stroke and a clamp click |
 | Assembly Table | parts clicking together with a bright final clink |
@@ -224,7 +229,7 @@ Everything the mod adds is data in `data/<namespace>/barely_tinkered/`:
 | `materials` | a material: tier, color palette, ingredient and the stats it gives each part kind |
 | `parts` | a part: the station that makes it, its category, material cost and stat weights |
 | `augments` | an augment: levels, slot cost, the gear categories it fits and its effect |
-| `alloy_recipes` | an alloy: inputs, result and the hammer damage |
+| `alloy_recipes` | an alloy: inputs, result and whether it needs fuel |
 
 A new file adds a definition, and a file with the same id replaces one. A multiplayer server sends its definitions to every client when it joins and after a reload, so a modded server needs no matching resource pack.
 
@@ -288,7 +293,7 @@ nav = [
 ]
 mod = {
     "name": "Barely Tinkered",
-    "tagline": "Tools, weapons, ranged weapons, ammo and armor built from material parts at four stations, with socketed augments, for Forge and NeoForge.",
+    "tagline": "Tools, weapons, ranged weapons, ammo and armor built from material parts at five stations, with socketed augments, for Forge and NeoForge.",
     "icon": "images/icon.png",
     "home": "home",
     "minecraft": "1.21.1, 26.1.2, 26.2, 26.3",

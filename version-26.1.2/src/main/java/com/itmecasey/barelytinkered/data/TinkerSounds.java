@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class TinkerSounds {
     public static final SoundEvent FORGING_ANVIL = event("station.forging_anvil.craft");
+    public static final SoundEvent SMELTRY = event("station.smeltry.craft");
     public static final SoundEvent SEWING_MACHINE = event("station.sewing_machine.craft");
     public static final SoundEvent PART_BENCH = event("station.part_bench.craft");
     public static final SoundEvent ASSEMBLY_TABLE = event("station.assembly_table.craft");

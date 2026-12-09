@@ -6,6 +6,7 @@ import com.itmecasey.barelytinkered.data.TinkerStacks;
 import com.itmecasey.barelytinkered.menu.ForgingAnvilMenu;
 import com.itmecasey.barelytinkered.menu.PartBenchMenu;
 import com.itmecasey.barelytinkered.menu.SewingMachineMenu;
+import com.itmecasey.barelytinkered.menu.SmeltryMenu;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.chat.Component;
@@ -30,7 +31,28 @@ public final class StationScreens {
 
         @Override
         protected List<String> labels() {
-            List<String> out = new ArrayList<>(partLabels(menu.parts()));
+            return partLabels(menu.parts());
+        }
+
+        @Override
+        protected int selectedIndex() {
+            return menu.selectedIndex();
+        }
+
+        @Override
+        protected void select(int index) {
+            sendButton(index);
+        }
+    }
+
+    public static final class Smeltry extends SelectorStationScreen<SmeltryMenu> {
+        public Smeltry(SmeltryMenu menu, Inventory inv, Component title) {
+            super(menu, inv, title, "smeltry");
+        }
+
+        @Override
+        protected List<String> labels() {
+            List<String> out = new ArrayList<>();
             for (AlloyRecipeDef a : menu.alloys()) {
                 out.add(TinkerStacks.prettyId(a.resultItem()));
             }

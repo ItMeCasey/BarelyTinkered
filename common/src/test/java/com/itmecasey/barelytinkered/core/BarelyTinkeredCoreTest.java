@@ -50,8 +50,8 @@ class BarelyTinkeredCoreTest {
                 new StationServices.AlloyInputSlot("minecraft:iron_ingot", Set.of("c:ingots/iron"), 2),
                 new StationServices.AlloyInputSlot("minecraft:coal", Set.of("minecraft:coals"), 2)
         );
-        assertTrue(StationServices.findMatchingAlloy(inputs, true, false, registry).isEmpty());
-        var alloy = StationServices.findMatchingAlloy(inputs, true, true, registry);
+        assertTrue(StationServices.findMatchingAlloy(inputs, false, registry).isEmpty());
+        var alloy = StationServices.findMatchingAlloy(inputs, true, registry);
         assertTrue(alloy.isPresent());
         assertEquals("barelytinkered:steel_ingot", alloy.get().resultItem());
         assertEquals(2, alloy.get().resultCount());
@@ -348,7 +348,7 @@ class BarelyTinkeredCoreTest {
         assertEquals(registry.allMaterials().size(), chapters.get(0).entries().size());
         assertEquals(registry.allParts().size(), chapters.get(1).entries().size());
         assertEquals(registry.allAugments().size(), chapters.get(2).entries().size());
-        assertEquals(4, chapters.get(3).entries().size());
+        assertEquals(5, chapters.get(3).entries().size());
         for (var chapter : chapters) {
             for (var entry : chapter.entries()) {
                 assertFalse(entry.title().isBlank());
@@ -360,7 +360,7 @@ class BarelyTinkeredCoreTest {
             }
         }
         // every station is drawn as its block, every augment as its item, every part and material as a part in a material
-        assertEquals(List.of("forging_anvil", "sewing_machine", "part_bench", "assembly_table"), chapters.get(3).entries().stream().map(e -> e.icon().id()).toList());
+        assertEquals(List.of("forging_anvil", "smeltry", "sewing_machine", "part_bench", "assembly_table"), chapters.get(3).entries().stream().map(e -> e.icon().id()).toList());
         assertTrue(chapters.get(2).entries().stream().allMatch(e -> e.icon().kind().equals("item") && e.icon().id().startsWith("augment_")));
         assertTrue(chapters.get(1).entries().stream().allMatch(e -> e.icon().kind().equals("part") && registry.getMaterial(e.icon().material()).isPresent()));
         var iron = chapters.get(0).entries().stream().filter(e -> e.title().equals("Iron")).findFirst().orElseThrow();
@@ -371,6 +371,27 @@ class BarelyTinkeredCoreTest {
         var hollow = chapters.get(2).entries().stream().filter(e -> e.title().equals("Hollow Lattice")).findFirst().orElseThrow();
         assertTrue(hollow.lines().stream().anyMatch(l -> l.startsWith("Permanent")));
         assertTrue(hollow.lines().stream().anyMatch(l -> l.contains("any gear")));
+    }
+
+    @Test
+    void smeltryMakesAlloysWithoutAHammerAndEverySoundFileExists() throws java.io.IOException {
+        var copperAndIron = List.of(
+                new StationServices.AlloyInputSlot("minecraft:copper_ingot", Set.of("c:ingots/copper"), 3),
+                new StationServices.AlloyInputSlot("minecraft:iron_ingot", Set.of("c:ingots/iron"), 1));
+        var bronze = StationServices.findMatchingAlloy(copperAndIron, true, registry);
+        assertTrue(bronze.isPresent());
+        assertEquals("barelytinkered:bronze_ingot", bronze.get().resultItem());
+        assertEquals(4, bronze.get().resultCount());
+        assertTrue(StationServices.findMatchingAlloy(copperAndIron, false, registry).isEmpty());   // the fuel is still needed
+        assertTrue(StationType.fromId("smeltry") == StationType.SMELTRY);
+        // No part is made at the Smeltry: parts stay at the Forging Anvil, Sewing Machine and Part Bench.
+        assertTrue(registry.partsForStation(StationType.SMELTRY).isEmpty());
+        // The sound the station plays is mapped in sounds.json and the file is in the jar, like the other four.
+        String sounds = new String(getClass().getResourceAsStream("/assets/barelytinkered/sounds.json").readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        for (String station : List.of("forging_anvil", "smeltry", "sewing_machine", "part_bench", "assembly_table")) {
+            assertTrue(sounds.contains("\"station." + station + ".craft\""), station);
+            assertNotNull(getClass().getResource("/assets/barelytinkered/sounds/station/" + station + ".ogg"), station);
+        }
     }
 
     @Test

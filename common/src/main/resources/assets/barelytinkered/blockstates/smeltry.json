@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "barelytinkered:block/smeltry"
+    },
+    "facing=east": {
+      "model": "barelytinkered:block/smeltry",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "barelytinkered:block/smeltry",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "barelytinkered:block/smeltry",
+      "y": 270
+    }
+  }
+}

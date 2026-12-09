@@ -39,7 +39,7 @@ Listeners receive an event with these fields; the ones that do not apply are emp
 
 | Event | When | Fields |
 |---|---|---|
-| `partCrafted` | a part is taken from a station | `player`, `playerName`, `stack`, `station`, `partId`, `materialId` |
+| `partCrafted` | a part is taken from a station (alloys taken from the Smeltry report `smeltry`) | `player`, `playerName`, `stack`, `station`, `partId`, `materialId` |
 | `gearAssembled` | the Assembly Table builds gear | `player`, `playerName`, `stack`, `gearType` |
 | `augmentSocketed` | an augment is socketed | `player`, `playerName`, `stack`, `augmentId`, `gearType` |
 | `augmentExtracted` | an augment is extracted | `player`, `playerName`, `stack`, `augmentId`, `gearType` |

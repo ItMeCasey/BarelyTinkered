@@ -9,7 +9,7 @@
 | Environment | Client and Server (needed on both) |
 | Project id | 1860727 (set as `PROJECT_ID` in `.github/scripts/publish_curseforge.py`) |
 | Logo | `branding/icon/icon_512.png` |
-| Summary (max 250) | Build tools, weapons, ranged weapons, ammo and armor from parts made of different materials, at four crafting stations, then socket augments for extra abilities. |
+| Summary (max 250) | Build tools, weapons, ranged weapons, ammo and armor from parts made of different materials, at five crafting stations, then socket augments for extra abilities. |
 | Description | `curseforge/DESCRIPTION.md` (Markdown; no install or testing sections) |
 | Game versions | Minecraft 1.21.1, 26.1.2, 26.2, 26.3 (Forge, NeoForge) |
 

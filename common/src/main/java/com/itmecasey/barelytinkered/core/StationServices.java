@@ -51,17 +51,14 @@ public final class StationServices {
         return Optional.of(new PartCraftResult(new PartInstance(part.id(), mat.id()), part.materialCost(), hammerDmg, fluxUsed));
     }
 
+    /** The alloy the Smeltry makes from these inputs, if any. {@code hasFuel} is whether a fuel item sits in its fuel slot. */
     public static Optional<AlloyRecipeDef> findMatchingAlloy(
             List<AlloyInputSlot> slots,
-            boolean hasHammer,
-            boolean hasFlux,
+            boolean hasFuel,
             TinkerDataRegistry registry
     ) {
-        if (!hasHammer) {
-            return Optional.empty();
-        }
         for (AlloyRecipeDef recipe : registry.allAlloys()) {
-            if (recipe.requiresFlux() && !hasFlux) {
+            if (recipe.requiresFlux() && !hasFuel) {
                 continue;
             }
             if (matchesAlloyInputs(recipe, slots)) {

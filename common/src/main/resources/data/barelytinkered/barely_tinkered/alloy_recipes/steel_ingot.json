@@ -13,6 +13,5 @@
       "count": 2
     }
   ],
-  "requires_flux": true,
-  "hammer_damage": 3
+  "requires_flux": true
 }

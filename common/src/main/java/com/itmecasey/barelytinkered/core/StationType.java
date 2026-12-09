@@ -5,7 +5,9 @@ public enum StationType {
     FORGING_ANVIL("forging_anvil"),
     SEWING_MACHINE("sewing_machine"),
     PART_BENCH("part_bench"),
-    ASSEMBLY_TABLE("assembly_table");
+    ASSEMBLY_TABLE("assembly_table"),
+    /** Melts and blends ingots into alloys; makes no parts. */
+    SMELTRY("smeltry");
 
     private final String id;
 
