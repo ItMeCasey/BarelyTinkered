@@ -267,9 +267,9 @@ def generate_augments() -> list[str]:
             "effect": {
                 "type": "barelytinkered:aoe_mining",
                 "levels": [
-                    {"level": 1, "width": 3, "height": 3, "depth": 1, "mining_speed_multiplier": 0.75},
-                    {"level": 2, "width": 3, "height": 3, "depth": 2, "mining_speed_multiplier": 0.65},
-                    {"level": 3, "width": 5, "height": 5, "depth": 1, "mining_speed_multiplier": 0.55},
+                    {"level": 1, "radius": 1, "mining_speed_multiplier": 0.75},
+                    {"level": 2, "radius": 2, "mining_speed_multiplier": 0.65},
+                    {"level": 3, "radius": 3, "mining_speed_multiplier": 0.55},
                 ],
             },
         },

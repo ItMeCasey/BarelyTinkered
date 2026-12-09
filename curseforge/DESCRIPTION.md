@@ -72,7 +72,7 @@ Six alloys are made at the Forging Anvil with the hammer, from ingots you alread
 Augments are crafted items you socket at the Assembly Table. Each one lists the gear it fits, how many levels it has and how many slots a level costs. Some cannot share a piece: Blasting Charge and Vein Resonator exclude each other, and Silken Mesh excludes Prospector Lens and Thermal Core.
 
 **Tools**
-- **Blasting Charge** (3 levels): mines a wider area, up to 5 by 5.
+- **Blasting Charge** (3 levels): each level widens the mined area by one block on every side. A pickaxe or shovel mines 3 by 3, 5 by 5, then 7 by 7; a hammer mines 5 by 5, 7 by 7, then 9 by 9.
 - **Vein Resonator** (3 levels): breaks a connected vein, up to 12, 24 and 40 blocks.
 - **Prospector Lens** (3 levels): fortune.
 - **Silken Mesh:** silk touch.

@@ -96,9 +96,10 @@ public final class TinkerHooks {
                 AugmentDef def = TinkerDataRegistry.instance().getAugment("barelytinkered:blasting_charge").orElse(null);
                 if (def != null) {
                     Map<String, Double> params = def.levelParams(blastLvl);
-                    aoeW = Math.max(aoeW, params.getOrDefault("width", 3.0).intValue());
-                    aoeH = Math.max(aoeH, params.getOrDefault("height", 3.0).intValue());
-                    aoeD = Math.max(aoeD, params.getOrDefault("depth", 1.0).intValue());
+                    // Each Blasting Charge level widens the area by one block on every side of the tool's own size.
+                    int radius = params.getOrDefault("radius", (double) blastLvl).intValue();
+                    aoeW += 2 * radius;
+                    aoeH += 2 * radius;
                 }
             }
 
