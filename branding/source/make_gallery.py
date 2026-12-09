@@ -181,6 +181,20 @@ CATEGORY_FIT = {"harvest_tools": "tool", "pickaxe": "tool", "shovel": "tool", "m
                 "helmet": "helmet", "chestplate": "chestplate", "leggings": "leggings", "boots": "boots"}
 
 
+AUGMENT_BLURB = {
+    "aquatic_lung": "Breathe underwater", "blasting_charge": "Mines a wide area, slower",
+    "ember_ward": "Resist fire", "flight_core": "Creative flight",
+    "hollow_lattice": "+1 slot, lowers stats", "hunger_ward": "Hunger drains slower",
+    "kinetic_capacitor": "Bonus hit while moving", "magnet_coil": "Pulls in nearby items",
+    "night_optics": "Night vision", "nourishing_weave": "Restores food over time",
+    "prospector_lens": "Fortune on blocks", "serrated_edge": "Extra damage",
+    "silken_mesh": "Silk touch", "siphoning_fang": "Heals you on hit",
+    "soul_snare": "Bonus XP from kills", "spring_heel": "Jump boost",
+    "swift_stride": "Speed boost", "telescopic_shaft": "Extra reach",
+    "thermal_core": "Smelts drops", "vein_resonator": "Mines whole veins",
+}
+
+
 def icon16(img):
     """A 32x32 icon reduced to 16x16 (each 2x2 block averaged; a block that is mostly empty stays empty)."""
     if img.size == (16, 16):
@@ -203,7 +217,7 @@ def augments():
     im = mb.backdrop(1920, 1080).convert("RGBA")
     title_block(im, "AUGMENTS", "20 augments. Socket extra abilities into finished gear.")
     d = ImageDraw.Draw(im)
-    name_f = font(28)
+    name_f, blurb_f = font(28), font(20)
     cols, cell_w, cell_h = 4, 440, 150
     x0 = (1920 - cols * cell_w) // 2
     y0 = 250
@@ -217,10 +231,11 @@ def augments():
         icon = icon16(Image.open(AUG_ICONS / f"{stem}.png").convert("RGBA")).resize((48, 48), Image.NEAREST)
         tile.alpha_composite(icon, (16, 16))
         im.alpha_composite(tile, (x, y + 8))
-        d.text((x + 100, y + 6), name, font=name_f, fill=mb.TEXT)
+        d.text((x + 100, y + 2), name, font=name_f, fill=mb.TEXT)
+        d.text((x + 100, y + 38), AUGMENT_BLURB[stem], font=blurb_f, fill=mb.MUTED)
         for n, path in enumerate(fit_icons):
             small = vanilla_texture(path).resize((48, 48), Image.NEAREST)
-            im.alpha_composite(small, (x + 100 + n * 44, y + 42))
+            im.alpha_composite(small, (x + 100 + n * 44, y + 68))
     return im.convert("RGB")
 
 
