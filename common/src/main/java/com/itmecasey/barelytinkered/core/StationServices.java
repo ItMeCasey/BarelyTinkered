@@ -204,6 +204,16 @@ public final class StationServices {
             String augmentId,
             TinkerDataRegistry registry
     ) {
+        return trySocketAugment(gear, augmentId, registry, java.util.concurrent.ThreadLocalRandom.current());
+    }
+
+    /** Sockets one augment level. A random-level augment rolls its level (1 to its max level) from {@code random}. */
+    public static Optional<GearInstanceData> trySocketAugment(
+            GearInstanceData gear,
+            String augmentId,
+            TinkerDataRegistry registry,
+            java.util.Random random
+    ) {
         if (gear == null || gear.gearType().isAmmo()) {
             return Optional.empty();
         }
@@ -221,14 +231,14 @@ public final class StationServices {
             }
         }
         int currentLevel = gear.augments().getOrDefault(aug.id(), 0);
-        if (currentLevel >= aug.maxLevel()) {
+        if (currentLevel >= aug.maxLevel() || (aug.randomLevel() && currentLevel > 0)) {
             return Optional.empty();
         }
         if (gear.remainingUpgradeSlots(registry) < aug.slotCostPerLevel()) {
             return Optional.empty();
         }
         Map<String, Integer> updated = new LinkedHashMap<>(gear.augments());
-        updated.put(aug.id(), currentLevel + 1);
+        updated.put(aug.id(), aug.randomLevel() ? 1 + random.nextInt(Math.max(1, aug.maxLevel())) : currentLevel + 1);
         ComputedGearStats recomputed = GearStatCalculator.compute(gear.gearType(), gear.parts(), updated, registry);
         return Optional.of(new GearInstanceData(
                 gear.gearType(), gear.parts(), updated, gear.bonusSlots(),
@@ -246,6 +256,10 @@ public final class StationServices {
         }
         String lastKey = null;
         for (String k : gear.augments().keySet()) {
+            // A permanent augment can never be taken out.
+            if (registry.getAugment(k).map(AugmentDef::permanent).orElse(false)) {
+                continue;
+            }
             lastKey = k;
         }
         if (lastKey == null) {

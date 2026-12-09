@@ -141,13 +141,18 @@ public final class GearStatCalculator {
         }
 
         // Augment stat adjustments (e.g., Blasting Charge mining speed penalty, Serrated Edge damage)
+        double basePenalty = 1.0;
         if (augments != null) {
             for (Map.Entry<String, Integer> entry : augments.entrySet()) {
                 AugmentDef aug = registry.getAugment(entry.getKey()).orElse(null);
                 if (aug == null) {
                     continue;
                 }
+                upgradeSlots += aug.bonusSlots();
                 Map<String, Double> params = aug.levelParams(entry.getValue());
+                if (params.containsKey("base_stat_multiplier")) {
+                    basePenalty *= params.get("base_stat_multiplier");
+                }
                 if (params.containsKey("mining_speed_multiplier")) {
                     speedMult *= params.get("mining_speed_multiplier");
                 }
@@ -157,8 +162,11 @@ public final class GearStatCalculator {
             }
         }
 
-        int finalDurability = Math.max(1, (int) Math.round(Math.max(40, baseDurability) * durMult + durFlat));
-        double finalMiningSpeed = Math.max(1.0, miningSpeed * speedMult);
+        int finalDurability = Math.max(1, (int) Math.round((Math.max(40, baseDurability) * durMult + durFlat) * basePenalty));
+        double finalMiningSpeed = Math.max(1.0, miningSpeed * speedMult * basePenalty);
+        attackDamage *= basePenalty;
+        armor *= basePenalty;
+        toughness *= basePenalty;
         double finalAttackSpeed = Math.max(-3.6, Math.min(-0.4, attackSpeed * attackSpeedMult));
 
         return new ComputedGearStats(

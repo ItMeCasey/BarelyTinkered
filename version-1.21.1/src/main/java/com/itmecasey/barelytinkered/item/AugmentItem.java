@@ -26,7 +26,7 @@ public class AugmentItem extends Item {
         TinkerDataRegistry reg = TinkerDataRegistry.instance();
         reg.ensureLoadedFromClasspath();
         reg.getAugment(augmentId).ifPresent(def -> {
-            out.add(Component.literal("Max Level: " + def.maxLevel() + " | Slot Cost: " + def.slotCostPerLevel())
+            out.add(Component.literal(def.permanent() ? "Permanent | Slot Cost: " + def.slotCostPerLevel() + " | Slots: +" + def.bonusSlots() : "Max Level: " + def.maxLevel() + " | Slot Cost: " + def.slotCostPerLevel())
                     .withStyle(ChatFormatting.GOLD));
             out.add(Component.literal("Socket at Assembly Table").withStyle(ChatFormatting.GRAY));
         });

@@ -95,7 +95,7 @@ def features():
         spr = mb.outlined(mb.sprite(key), 8)
         im.alpha_composite(spr, (cx - spr.width // 2, cy))
         centered(d, cx, cy + spr.height + 8, label, f, mb.TEXT)
-    pills(im, 1000, [("Forge", True), ("NeoForge", True), ("Four crafting stations", False), ("28 materials", False), ("19 augments", False), ("Worn armor", False)])
+    pills(im, 1000, [("Forge", True), ("NeoForge", True), ("Four crafting stations", False), ("28 materials", False), ("20 augments", False), ("Worn armor", False)])
     return im.convert("RGB")
 
 
@@ -188,9 +188,9 @@ def augments():
             lab = CATEGORY_LABELS.get(c.split(":")[1], c.split(":")[1].title())
             if lab not in labels:
                 labels.append(lab)
-        items.append((p.stem.replace("_", " ").title(), ", ".join(labels), p.stem))
+        items.append((p.stem.replace("_", " ").title(), "Any gear" if len(labels) >= 7 else ", ".join(labels), p.stem))
     im = mb.backdrop(1920, 1080).convert("RGBA")
-    title_block(im, "AUGMENTS", "19 augments. Socket extra abilities into finished gear.")
+    title_block(im, "AUGMENTS", "20 augments. Socket extra abilities into finished gear.")
     d = ImageDraw.Draw(im)
     name_f, sub_f = font(28), font(20)
     cols, cell_w, cell_h = 4, 440, 150

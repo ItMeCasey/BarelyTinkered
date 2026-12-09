@@ -169,7 +169,7 @@ def banner(w, h, social=False):
     d.text((tx, ty + title.height + 10), "Build gear from parts. Pick every material.", font=body, fill=MUTED)
     px = tx
     py = ty + title.height + 10 + int(50 * k)
-    labels = (("Forge + NeoForge", True), ("19 augments", False), ("ModJS + KubeJS", False)) if not social else (("Forge + NeoForge", True), ("19 augments", False), ("ModJS + KubeJS", False))
+    labels = (("Forge + NeoForge", True), ("20 augments", False), ("ModJS + KubeJS", False)) if not social else (("Forge + NeoForge", True), ("20 augments", False), ("ModJS + KubeJS", False))
     for label, on in labels:
         px = pill(im, px, py, label, small, on)
     if not social:

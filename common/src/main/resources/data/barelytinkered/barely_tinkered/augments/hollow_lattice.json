@@ -1,0 +1,37 @@
+{
+  "id": "barelytinkered:hollow_lattice",
+  "display_item": "barelytinkered:augment_hollow_lattice",
+  "max_level": 4,
+  "slot_cost_per_level": 1,
+  "permanent": true,
+  "random_level": true,
+  "bonus_slots": 2,
+  "applicable_categories": [
+    "barelytinkered:harvest_tools",
+    "barelytinkered:melee_weapons",
+    "barelytinkered:ranged_weapons",
+    "barelytinkered:throwable_weapons",
+    "barelytinkered:helmet",
+    "barelytinkered:chestplate",
+    "barelytinkered:leggings",
+    "barelytinkered:boots"
+  ],
+  "incompatible_with": [],
+  "effect": {
+    "type": "barelytinkered:expansion",
+    "levels": [
+      {
+        "base_stat_multiplier": 0.92
+      },
+      {
+        "base_stat_multiplier": 0.84
+      },
+      {
+        "base_stat_multiplier": 0.76
+      },
+      {
+        "base_stat_multiplier": 0.68
+      }
+    ]
+  }
+}

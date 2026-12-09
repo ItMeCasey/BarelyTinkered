@@ -412,6 +412,18 @@ def generate_augments() -> list[str]:
             "incompatible_with": [],
             "effect": {"type": "barelytinkered:creative_flight"},
         },
+        {
+            # Permanent. Costs 1 slot and gives 2, so the gear nets +1. Its level is rolled 1 to 4 when it is socketed and is
+            # the size of the penalty to the gear's base stats; it cannot be extracted.
+            "id": "barelytinkered:hollow_lattice",
+            "display_item": "barelytinkered:augment_hollow_lattice",
+            "max_level": 4, "slot_cost_per_level": 1,
+            "permanent": True, "random_level": True, "bonus_slots": 2,
+            "applicable_categories": ["barelytinkered:harvest_tools", "barelytinkered:melee_weapons", "barelytinkered:ranged_weapons", "barelytinkered:throwable_weapons", "barelytinkered:helmet", "barelytinkered:chestplate", "barelytinkered:leggings", "barelytinkered:boots"],
+            "incompatible_with": [],
+            "effect": {"type": "barelytinkered:expansion", "levels": [
+                {"base_stat_multiplier": 0.92}, {"base_stat_multiplier": 0.84}, {"base_stat_multiplier": 0.76}, {"base_stat_multiplier": 0.68}]},
+        },
     ]
     names = []
     for a in augs:
@@ -602,6 +614,7 @@ def generate_versioned_recipes(augments: list[str]):
         "nourishing_weave": ["minecraft:golden_carrot", "minecraft:string", "minecraft:honey_bottle"],
         "hunger_ward": ["minecraft:bread", "minecraft:gold_nugget", "minecraft:string"],
         "aquatic_lung": ["minecraft:pufferfish", "minecraft:glass_bottle", "minecraft:copper_ingot"],
+        "hollow_lattice": ["minecraft:netherite_ingot", "minecraft:echo_shard", "minecraft:ender_eye"],
         "ember_ward": ["minecraft:magma_cream", "minecraft:iron_ingot", "minecraft:string"],
         "swift_stride": ["minecraft:sugar", "minecraft:feather", "minecraft:redstone"],
         "spring_heel": ["minecraft:slime_ball", "minecraft:feather", "minecraft:iron_ingot"],

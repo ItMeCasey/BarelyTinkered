@@ -49,10 +49,10 @@ public record GearInstanceData(
     public int usedUpgradeSlots(TinkerDataRegistry registry) {
         int used = 0;
         for (Map.Entry<String, Integer> entry : augments.entrySet()) {
-            int costPerLevel = registry.getAugment(entry.getKey())
-                    .map(AugmentDef::slotCostPerLevel)
-                    .orElse(1);
-            used += costPerLevel * entry.getValue();
+            AugmentDef def = registry.getAugment(entry.getKey()).orElse(null);
+            int costPerLevel = def == null ? 1 : def.slotCostPerLevel();
+            // A random-level augment costs its slots once; its level is the size of its penalty, not a power level.
+            used += def != null && def.randomLevel() ? costPerLevel : costPerLevel * entry.getValue();
         }
         return used;
     }

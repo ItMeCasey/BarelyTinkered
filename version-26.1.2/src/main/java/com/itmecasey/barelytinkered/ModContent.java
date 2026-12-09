@@ -82,7 +82,7 @@ public final class ModContent {
             "silken_mesh", "prospector_lens", "thermal_core", "blasting_charge",
             "vein_resonator", "telescopic_shaft", "serrated_edge", "siphoning_fang",
             "kinetic_capacitor", "soul_snare", "night_optics", "magnet_coil",
-            "nourishing_weave", "hunger_ward", "aquatic_lung", "ember_ward", "swift_stride", "spring_heel", "flight_core"
+            "nourishing_weave", "hunger_ward", "aquatic_lung", "ember_ward", "swift_stride", "spring_heel", "flight_core", "hollow_lattice"
     );
 
     static {

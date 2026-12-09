@@ -13,7 +13,7 @@ Docs and recipes: [itmecasey.com/wiki/barelytinkered](https://itmecasey.com/wiki
 - **15 kinds of tool, weapon and ammo, plus four armor pieces:** pickaxe, axe, shovel, hammer, warhammer, sword, scimitar, cleaver, spear, javelin, throwing knife, bow, crossbow, arrows and bolts.
 - **Parts are shared:** the same handle counts the same wherever it is used, but every tool draws its own picture of it.
 - **Every part is tinted by its material,** so you can read what a piece is made of at a glance, in the hotbar, in your hand and on your body.
-- **19 augments** you socket into finished gear, from area mining to armor effects and flight.
+- **20 augments** you socket into finished gear, from area mining to armor effects and flight.
 - **Worn armor** that is dyed by its core material and takes armor trims.
 - **Datapack driven:** materials, parts, augments and alloy recipes are JSON, and a multiplayer server sends its definitions to every client.
 - **Scripting:** ModJS and KubeJS get events, reads and calls to add or remove content.

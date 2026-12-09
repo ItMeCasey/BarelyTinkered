@@ -10,10 +10,10 @@ Spend: none extra (Pixellab subscription generations used for art: 22 of the cyc
 - [x] Repository public at github.com/ItMeCasey/BarelyTinkered; CI (change-driven matrix, all eight layers) green on GitHub; CurseForge project id 1860727 recorded (w:2)
 
 ## Content and data
-- [x] Material, part, augment and alloy JSON (28, 31, 19, 6) (w:3)
+- [x] Material, part, augment and alloy JSON (28, 31, 20, 6) (w:3)
 - [x] Models, blockstates, textures, GUI backgrounds, lang, loot tables, tags (w:3)
 - [x] Recipes for stations, hammer, resin, catalyst, augment items (w:2)
-- [x] Datapack reload listener (server side) so datapacks can override materials, parts, augments and alloys; loaded 28 materials, 31 parts, 19 augments, 6 alloys in headless servers and clients on both loaders (w:3)
+- [x] Datapack reload listener (server side) so datapacks can override materials, parts, augments and alloys; loaded 28 materials, 31 parts, 20 augments, 6 alloys in headless servers and clients on both loaders (w:3)
 - [x] Send datapack definitions to clients so multiplayer clients match the server: a real client joined a dedicated server on NeoForge 26.2 and on Forge 26.2 and received a datapack-added material it did not have before (w:3)
 
 ## Logic (common)
@@ -51,6 +51,7 @@ Spend: none extra (Pixellab subscription generations used for art: 22 of the cyc
 - [x] KubeJS: datapack JSON route works (a datapack material reached clients); the bridge writes its helper script and is unit-tested, but KubeJS ran for real on NeoForge 26.1.2 and 1.21.1 (events and addMaterial work); no 26.2 or 26.3 build exists (w:3)
 
 - [~] Other mods' materials and paper: lead, nickel, zinc, aluminum, invar, constantan, cobalt and osmium added as ingot-tag materials (28 total, with paper for bindings), unit tests pass; not yet seen in a client with a mod that adds those ingots, not released (w:2)
+- [~] Hollow Lattice augment (permanent, rolls a 1 to 4 penalty, 1 slot for 2): logic, data, item, icon, recipe and unit tests done; builds compile on 1.21.1, 26.1.2, 26.2 and 26.3 NeoForge; not yet socketed in a real client, recipe not checked in game (w:2)
 
 ## Release material
 - [x] README, CHANGELOG, full CurseForge description (stations, gear, materials, alloys, augments, armor, Modders section, FAQ), branding (icon, banner, social image, nine section headers, three gallery images, LISTING.md) written (w:2)

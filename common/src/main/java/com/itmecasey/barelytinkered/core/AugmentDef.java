@@ -13,7 +13,10 @@ public record AugmentDef(
         List<String> incompatibleWith,
         String effectType,
         String enchantmentEquivalent,
-        List<Map<String, Double>> levels
+        List<Map<String, Double>> levels,
+        boolean permanent,
+        boolean randomLevel,
+        int bonusSlots
 ) {
     public Map<String, Double> levelParams(int level) {
         if (levels == null || levels.isEmpty()) {

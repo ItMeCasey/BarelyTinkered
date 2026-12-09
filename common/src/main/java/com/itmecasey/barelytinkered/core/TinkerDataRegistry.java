@@ -339,7 +339,10 @@ public final class TinkerDataRegistry {
                 levels.add(Collections.unmodifiableMap(map));
             }
         }
-        return new AugmentDef(id, displayItem, maxLevel, slotCost, cats, inc, effectType, ench, List.copyOf(levels));
+        boolean permanent = obj.has("permanent") && obj.get("permanent").getAsBoolean();
+        boolean randomLevel = obj.has("random_level") && obj.get("random_level").getAsBoolean();
+        int bonusSlots = getInt(obj, "bonus_slots", 0);
+        return new AugmentDef(id, displayItem, maxLevel, slotCost, cats, inc, effectType, ench, List.copyOf(levels), permanent, randomLevel, bonusSlots);
     }
 
     public static AlloyRecipeDef parseAlloy(JsonObject obj) {
