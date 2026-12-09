@@ -164,7 +164,7 @@ Alloys are made at the Forging Anvil with the Forging Hammer, from ingots you al
 CAT = {"harvest_tools": "tools", "melee_weapons": "melee", "ranged_weapons": "ranged", "throwable_weapons": "thrown", "helmet": "helmet",
        "chestplate": "chestplate", "leggings": "leggings", "boots": "boots", "pickaxe": "pickaxe", "shovel": "shovel"}
 EFFECT = {
-    "aoe_mining": "mines a wider area (up to 5 by 5 at level 3)", "vein_mining": "breaks a connected vein (12, 24, 40 blocks)",
+    "aoe_mining": "widens the mined area by one block on every side per level", "vein_mining": "breaks a connected vein (12, 24, 40 blocks)",
     "fortune": "fortune", "silk_touch": "silk touch", "auto_smelt_fire": "smelts what you mine", "magnet": "pulls drops to you",
     "reach": "extra reach", "bleed_pierce": "bleeding and armor piercing", "lifesteal": "heals you when you hit",
     "looting_xp": "more experience from kills", "kinetic_boost": "extra damage while you are moving", "night_vision": "night vision",

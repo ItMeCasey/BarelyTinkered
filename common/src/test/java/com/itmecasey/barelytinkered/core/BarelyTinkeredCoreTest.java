@@ -342,6 +342,38 @@ class BarelyTinkeredCoreTest {
     }
 
     @Test
+    void bookHasFourChaptersBuiltFromTheLoadedData() {
+        var chapters = BookContent.chapters(registry);
+        assertEquals(List.of("Materials", "Parts", "Augments", "Stations"), chapters.stream().map(BookContent.Chapter::name).toList());
+        assertEquals(registry.allMaterials().size(), chapters.get(0).entries().size());
+        assertEquals(registry.allParts().size(), chapters.get(1).entries().size());
+        assertEquals(registry.allAugments().size(), chapters.get(2).entries().size());
+        assertEquals(4, chapters.get(3).entries().size());
+        for (var chapter : chapters) {
+            for (var entry : chapter.entries()) {
+                assertFalse(entry.title().isBlank());
+                assertNotNull(entry.icon(), entry.title());
+                assertFalse(entry.lines().isEmpty(), entry.title());
+                for (String line : entry.lines()) {
+                    assertFalse(line.contains("null") || line.contains("barelytinkered:"), line);
+                }
+            }
+        }
+        // every station is drawn as its block, every augment as its item, every part and material as a part in a material
+        assertEquals(List.of("forging_anvil", "sewing_machine", "part_bench", "assembly_table"), chapters.get(3).entries().stream().map(e -> e.icon().id()).toList());
+        assertTrue(chapters.get(2).entries().stream().allMatch(e -> e.icon().kind().equals("item") && e.icon().id().startsWith("augment_")));
+        assertTrue(chapters.get(1).entries().stream().allMatch(e -> e.icon().kind().equals("part") && registry.getMaterial(e.icon().material()).isPresent()));
+        var iron = chapters.get(0).entries().stream().filter(e -> e.title().equals("Iron")).findFirst().orElseThrow();
+        assertEquals("Tier 2", iron.label());
+        assertTrue(iron.lines().stream().anyMatch(l -> l.startsWith("Head: durability 340")));
+        var trinity = chapters.get(1).entries().stream().filter(e -> e.title().equals("Axe Blade")).findFirst().orElseThrow();
+        assertTrue(trinity.lines().stream().anyMatch(l -> l.contains("Trinity Tool")));
+        var hollow = chapters.get(2).entries().stream().filter(e -> e.title().equals("Hollow Lattice")).findFirst().orElseThrow();
+        assertTrue(hollow.lines().stream().anyMatch(l -> l.startsWith("Permanent")));
+        assertTrue(hollow.lines().stream().anyMatch(l -> l.contains("any gear")));
+    }
+
+    @Test
     void paletteRampAndLayerResolver() {
         MaterialPalette pal = new MaterialPalette("steel", 0x23272E, 0x4A525D, 0x8C98A8);
         int[] ramp = PaletteRampGenerator.getOrCreateRamp(pal);

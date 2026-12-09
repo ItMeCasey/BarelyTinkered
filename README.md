@@ -9,6 +9,7 @@ Modular tools, weapons, ranged weapons, ammo and armor. Every piece is built fro
 - **31 parts** shared across gear types: a handle is the same handle for stats whether it ends up on a pickaxe or a sword, but each tool draws its own version.
 - **20 gear types:** pickaxe, axe, shovel, hammer, Trinity Tool (axe, pickaxe and shovel in one), warhammer, spear, javelin, sword, scimitar, cleaver, throwing knife, bow, crossbow, arrows, bolts, and helmet, chestplate, leggings and boots.
 - **22 augments** socketed into gear: mining area and vein mining, silk touch, fortune, auto smelt, lifesteal, reach, magnet, night vision, water breathing, fire resistance, speed, jump boost, saturation, slower hunger, creative flight on a chestplate, a mining speed bonus, extra durability up to unbreakable, and a permanent slot-for-stats trade.
+- **Tinker's Guide:** an in-game book with chapters for Materials, Parts, Augments and Stations, built from the loaded data.
 - Armor takes armor trims and is dyed by its core material.
 - Everything is data: materials, parts, augments and alloy recipes are datapack JSON, so datapacks and KubeJS can add, change and remove them.
 

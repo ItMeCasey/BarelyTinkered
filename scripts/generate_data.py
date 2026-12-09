@@ -478,7 +478,7 @@ def tinted_model(model: str) -> dict:
 
 def generate_mc_resources(augments: list[str], alloys: list[str]):
     stations = ["forging_anvil", "sewing_machine", "part_bench", "assembly_table"]
-    misc_items = ["forging_hammer", "thread_spool", "beeswax_resin", "extraction_catalyst", "modular_part"] + alloys
+    misc_items = ["forging_hammer", "thread_spool", "beeswax_resin", "extraction_catalyst", "guide_book", "modular_part"] + alloys
     aug_items = [f"augment_{a}" for a in augments]
     gear_items = [
         "modular_pickaxe", "modular_axe", "modular_shovel", "modular_hammer", "modular_trinity_tool",
@@ -599,6 +599,7 @@ def generate_mc_resources(augments: list[str], alloys: list[str]):
         "item.barelytinkered.forging_hammer": "Forging Hammer",
         "item.barelytinkered.thread_spool": "Thread Spool",
         "item.barelytinkered.beeswax_resin": "Beeswax Resin",
+        "item.barelytinkered.guide_book": "Tinker's Guide",
         "item.barelytinkered.extraction_catalyst": "Resonance Extraction Catalyst",
         "item.barelytinkered.modular_part": "Modular Part",
         "item.barelytinkered.bronze_ingot": "Bronze Ingot",
@@ -681,6 +682,11 @@ def generate_versioned_recipes(augments: list[str]):
             })
 
         # Shapeless recipes
+        write_json(rec_dir / "guide_book.json", {
+            "type": "minecraft:crafting_shapeless",
+            "ingredients": [ing("minecraft:book"), ing("minecraft:iron_ingot")],
+            "result": res("barelytinkered:guide_book", 1),
+        })
         write_json(rec_dir / "beeswax_resin.json", {
             "type": "minecraft:crafting_shapeless",
             "ingredients": [ing("minecraft:honeycomb"), ing("minecraft:slime_ball")],

@@ -483,7 +483,39 @@ public final class Tour {
             log("VERIFY config sweep: Barely Tinkered pickaxe enchanted " + enchantedGear.isEnchanted() + ", plain vanilla pickaxe enchanted " + enchantedVanilla.isEnchanted()
                     + " " + verdict(!enchantedGear.isEnchanted() && enchantedVanilla.isEnchanted()));
         }
+        bookTour();
         log("VERIFY done");
+    }
+
+    /** Opens the guide book on the client and takes a screenshot of each chapter, plus one scrolled down. */
+    private static void bookTour() throws Exception {
+        onClient(() -> com.itmecasey.barelytinkered.client.screen.GuideBookScreen.open());
+        Thread.sleep(1200);
+        final String[] names = {"materials", "parts", "augments", "stations"};
+        for (int i = 0; i < 4; i++) {
+            final int tab = i;
+            onClient(() -> {
+                var screen = mc.gui.screen();
+                int x = (screen.width - 320) / 2 + 8 + 37;
+                int y = (screen.height - 200) / 2 + 22 + tab * 26 + 12;
+                screen.mouseClicked(new MouseButtonEvent(x, y, new MouseButtonInfo(0, 0)), false);
+                if (tab == 0) {
+                    log("VERIFY book: screen is " + screen.getClass().getSimpleName() + " " + verdict(screen.getClass().getSimpleName().equals("GuideBookScreen")));
+                }
+            });
+            Thread.sleep(700);
+            shot("verify_book_" + names[i]);
+            if (i == 2) {
+                onClient(() -> {
+                    var screen = mc.gui.screen();
+                    screen.mouseScrolled(screen.width / 2.0, screen.height / 2.0, 0.0, -12.0);
+                });
+                Thread.sleep(600);
+                shot("verify_book_augments_scrolled");
+            }
+        }
+        onClient(() -> mc.gui.setScreen(null));
+        Thread.sleep(500);
     }
 
     private static PartInstance p(String part, String material) {

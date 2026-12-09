@@ -111,6 +111,7 @@ public final class ModContent {
 
         item("forging_hammer", new ForgingHammerItem(itemProps("forging_hammer")));
         item("thread_spool", new Item(itemProps("thread_spool")));
+        item("guide_book", new com.itmecasey.barelytinkered.item.GuideBookItem(itemProps("guide_book")));
         item("beeswax_resin", new Item(itemProps("beeswax_resin")));
         item("extraction_catalyst", new Item(itemProps("extraction_catalyst")));
         item("modular_part", new ModularPartItem(itemProps("modular_part")));
@@ -201,7 +202,7 @@ public final class ModContent {
                     output.accept(SEWING_MACHINE);
                     output.accept(PART_BENCH);
                     output.accept(ASSEMBLY_TABLE);
-                    for (String k : List.of("forging_hammer", "thread_spool", "beeswax_resin", "extraction_catalyst",
+                    for (String k : List.of("forging_hammer", "thread_spool", "beeswax_resin", "extraction_catalyst", "guide_book",
                             "bronze_ingot", "steel_ingot", "brass_ingot", "electrum_ingot", "damascus_steel_ingot", "nethersteel_ingot")) {
                         output.accept(ITEMS.get(k));
                     }

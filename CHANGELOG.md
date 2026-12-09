@@ -2,6 +2,7 @@
 
 ## 2026.12.2 (not released)
 
+- Tinker's Guide: a book (crafted from a book and an iron ingot) with four chapters, Materials, Parts, Augments and Stations. Every entry has its item icon beside it, and the stations are drawn as isometric blocks. The text is built from the loaded data, so materials, parts and augments added by a datapack or script appear in it. Its icon is the vanilla book in our colors.
 - A standard config file, `config/barelytinkered-common.toml`, for enchantments on Barely Tinkered gear: a switch for vanilla enchantments, and a block list or allow list of mod ids for the enchantments other mods add. Disallowed enchantments are removed from gear a player carries.
 - Haste Core augment: +25%, +50% and +100% mining speed at levels 1 to 3. It takes one slot however many levels it has, so each extra core only raises the bonus, and it stacks with Blasting Charge. Fits harvest tools.
 - Eternal Core augment: +25% durability per level up to +100% at level 4, and at level 5 the gear cannot lose durability. One slot at every level. Fits tools, weapons and armor. It is expensive on purpose: a nether star pair, five diamond blocks, a netherite block and a heart of the sea for each core.

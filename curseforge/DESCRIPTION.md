@@ -144,6 +144,8 @@ Neither ModJS nor KubeJS is required.
 
 ![FAQ](https://raw.githubusercontent.com/ItMeCasey/BarelyTinkered/main/branding/banners/h_faq.png)
 
+**Is there an in-game guide?** Yes. Tinker's Guide is a book you craft from a book and an iron ingot. It has chapters for Materials, Parts, Augments and Stations, with an icon beside each entry, and it lists what is loaded, including anything a datapack or script adds.
+
 **Does it need to be on the server?** Yes, on the server and on every client.
 
 **Does it need another mod?** No. Recipe viewers, ModJS and KubeJS are optional.
