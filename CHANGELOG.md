@@ -2,7 +2,7 @@
 
 ## 2026.12.2 (not released)
 
-- Eight more materials from other mods' ingots: lead, nickel, zinc, aluminum, invar, constantan, cobalt and osmium (27 in all). Each one uses the shared `c:ingots/<name>` tag, so it works with any mod that adds those ingots and stays uncraftable when none does.
+- Paper, a tier 1 binding material, and eight more materials from other mods' ingots: lead, nickel, zinc, aluminum, invar, constantan, cobalt and osmium (28 in all). Each one uses the shared `c:ingots/<name>` tag, so it works with any mod that adds those ingots and stays uncraftable when none does.
 
 ## 2026.12.1
 

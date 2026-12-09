@@ -61,7 +61,7 @@ page("home", {
 
 1. [[stations]] lists what each station makes.
 2. [[gear]] shows which parts every gear type needs and what each part adds.
-3. [[materials]] and [[alloys]] cover the 27 materials and how to make the alloys.
+3. [[materials]] and [[alloys]] cover the 28 materials and how to make the alloys.
 4. [[augments]] and [[armor]] cover the abilities you socket into gear.
 5. [[interface]] covers the screen themes and the station sounds.
 6. [[datapacks]], [[scripting]] and [[compatibility]] are for pack makers.
@@ -137,7 +137,7 @@ for stem, m in sorted(materials.items(), key=lambda kv: (kv[1]["tier"], kv[0])):
     made = ", ".join(sorted(k.replace("_", " ") for k in m["parts"]))
     need = " (needs another mod's ingots)" if m.get("requires_external_tag") else ""
     rows.append(f'| {title(stem)}{need} | {m["tier"]} | {stats} | {made} |')
-page("materials", {"title": "Materials", "summary": "All 27 materials with tier and head stats."}, """
+page("materials", {"title": "Materials", "summary": "All 28 materials with tier and head stats."}, """
 ![Materials](images/materials.png)
 
 Every part is made of a material, which sets its stats and color. Head stats below are the base values for a head or blade of that material.

@@ -10,10 +10,10 @@ Spend: none extra (Pixellab subscription generations used for art: 22 of the cyc
 - [x] Repository public at github.com/ItMeCasey/BarelyTinkered; CI (change-driven matrix, all eight layers) green on GitHub; CurseForge project id 1860727 recorded (w:2)
 
 ## Content and data
-- [x] Material, part, augment and alloy JSON (27, 31, 19, 6) (w:3)
+- [x] Material, part, augment and alloy JSON (28, 31, 19, 6) (w:3)
 - [x] Models, blockstates, textures, GUI backgrounds, lang, loot tables, tags (w:3)
 - [x] Recipes for stations, hammer, resin, catalyst, augment items (w:2)
-- [x] Datapack reload listener (server side) so datapacks can override materials, parts, augments and alloys; loaded 27 materials, 31 parts, 19 augments, 6 alloys in headless servers and clients on both loaders (w:3)
+- [x] Datapack reload listener (server side) so datapacks can override materials, parts, augments and alloys; loaded 28 materials, 31 parts, 19 augments, 6 alloys in headless servers and clients on both loaders (w:3)
 - [x] Send datapack definitions to clients so multiplayer clients match the server: a real client joined a dedicated server on NeoForge 26.2 and on Forge 26.2 and received a datapack-added material it did not have before (w:3)
 
 ## Logic (common)
@@ -35,11 +35,11 @@ Spend: none extra (Pixellab subscription generations used for art: 22 of the cyc
 ## NeoForge 26.2 (reference build)
 - [x] Mod entry, registration, creative tab, events, screen and renderer registration, compiled and running in a real client and a headless server (w:4)
 - [x] Compiles (main sources of common, version-26.2 and the NeoForge entry) and unit tests pass (w:3)
-- [x] Headless server check on NeoForge 26.2: server reached Done, mod loaded, 27 materials, 31 parts, 12 augments, 6 alloys read by the datapack listener, 1606 recipes loaded, no mod warnings or errors; item models, tinting and screens are client side and not covered (w:2)
+- [x] Headless server check on NeoForge 26.2: server reached Done, mod loaded, 28 materials, 31 parts, 12 augments, 6 alloys read by the datapack listener, 1606 recipes loaded, no mod warnings or errors; item models, tinting and screens are client side and not covered (w:2)
 - [x] Stations craft and the Assembly Table assembles and sockets (seen in clients); all 19 gear types assembled; augments checked in a NeoForge 26.2 world: blasting (3x3 area), vein mining, silk touch, fortune (found and fixed a bug: 20 diamond ores gave 40 with level 3), lifesteal, burning, soul XP, reach modifiers, plus the armor effects and flight (w:5)
 
 ## Other builds
-- [x] Forge 26.2: entry written (registration, events, drops through a global loot modifier, screens, renderer), compiles, headless server reaches Done and loads 27 materials, 31 parts, 12 augments, 6 alloys and 1606 recipes (the missing pack.mcmeta that hid the mod's data was added); a Forge client ran the gear tour (hotbar, inventory, worn armor, all 19 gear types assembled) and the loot modifier smelted ore drops (iron ore to iron ingot with Thermal Core); NeoForge drops checked the same way (w:3)
+- [x] Forge 26.2: entry written (registration, events, drops through a global loot modifier, screens, renderer), compiles, headless server reaches Done and loads 28 materials, 31 parts, 12 augments, 6 alloys and 1606 recipes (the missing pack.mcmeta that hid the mod's data was added); a Forge client ran the gear tour (hotbar, inventory, worn armor, all 19 gear types assembled) and the loot modifier smelted ore drops (iron ore to iron ingot with Thermal Core); NeoForge drops checked the same way (w:3)
 - [x] NeoForge and Forge 26.1.2: build with tests, headless server check, gear/armor/stations/drops tours, ModJS, join with datapack material; NeoForge also augments, JEI, REI and KubeJS 8.0.8 (BEI popup screens not captured) (w:3)
 - [x] NeoForge and Forge 26.3: build with tests, headless server check, gear/armor/stations/drops tours, BEI pages, ModJS, join with datapack material; NeoForge also augments, JEI, REI (w:3)
 - [x] 1.21.1 port, both loaders (custom_model_data overrides and ItemColor handlers, no item definitions): build with tests, server check, tours, ModJS, join, JEI and BEI viewers; NeoForge also augments, REI and KubeJS 2101.7.2; hold tour not run (w:5)
@@ -50,7 +50,7 @@ Spend: none extra (Pixellab subscription generations used for art: 22 of the cyc
 - [x] ModJS global (events, gear reads, content add/remove), docs/scripting.md and tests; checked with ModJS 2026.11.31 in a NeoForge 26.2 client: partCrafted, gearAssembled and gearBroken fired through the real station menus with the right data, a script added a material (found and fixed a bug: shift-click output events carried an empty stack) (w:4)
 - [x] KubeJS: datapack JSON route works (a datapack material reached clients); the bridge writes its helper script and is unit-tested, but KubeJS ran for real on NeoForge 26.1.2 and 1.21.1 (events and addMaterial work); no 26.2 or 26.3 build exists (w:3)
 
-- [~] Other mods' materials: lead, nickel, zinc, aluminum, invar, constantan, cobalt and osmium added as ingot-tag materials (27 total), unit tests pass; not yet seen in a client with a mod that adds those ingots, not released (w:2)
+- [~] Other mods' materials and paper: lead, nickel, zinc, aluminum, invar, constantan, cobalt and osmium added as ingot-tag materials (28 total, with paper for bindings), unit tests pass; not yet seen in a client with a mod that adds those ingots, not released (w:2)
 
 ## Release material
 - [x] README, CHANGELOG, full CurseForge description (stations, gear, materials, alloys, augments, armor, Modders section, FAQ), branding (icon, banner, social image, nine section headers, three gallery images, LISTING.md) written (w:2)

@@ -115,6 +115,16 @@ def generate_materials() -> list[str]:
             },
         },
         {
+            "id": "barelytinkered:paper",
+            "tier": 1,
+            "color_palette": {"shadow": "#9C9680", "primary": "#E8E2CC", "highlight": "#FFFDF2"},
+            "ingredient": {"item": "minecraft:paper"},
+            "craftable": True,
+            "parts": {
+                "binding": {"durability_flat": 15, "traits": [{"id": "barelytinkered:lightweight", "level": 1}]},
+            },
+        },
+        {
             "id": "barelytinkered:string",
             "tier": 1,
             "color_palette": {"shadow": "#7A7A76", "primary": "#D4D2CC", "highlight": "#FFFFFF"},

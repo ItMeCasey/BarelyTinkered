@@ -9,7 +9,7 @@ Docs and recipes: [itmecasey.com/wiki/barelytinkered](https://itmecasey.com/wiki
 ![Features](https://raw.githubusercontent.com/ItMeCasey/BarelyTinkered/main/branding/banners/h_features.png)
 
 - **Four crafting stations:** Forging Anvil, Sewing Machine, Part Bench and Assembly Table, each making its own kind of part.
-- **27 materials in five tiers:** from wood, flint and leather to steel, bronze, damascus steel and nethersteel, with alloys you smelt yourself.
+- **28 materials in five tiers:** from wood, flint and leather to steel, bronze, damascus steel and nethersteel, with alloys you smelt yourself.
 - **15 kinds of tool, weapon and ammo, plus four armor pieces:** pickaxe, axe, shovel, hammer, warhammer, sword, scimitar, cleaver, spear, javelin, throwing knife, bow, crossbow, arrows and bolts.
 - **Parts are shared:** the same handle counts the same wherever it is used, but every tool draws its own picture of it.
 - **Every part is tinted by its material,** so you can read what a piece is made of at a glance, in the hotbar, in your hand and on your body.
