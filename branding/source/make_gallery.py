@@ -95,7 +95,7 @@ def features():
         spr = mb.outlined(mb.sprite(key), 8)
         im.alpha_composite(spr, (cx - spr.width // 2, cy))
         centered(d, cx, cy + spr.height + 8, label, f, mb.TEXT)
-    pills(im, 1000, [("Forge", True), ("NeoForge", True), ("Four crafting stations", False), ("19 materials", False), ("19 augments", False), ("Worn armor", False)])
+    pills(im, 1000, [("Forge", True), ("NeoForge", True), ("Four crafting stations", False), ("27 materials", False), ("19 augments", False), ("Worn armor", False)])
     return im.convert("RGB")
 
 
@@ -106,10 +106,10 @@ def materials():
         mats.append((j["tier"], p.stem.replace("_", " ").title(), hexrgb(j["color_palette"]["primary"])))
     mats.sort(key=lambda m: (m[0], m[1]))
     im = mb.backdrop(1920, 1080).convert("RGBA")
-    title_block(im, "MATERIALS", "19 materials. Every part takes the color and stats of its material.")
+    title_block(im, "MATERIALS", "27 materials. Every part takes the color and stats of its material.")
     d = ImageDraw.Draw(im)
-    name_f, tier_f = font(26), font(20)
-    cols, cell_w, cell_h = 7, 250, 255
+    name_f, tier_f = font(23), font(20)
+    cols, cell_w, cell_h = 9, 210, 255
     x0 = (1920 - cols * cell_w) // 2
     y0 = 250
     for i, (tier, name, rgb) in enumerate(mats):

@@ -1,0 +1,62 @@
+{
+  "id": "barelytinkered:lead",
+  "tier": 2,
+  "color_palette": {
+    "shadow": "#2F3440",
+    "primary": "#5E6678",
+    "highlight": "#98A2B6"
+  },
+  "ingredient": {
+    "tag": "c:ingots/lead"
+  },
+  "craftable": true,
+  "requires_external_tag": true,
+  "parts": {
+    "head": {
+      "durability": 260,
+      "mining_speed": 4.8,
+      "mining_level": "minecraft:stone",
+      "attack_damage": 2.4,
+      "attack_speed": -0.1,
+      "traits": [
+        {
+          "id": "barelytinkered:sturdy",
+          "level": 1
+        }
+      ]
+    },
+    "handle": {
+      "durability_multiplier": 1.06,
+      "mining_speed_multiplier": 1.0,
+      "attack_speed_multiplier": 0.98,
+      "traits": [
+        {
+          "id": "barelytinkered:sturdy",
+          "level": 1
+        }
+      ]
+    },
+    "binding": {
+      "durability_flat": 70,
+      "upgrade_slots": 0,
+      "traits": [
+        {
+          "id": "barelytinkered:reinforced",
+          "level": 1
+        }
+      ]
+    },
+    "armor_plate": {
+      "durability_multiplier": 1.15,
+      "armor": 2.0,
+      "toughness": 0.5,
+      "knockback_resistance": 0.1,
+      "traits": [
+        {
+          "id": "barelytinkered:bulwark",
+          "level": 1
+        }
+      ]
+    }
+  }
+}

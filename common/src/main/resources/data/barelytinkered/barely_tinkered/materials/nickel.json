@@ -1,0 +1,62 @@
+{
+  "id": "barelytinkered:nickel",
+  "tier": 2,
+  "color_palette": {
+    "shadow": "#505A52",
+    "primary": "#A8B4A4",
+    "highlight": "#E2EADC"
+  },
+  "ingredient": {
+    "tag": "c:ingots/nickel"
+  },
+  "craftable": true,
+  "requires_external_tag": true,
+  "parts": {
+    "head": {
+      "durability": 320,
+      "mining_speed": 6.0,
+      "mining_level": "minecraft:iron",
+      "attack_damage": 2.6,
+      "attack_speed": 0.0,
+      "traits": [
+        {
+          "id": "barelytinkered:sturdy",
+          "level": 1
+        }
+      ]
+    },
+    "handle": {
+      "durability_multiplier": 1.06,
+      "mining_speed_multiplier": 1.0,
+      "attack_speed_multiplier": 0.98,
+      "traits": [
+        {
+          "id": "barelytinkered:flexible",
+          "level": 1
+        }
+      ]
+    },
+    "binding": {
+      "durability_flat": 70,
+      "upgrade_slots": 0,
+      "traits": [
+        {
+          "id": "barelytinkered:reinforced",
+          "level": 1
+        }
+      ]
+    },
+    "armor_plate": {
+      "durability_multiplier": 1.15,
+      "armor": 2.3,
+      "toughness": 0.5,
+      "knockback_resistance": 0.0,
+      "traits": [
+        {
+          "id": "barelytinkered:bulwark",
+          "level": 1
+        }
+      ]
+    }
+  }
+}

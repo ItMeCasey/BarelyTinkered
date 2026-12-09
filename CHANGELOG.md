@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.2 (not released)
+
+- Eight more materials from other mods' ingots: lead, nickel, zinc, aluminum, invar, constantan, cobalt and osmium (27 in all). Each one uses the shared `c:ingots/<name>` tag, so it works with any mod that adds those ingots and stays uncraftable when none does.
+
 ## 2026.12.1
 
 First release (Minecraft 1.21.1, 26.1.2, 26.2 and 26.3, NeoForge and Forge).

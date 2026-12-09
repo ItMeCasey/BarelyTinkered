@@ -19,7 +19,7 @@
 |---|---|
 | `branding/banners/banner.png` | description header |
 | `branding/banners/features.png` | first gallery image: every gear type |
-| `branding/banners/materials.png` | gallery: the 19 materials |
+| `branding/banners/materials.png` | gallery: the 27 materials |
 | `branding/banners/augments.png` | gallery: the 19 augments |
 | `branding/banners/parts.png` | gallery: the 31 parts |
 | `branding/banners/social.png` | social preview (GitHub Settings, Social preview) |

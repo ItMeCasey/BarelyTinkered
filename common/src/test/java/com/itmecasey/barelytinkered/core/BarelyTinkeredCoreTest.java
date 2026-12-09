@@ -22,7 +22,7 @@ class BarelyTinkeredCoreTest {
 
     @Test
     void bundledRegistryLoadsAllExpectedDefinitions() {
-        assertEquals(19, registry.allMaterials().size());
+        assertEquals(27, registry.allMaterials().size());
         assertEquals(31, registry.allParts().size());
         assertEquals(19, registry.allAugments().size());
         assertEquals(6, registry.allAlloys().size());

@@ -44,7 +44,7 @@ class ScriptBridgeTest {
         assertFalse(ScriptContent.add(ScriptContent.MATERIALS, "not json").isEmpty());
         assertFalse(ScriptContent.add("nonsense", "{}").isEmpty());
         registry.refresh();
-        assertEquals(19, registry.allMaterials().size());
+        assertEquals(27, registry.allMaterials().size());
     }
 
     @Test
@@ -56,7 +56,7 @@ class ScriptBridgeTest {
         assertEquals("", ScriptContent.add(ScriptContent.MATERIALS, changed.toString()));
         registry.refresh();
         assertEquals(9, registry.getMaterial("barelytinkered:steel").orElseThrow().tier());
-        assertEquals(19, registry.allMaterials().size());
+        assertEquals(27, registry.allMaterials().size());
         assertTrue(registry.effectiveJson().get(0).stream().anyMatch(o -> o.get("tier").getAsInt() == 9));
     }
 

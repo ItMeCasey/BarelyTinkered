@@ -1,0 +1,62 @@
+{
+  "id": "barelytinkered:constantan",
+  "tier": 3,
+  "color_palette": {
+    "shadow": "#6B4A30",
+    "primary": "#C28E5A",
+    "highlight": "#F0CFA2"
+  },
+  "ingredient": {
+    "tag": "c:ingots/constantan"
+  },
+  "craftable": true,
+  "requires_external_tag": true,
+  "parts": {
+    "head": {
+      "durability": 420,
+      "mining_speed": 7.0,
+      "mining_level": "minecraft:iron",
+      "attack_damage": 2.9,
+      "attack_speed": 0.05,
+      "traits": [
+        {
+          "id": "barelytinkered:conductive",
+          "level": 1
+        }
+      ]
+    },
+    "handle": {
+      "durability_multiplier": 1.14,
+      "mining_speed_multiplier": 1.04,
+      "attack_speed_multiplier": 0.95,
+      "traits": [
+        {
+          "id": "barelytinkered:flexible",
+          "level": 1
+        }
+      ]
+    },
+    "binding": {
+      "durability_flat": 90,
+      "upgrade_slots": 0,
+      "traits": [
+        {
+          "id": "barelytinkered:reinforced",
+          "level": 1
+        }
+      ]
+    },
+    "armor_plate": {
+      "durability_multiplier": 1.25,
+      "armor": 2.5,
+      "toughness": 0.5,
+      "knockback_resistance": 0.0,
+      "traits": [
+        {
+          "id": "barelytinkered:padded",
+          "level": 1
+        }
+      ]
+    }
+  }
+}

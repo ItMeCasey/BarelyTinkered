@@ -1,0 +1,62 @@
+{
+  "id": "barelytinkered:zinc",
+  "tier": 2,
+  "color_palette": {
+    "shadow": "#4B5F66",
+    "primary": "#9CB8BE",
+    "highlight": "#DDF0F2"
+  },
+  "ingredient": {
+    "tag": "c:ingots/zinc"
+  },
+  "craftable": true,
+  "requires_external_tag": true,
+  "parts": {
+    "head": {
+      "durability": 240,
+      "mining_speed": 5.6,
+      "mining_level": "minecraft:stone",
+      "attack_damage": 2.1,
+      "attack_speed": 0.05,
+      "traits": [
+        {
+          "id": "barelytinkered:lightweight",
+          "level": 1
+        }
+      ]
+    },
+    "handle": {
+      "durability_multiplier": 1.06,
+      "mining_speed_multiplier": 1.0,
+      "attack_speed_multiplier": 0.98,
+      "traits": [
+        {
+          "id": "barelytinkered:flexible",
+          "level": 1
+        }
+      ]
+    },
+    "binding": {
+      "durability_flat": 70,
+      "upgrade_slots": 0,
+      "traits": [
+        {
+          "id": "barelytinkered:reinforced",
+          "level": 1
+        }
+      ]
+    },
+    "armor_plate": {
+      "durability_multiplier": 1.15,
+      "armor": 1.9,
+      "toughness": 0.0,
+      "knockback_resistance": 0.0,
+      "traits": [
+        {
+          "id": "barelytinkered:padded",
+          "level": 1
+        }
+      ]
+    }
+  }
+}

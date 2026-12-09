@@ -1,0 +1,62 @@
+{
+  "id": "barelytinkered:aluminum",
+  "tier": 2,
+  "color_palette": {
+    "shadow": "#59616C",
+    "primary": "#B8C2CE",
+    "highlight": "#EEF3F8"
+  },
+  "ingredient": {
+    "tag": "c:ingots/aluminum"
+  },
+  "craftable": true,
+  "requires_external_tag": true,
+  "parts": {
+    "head": {
+      "durability": 230,
+      "mining_speed": 6.8,
+      "mining_level": "minecraft:stone",
+      "attack_damage": 2.0,
+      "attack_speed": 0.15,
+      "traits": [
+        {
+          "id": "barelytinkered:lightweight",
+          "level": 1
+        }
+      ]
+    },
+    "handle": {
+      "durability_multiplier": 1.06,
+      "mining_speed_multiplier": 1.0,
+      "attack_speed_multiplier": 0.98,
+      "traits": [
+        {
+          "id": "barelytinkered:lightweight",
+          "level": 1
+        }
+      ]
+    },
+    "binding": {
+      "durability_flat": 70,
+      "upgrade_slots": 0,
+      "traits": [
+        {
+          "id": "barelytinkered:flexible",
+          "level": 1
+        }
+      ]
+    },
+    "armor_plate": {
+      "durability_multiplier": 1.15,
+      "armor": 1.8,
+      "toughness": 0.0,
+      "knockback_resistance": 0.0,
+      "traits": [
+        {
+          "id": "barelytinkered:padded",
+          "level": 1
+        }
+      ]
+    }
+  }
+}
