@@ -100,6 +100,18 @@ def features():
 
 
 ICON_H = 140
+VANILLA_ITEMS = {"leather": "item/leather", "paper": "item/paper", "string": "item/string",
+                 "wool": "block/white_wool", "phantom_membrane": "item/phantom_membrane"}
+VANILLA_JAR = Path.home() / ".gradle/caches/fabric-loom/26.2/minecraft-client.jar"
+
+
+def vanilla_texture(path):
+    """A vanilla texture read straight from the Minecraft client jar (nothing from it is stored in the repo)."""
+    import io
+    import zipfile
+    with zipfile.ZipFile(VANILLA_JAR) as z:
+        return Image.open(io.BytesIO(z.read(f"assets/minecraft/textures/{path}.png"))).convert("RGBA")
+
 
 
 def materials():
@@ -107,15 +119,8 @@ def materials():
     for p in sorted((DATA / "materials").glob("*.json")):
         j = json.load(open(p, encoding="utf8"))
         parts = j["parts"]
-        # What the material actually makes: a pickaxe for head materials, otherwise its own part icon.
-        if "head" in parts:
-            shown = "pickaxe"
-        elif p.stem == "string":
-            shown = "bowstring"
-        elif "armor_lining" in parts:
-            shown = "armor_lining"
-        else:
-            shown = "binding_collar"
+        # Head materials show a pickaxe; the others show the vanilla item they are made from.
+        shown = "pickaxe" if "head" in parts else VANILLA_ITEMS[p.stem]
         mats.append((j["tier"], p.stem.replace("_", " ").title(), hexrgb(j["color_palette"]["primary"]), shown))
     mats.sort(key=lambda m: (m[0], m[1]))
     im = mb.backdrop(1920, 1080).convert("RGBA")
@@ -131,8 +136,7 @@ def materials():
         if shown == "pickaxe":
             spr = mb.outlined(mb.sprite("pickaxe", head=rgb), 8)
         else:
-            tex = Image.open(PART_ICONS / f"{shown}.png").convert("RGBA")
-            spr = mb.outlined(g_tinted(tex, rgb), 7)
+            spr = mb.outlined(vanilla_texture(shown), 7)
         im.alpha_composite(spr, (cx - spr.width // 2, cy + (ICON_H - spr.height) // 2))
         centered(d, cx, cy + ICON_H + 6, name, name_f, mb.TEXT)
         centered(d, cx, cy + ICON_H + 40, f"Tier {tier}", tier_f, mb.MUTED)
