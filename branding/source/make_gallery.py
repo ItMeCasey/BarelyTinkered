@@ -173,41 +173,54 @@ def parts():
     return im.convert("RGB")
 
 
-CATEGORY_LABELS = {
-    "harvest_tools": "Tools", "melee_weapons": "Melee", "ranged_weapons": "Ranged", "throwable_weapons": "Thrown",
-    "helmet": "Helmet", "chestplate": "Chestplate", "leggings": "Leggings", "boots": "Boots", "pickaxe": "Pickaxe", "shovel": "Shovel",
-}
+# Augment fit icons: the vanilla item that stands for each kind of gear, in a fixed order.
+FIT_ICONS = [("helmet", "item/iron_helmet"), ("chestplate", "item/iron_chestplate"), ("leggings", "item/iron_leggings"),
+             ("boots", "item/iron_boots"), ("tool", "item/iron_pickaxe"), ("melee", "item/iron_sword"), ("ranged", "item/bow")]
+CATEGORY_FIT = {"harvest_tools": "tool", "pickaxe": "tool", "shovel": "tool", "melee_weapons": "melee",
+                "ranged_weapons": "ranged", "throwable_weapons": "ranged",
+                "helmet": "helmet", "chestplate": "chestplate", "leggings": "leggings", "boots": "boots"}
+
+
+def icon16(img):
+    """A 32x32 icon reduced to 16x16 (each 2x2 block averaged; a block that is mostly empty stays empty)."""
+    if img.size == (16, 16):
+        return img
+    small = img.resize((16, 16), Image.BOX)
+    px = small.load()
+    for yy in range(16):
+        for xx in range(16):
+            r, g, b, al = px[xx, yy]
+            px[xx, yy] = (r, g, b, 255) if al >= 128 else (0, 0, 0, 0)
+    return small
 
 
 def augments():
     items = []
     for p in sorted((DATA / "augments").glob("*.json")):
         j = json.load(open(p, encoding="utf8"))
-        labels = []
-        for c in j["applicable_categories"]:
-            lab = CATEGORY_LABELS.get(c.split(":")[1], c.split(":")[1].title())
-            if lab not in labels:
-                labels.append(lab)
-        items.append((p.stem.replace("_", " ").title(), "Any gear" if len(labels) >= 7 else ", ".join(labels), p.stem))
+        fits = {CATEGORY_FIT[c.split(":")[1]] for c in j["applicable_categories"]}
+        items.append((p.stem.replace("_", " ").title(), [path for key, path in FIT_ICONS if key in fits], p.stem))
     im = mb.backdrop(1920, 1080).convert("RGBA")
     title_block(im, "AUGMENTS", "20 augments. Socket extra abilities into finished gear.")
     d = ImageDraw.Draw(im)
-    name_f, sub_f = font(28), font(20)
+    name_f = font(28)
     cols, cell_w, cell_h = 4, 440, 150
     x0 = (1920 - cols * cell_w) // 2
     y0 = 250
-    for i, (name, cats, stem) in enumerate(items):
+    for i, (name, fit_icons, stem) in enumerate(items):
         x = x0 + (i % cols) * cell_w
         y = y0 + (i // cols) * cell_h
-        tile = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
+        # Every icon is 16x16 and drawn at the same 3x scale, like items in the game.
+        tile = Image.new("RGBA", (80, 80), (0, 0, 0, 0))
         td = ImageDraw.Draw(tile)
-        td.rounded_rectangle((0, 0, 95, 95), radius=10, fill=(255, 255, 255, 14), outline=mb.EDGE, width=2)
-        icon = Image.open(AUG_ICONS / f"{stem}.png").convert("RGBA")
-        icon = icon.resize((64, 64), Image.NEAREST)
+        td.rounded_rectangle((0, 0, 79, 79), radius=10, fill=(255, 255, 255, 14), outline=mb.EDGE, width=2)
+        icon = icon16(Image.open(AUG_ICONS / f"{stem}.png").convert("RGBA")).resize((48, 48), Image.NEAREST)
         tile.alpha_composite(icon, (16, 16))
-        im.alpha_composite(tile, (x, y))
-        d.text((x + 116, y + 16), name, font=name_f, fill=mb.TEXT)
-        d.text((x + 116, y + 54), cats, font=sub_f, fill=mb.MUTED)
+        im.alpha_composite(tile, (x, y + 8))
+        d.text((x + 100, y + 6), name, font=name_f, fill=mb.TEXT)
+        for n, path in enumerate(fit_icons):
+            small = vanilla_texture(path).resize((48, 48), Image.NEAREST)
+            im.alpha_composite(small, (x + 100 + n * 44, y + 42))
     return im.convert("RGB")
 
 
