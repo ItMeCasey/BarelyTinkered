@@ -78,6 +78,7 @@ public final class ViewerData {
         ASSEMBLY.put(GearType.AXE, List.of("axe_blade", "tool_handle"));
         ASSEMBLY.put(GearType.SHOVEL, List.of("shovel_head", "tool_handle"));
         ASSEMBLY.put(GearType.HAMMER, List.of("heavy_plate", "tool_handle"));
+        ASSEMBLY.put(GearType.TRINITY_TOOL, List.of("pickaxe_head", "axe_blade", "shovel_head", "tool_handle"));
         ASSEMBLY.put(GearType.SWORD, List.of("sword_blade", "sword_crossguard", "tool_handle"));
         ASSEMBLY.put(GearType.SCIMITAR, List.of("scimitar_blade", "sword_crossguard", "tool_handle"));
         ASSEMBLY.put(GearType.CLEAVER, List.of("cleaver_blade", "long_shaft"));

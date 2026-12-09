@@ -139,6 +139,10 @@ public final class Tour {
             gearTour(server);
             return;
         }
+        if ("trinity".equals(System.getenv("BARELYTINKERED_TOUR"))) {
+            trinityTest(server);
+            return;
+        }
         if ("augtest".equals(System.getenv("BARELYTINKERED_TOUR"))) {
             augTest(server);
             return;
@@ -251,6 +255,7 @@ public final class Tour {
         recipes.put("axe", List.of(p("axe_blade", "steel"), p("tool_handle", "wood")));
         recipes.put("shovel", List.of(p("shovel_head", "bronze"), p("tool_handle", "wood")));
         recipes.put("hammer", List.of(p("heavy_plate", "steel"), p("tool_handle", "wood")));
+        recipes.put("trinity_tool", List.of(p("pickaxe_head", "steel"), p("axe_blade", "copper"), p("shovel_head", "gold"), p("tool_handle", "wood")));
         recipes.put("scimitar", List.of(p("scimitar_blade", "steel"), p("sword_crossguard", "bronze"), p("tool_handle", "wood")));
         recipes.put("cleaver", List.of(p("cleaver_blade", "steel"), p("long_shaft", "wood"), p("binding_collar", "leather")));
         recipes.put("spear", List.of(p("spear_tip", "steel"), p("long_shaft", "wood")));
@@ -339,6 +344,46 @@ public final class Tour {
         for (BlockPos q : BlockPos.betweenClosed(from, to)) {
             player.level().setBlock(q, state, 3);
         }
+    }
+
+    /** Server-side checks of the Trinity Tool: it mines with all three tools and strips, makes paths and scrapes like an axe and a shovel. */
+    private static void trinityTest(MinecraftServer server) throws Exception {
+        var gear = assembleAll();
+        onServer(server, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            player.setYRot(0);
+            player.setXRot(0);
+            BlockPos base = player.blockPosition().offset(0, 1, 0);
+            fillBlocks(player, base.offset(-4, -1, 2), base.offset(4, 6, 8), Blocks.AIR.defaultBlockState());
+            ItemStack tool = gear.get("trinity_tool");
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, tool);
+            var level = player.level();
+            // mining: correct tool and a faster speed than the bare hand on stone (pickaxe), log (axe) and dirt (shovel)
+            for (var state : List.of(Blocks.STONE.defaultBlockState(), Blocks.OAK_LOG.defaultBlockState(), Blocks.DIRT.defaultBlockState())) {
+                log("TRINITY mines " + state.getBlock() + ": speed " + tool.getDestroySpeed(state) + ", correct tool for drops " + tool.isCorrectToolForDrops(state));
+            }
+            // use on blocks: log strips, grass makes a path, oxidized copper scrapes, a lit campfire goes out
+            BlockPos logPos = base.offset(-2, 0, 4);
+            BlockPos grassPos = base.offset(0, -1, 4);
+            BlockPos copperPos = base.offset(2, 0, 4);
+            BlockPos campPos = base.offset(0, 0, 6);
+            level.setBlock(logPos, Blocks.OAK_LOG.defaultBlockState(), 3);
+            level.setBlock(grassPos, Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+            level.setBlock(copperPos, net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.parse("minecraft:oxidized_copper")).defaultBlockState(), 3);
+            level.setBlock(campPos, Blocks.CAMPFIRE.defaultBlockState(), 3);
+            int before = tool.getDamageValue();
+            for (BlockPos q : List.of(logPos, grassPos, copperPos, campPos)) {
+                var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(q).add(0, 0.5, 0), net.minecraft.core.Direction.UP, q, false);
+                var result = player.gameMode.useItemOn(player, level, tool, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+                log("TRINITY use on " + level.getBlockState(q).getBlock() + " (was clicked): " + result);
+            }
+            log("TRINITY results: log=" + level.getBlockState(logPos).getBlock() + " grass=" + level.getBlockState(grassPos).getBlock()
+                    + " copper=" + level.getBlockState(copperPos).getBlock() + " campfire lit=" + level.getBlockState(campPos).getValue(net.minecraft.world.level.block.CampfireBlock.LIT));
+            log("TRINITY durability used by the four uses: " + (TinkerStacks.readGear(tool).map(g -> g.damage()).orElse(-1)));
+        });
+        Thread.sleep(500);
+        log("TRINITY done");
+        onClient(() -> mc.stop());
     }
 
     /** Server-side checks of the mining and combat augments; every line starts with AUG. */

@@ -176,6 +176,14 @@ public final class StationServices {
             if (counts.containsKey("barelytinkered:scimitar_blade")) return GearType.SCIMITAR;
         }
 
+        // Trinity Tool: pickaxe head + axe blade + shovel head + tool handle (the table's four slots, so no binding collar)
+        if (total == 4 && hasHandle
+                && counts.containsKey("barelytinkered:pickaxe_head")
+                && counts.containsKey("barelytinkered:axe_blade")
+                && counts.containsKey("barelytinkered:shovel_head")) {
+            return GearType.TRINITY_TOOL;
+        }
+
         // Standard tools, polearms, warhammers, throwables: head/blade + handle/long_shaft + optional binding_collar
         int expectedBasic = hasBinding ? 3 : 2;
         if (total != expectedBasic) {

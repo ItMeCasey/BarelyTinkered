@@ -20,6 +20,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
@@ -102,6 +105,33 @@ public class ModularGearItem extends Item {
         }
         player.getCooldowns().addCooldown(stack, 12);
         return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * A Trinity Tool does what an axe and a shovel do: strips logs, scrapes and unwaxes copper, makes paths, puts out campfires.
+     * The vanilla axe and shovel do the work on a stand-in stack, so every vanilla rule applies, and the tool's own durability pays for it.
+     */
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        if (gearType != GearType.TRINITY_TOOL) {
+            return super.useOn(context);
+        }
+        GearInstanceData gear = TinkerStacks.readGear(context.getItemInHand()).orElse(null);
+        if (gear != null && gear.broken()) {
+            return InteractionResult.PASS;
+        }
+        BlockHitResult hit = new BlockHitResult(context.getClickLocation(), context.getClickedFace(), context.getClickedPos(), context.isInside());
+        for (Item vanilla : new Item[] {Items.IRON_AXE, Items.IRON_SHOVEL}) {
+            UseOnContext inner = new UseOnContext(context.getLevel(), context.getPlayer(), context.getHand(), new ItemStack(vanilla), hit) {};
+            InteractionResult result = vanilla.useOn(inner);
+            if (result.consumesAction()) {
+                if (!context.getLevel().isClientSide() && context.getPlayer() != null) {
+                    TinkerHooks.damageGear(context.getItemInHand(), 1, context.getPlayer());
+                }
+                return result;
+            }
+        }
+        return super.useOn(context);
     }
 
     @Override

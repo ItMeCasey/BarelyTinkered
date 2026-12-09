@@ -36,6 +36,20 @@
         1
       ]
     },
+    "modular_trinity_tool": {
+      "roles": [
+        0,
+        3,
+        6,
+        7
+      ],
+      "layers": [
+        0,
+        3,
+        6,
+        7
+      ]
+    },
     "modular_hammer": {
       "roles": [
         0,

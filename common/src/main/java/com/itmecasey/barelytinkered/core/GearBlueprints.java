@@ -49,6 +49,7 @@ public final class GearBlueprints {
         rows.add(gear("Axe", GearType.AXE, req("axe_blade"), req("tool_handle"), opt("binding_collar")));
         rows.add(gear("Shovel", GearType.SHOVEL, req("shovel_head"), req("tool_handle"), opt("binding_collar")));
         rows.add(gear("Hammer", GearType.HAMMER, req("heavy_plate"), req("tool_handle"), opt("binding_collar")));
+        rows.add(gear("Trinity Tool", GearType.TRINITY_TOOL, req("pickaxe_head"), req("axe_blade"), req("shovel_head"), req("tool_handle")));
         rows.add(heading("Weapons"));
         rows.add(gear("Sword", GearType.SWORD, req("sword_blade"), req("sword_crossguard"), req("tool_handle"), opt("binding_collar")));
         rows.add(gear("Scimitar", GearType.SCIMITAR, req("scimitar_blade"), req("sword_crossguard"), req("tool_handle"), opt("binding_collar")));

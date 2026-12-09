@@ -460,7 +460,7 @@ def generate_mc_resources(augments: list[str], alloys: list[str]):
     misc_items = ["forging_hammer", "thread_spool", "beeswax_resin", "extraction_catalyst", "modular_part"] + alloys
     aug_items = [f"augment_{a}" for a in augments]
     gear_items = [
-        "modular_pickaxe", "modular_axe", "modular_shovel", "modular_hammer",
+        "modular_pickaxe", "modular_axe", "modular_shovel", "modular_hammer", "modular_trinity_tool",
         "modular_sword", "modular_scimitar", "modular_cleaver", "modular_spear", "modular_warhammer",
         "modular_bow", "modular_crossbow", "modular_throwing_knife", "modular_javelin",
         "modular_arrow", "modular_bolt",
@@ -525,6 +525,7 @@ def generate_mc_resources(augments: list[str], alloys: list[str]):
         "modular_axe": "part/axe_blade",
         "modular_shovel": "part/shovel_head",
         "modular_hammer": "part/heavy_plate",
+        "modular_trinity_tool": "part/pickaxe_head",
         "modular_sword": "part/sword_blade",
         "modular_scimitar": "part/scimitar_blade",
         "modular_cleaver": "part/cleaver_blade",
@@ -542,7 +543,7 @@ def generate_mc_resources(augments: list[str], alloys: list[str]):
         "modular_boots": "part/boots_core",
     }
     for g in gear_items:
-        parent = "minecraft:item/handheld" if ("pickaxe" in g or "axe" in g or "shovel" in g or "hammer" in g or "sword" in g or "scimitar" in g or "cleaver" in g or "spear" in g or "javelin" in g) else "minecraft:item/generated"
+        parent = "minecraft:item/handheld" if ("pickaxe" in g or "trinity" in g or "axe" in g or "shovel" in g or "hammer" in g or "sword" in g or "scimitar" in g or "cleaver" in g or "spear" in g or "javelin" in g) else "minecraft:item/generated"
         write_json(ASSETS / "models" / "item" / f"{g}.json", {"parent": parent, "textures": {"layer0": f"barelytinkered:item/{fallback_tex[g]}"}})
         write_json(ASSETS / "items" / f"{g}.json", {"model": tinted_model(f"barelytinkered:item/{g}")})
 

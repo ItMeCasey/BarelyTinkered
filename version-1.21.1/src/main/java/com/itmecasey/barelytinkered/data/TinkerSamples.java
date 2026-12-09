@@ -21,6 +21,7 @@ public final class TinkerSamples {
         GEAR.put(GearType.PICKAXE, new String[] {"pickaxe_head:steel", "tool_handle:wood", "binding_collar:leather"});
         GEAR.put(GearType.AXE, new String[] {"axe_blade:iron", "tool_handle:wood"});
         GEAR.put(GearType.SHOVEL, new String[] {"shovel_head:copper", "tool_handle:wood"});
+        GEAR.put(GearType.TRINITY_TOOL, new String[] {"pickaxe_head:iron", "axe_blade:copper", "shovel_head:gold", "tool_handle:wood"});
         GEAR.put(GearType.HAMMER, new String[] {"heavy_plate:steel", "tool_handle:wood"});
         GEAR.put(GearType.CLEAVER, new String[] {"cleaver_blade:iron", "tool_handle:wood"});
         GEAR.put(GearType.SPEAR, new String[] {"spear_tip:flint", "long_shaft:wood"});

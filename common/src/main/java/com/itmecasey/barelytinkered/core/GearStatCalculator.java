@@ -107,6 +107,16 @@ public final class GearStatCalculator {
             }
         }
 
+        // A Trinity Tool has three heads. Its base stats are the average of them, and covering three jobs costs it 15% durability and speed.
+        double versatility = 1.0;
+        if (gearType == GearType.TRINITY_TOOL) {
+            baseDurability /= 3.0;
+            miningSpeed /= 3.0;
+            attackDamage /= 3.0;
+            attackSpeed /= 3.0;
+            versatility = 0.85;
+        }
+
         // Trait stat bonuses (e.g. sturdy/reinforced durability, tempered damage/speed, bulwark armor)
         int sturdy = traits.getOrDefault("barelytinkered:sturdy", 0);
         int reinforced = traits.getOrDefault("barelytinkered:reinforced", 0);
@@ -162,8 +172,8 @@ public final class GearStatCalculator {
             }
         }
 
-        int finalDurability = Math.max(1, (int) Math.round((Math.max(40, baseDurability) * durMult + durFlat) * basePenalty));
-        double finalMiningSpeed = Math.max(1.0, miningSpeed * speedMult * basePenalty);
+        int finalDurability = Math.max(1, (int) Math.round((Math.max(40, baseDurability) * durMult + durFlat) * basePenalty * versatility));
+        double finalMiningSpeed = Math.max(1.0, miningSpeed * speedMult * basePenalty * versatility);
         attackDamage *= basePenalty;
         armor *= basePenalty;
         toughness *= basePenalty;

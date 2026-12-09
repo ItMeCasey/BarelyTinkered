@@ -9,6 +9,8 @@ public enum GearType {
     AXE("modular_axe", Set.of("barelytinkered:harvest_tools", "barelytinkered:axe", "barelytinkered:melee_weapons"), 1),
     SHOVEL("modular_shovel", Set.of("barelytinkered:harvest_tools", "barelytinkered:shovel"), 1),
     HAMMER("modular_hammer", Set.of("barelytinkered:harvest_tools", "barelytinkered:pickaxe", "barelytinkered:hammer"), 1),
+    /** Pickaxe, axe and shovel in one: three heads on one handle. */
+    TRINITY_TOOL("modular_trinity_tool", Set.of("barelytinkered:harvest_tools", "barelytinkered:pickaxe", "barelytinkered:axe", "barelytinkered:shovel", "barelytinkered:melee_weapons"), 1),
 
     SWORD("modular_sword", Set.of("barelytinkered:melee_weapons", "barelytinkered:sword"), 1),
     SCIMITAR("modular_scimitar", Set.of("barelytinkered:melee_weapons", "barelytinkered:sword"), 1),

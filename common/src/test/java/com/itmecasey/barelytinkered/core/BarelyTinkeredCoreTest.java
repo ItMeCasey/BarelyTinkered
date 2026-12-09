@@ -169,6 +169,40 @@ class BarelyTinkeredCoreTest {
     }
 
     @Test
+    void trinityToolTakesThreeHeadsAndAveragesThem() {
+        var trinity = StationServices.tryAssemble(List.of(
+                new PartInstance("barelytinkered:pickaxe_head", "barelytinkered:iron"),
+                new PartInstance("barelytinkered:axe_blade", "barelytinkered:iron"),
+                new PartInstance("barelytinkered:shovel_head", "barelytinkered:iron"),
+                new PartInstance("barelytinkered:tool_handle", "barelytinkered:wood")
+        ), registry).orElseThrow().gear();
+        assertEquals(GearType.TRINITY_TOOL, trinity.gearType());
+        assertTrue(trinity.gearType().isHarvestTool());
+        for (String category : List.of("barelytinkered:pickaxe", "barelytinkered:axe", "barelytinkered:shovel")) {
+            assertTrue(trinity.gearType().matchesAnyCategory(List.of(category)));
+        }
+
+        var pickaxe = StationServices.tryAssemble(List.of(
+                new PartInstance("barelytinkered:pickaxe_head", "barelytinkered:iron"),
+                new PartInstance("barelytinkered:tool_handle", "barelytinkered:wood")
+        ), registry).orElseThrow().gear();
+        // Three heads are averaged, not added, and the versatility cost keeps it below a single-purpose tool.
+        assertTrue(trinity.stats().maxDurability() < pickaxe.stats().maxDurability() * 1.5);
+        assertTrue(trinity.stats().miningSpeed() < pickaxe.stats().miningSpeed() * 1.5);
+        assertEquals(pickaxe.stats().miningLevel(), trinity.stats().miningLevel());
+
+        // Two heads, or three heads without a handle, are not a Trinity Tool.
+        assertTrue(StationServices.tryAssemble(List.of(
+                new PartInstance("barelytinkered:pickaxe_head", "barelytinkered:iron"),
+                new PartInstance("barelytinkered:axe_blade", "barelytinkered:iron"),
+                new PartInstance("barelytinkered:tool_handle", "barelytinkered:wood")
+        ), registry).isEmpty());
+        assertTrue(GearBlueprints.rows().stream().anyMatch(r -> r.type() == GearType.TRINITY_TOOL));
+        // Pickaxe augments fit it.
+        assertTrue(StationServices.trySocketAugment(trinity, "barelytinkered:blasting_charge", registry).isPresent());
+    }
+
+    @Test
     void paletteRampAndLayerResolver() {
         MaterialPalette pal = new MaterialPalette("steel", 0x23272E, 0x4A525D, 0x8C98A8);
         int[] ramp = PaletteRampGenerator.getOrCreateRamp(pal);

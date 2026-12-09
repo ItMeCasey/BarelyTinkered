@@ -21,13 +21,15 @@ ART = ROOT / "modular_gear_handoff" / "art_brief"
 TIC = ART / "tinkers_layers"
 OWN = ART / "own_layers"
 ASSETS = ROOT / "common" / "src" / "main" / "resources" / "assets" / "barelytinkered"
-ROLE = {"H": 0, "B": 1, "G": 2, "HD": 3, "S": 4, "F": 5}
+# HDA and HDS are the second and third head of a Trinity Tool (axe blade and shovel head); every other gear has one head, HD.
+ROLE = {"H": 0, "B": 1, "G": 2, "HD": 3, "S": 4, "F": 5, "HDA": 6, "HDS": 7}
 
 # gear -> layers, back to front: (layer file name, role). A name starting with "own:" is drawn below, the rest are Tinkers' Construct layers.
 GEARS = {
     "pickaxe": [("pickaxe__handle", "H"), ("pickaxe__head", "HD"), ("pickaxe__binding", "B")],
     "axe": [("pickaxe__handle", "H"), ("hand_axe__head", "HD"), ("hand_axe__binding", "B")],
     "shovel": [("pickaxe__handle", "H"), ("own:shovel_head", "HD"), ("own:shovel_binding", "B")],
+    "trinity_tool": [("pickaxe__handle", "H"), ("own:trinity_pick", "HD"), ("own:trinity_axe", "HDA"), ("own:trinity_shovel", "HDS")],
     "hammer": [("sledge_hammer__handle", "H"), ("sledge_hammer__back", "HD"), ("sledge_hammer__head", "HD"), ("sledge_hammer__front", "HD")],
     "warhammer": [("vein_hammer__handle", "H"), ("vein_hammer__head", "HD"), ("vein_hammer__front", "HD"), ("vein_hammer__grip", "B")],
     "spear": [("javelin__handle", "H"), ("javelin__head", "HD"), ("javelin__guard", "HD"), ("javelin__grip", "B")],
@@ -41,7 +43,7 @@ GEARS = {
     "arrow": [("ammo__arrow_shaft", "H"), ("ammo__arrow_head", "HD"), ("ammo__arrow_feather", "F")],
     "bolt": [("own:bolt_shaft", "H"), ("own:bolt_head", "HD"), ("own:bolt_feather", "F")],
 }
-HANDHELD = {"pickaxe", "axe", "shovel", "hammer", "warhammer", "spear", "javelin", "sword", "scimitar", "cleaver", "throwing_knife"}
+HANDHELD = {"pickaxe", "axe", "shovel", "trinity_tool", "hammer", "warhammer", "spear", "javelin", "sword", "scimitar", "cleaver", "throwing_knife"}
 # the part ids that can fill each role on each gear (an item definition shows a layer only when its role's part is on the stack)
 ROLE_PARTS = {
     "H": ["tool_handle", "long_shaft", "crossbow_stock", "arrow_shaft", "bolt_shaft"],
@@ -52,6 +54,8 @@ ROLE_PARTS = {
            "arrow_tip", "bolt_tip"],
     "S": ["bowstring"],
     "F": ["armor_lining"],
+    "HDA": ["axe_blade"],
+    "HDS": ["shovel_head"],
 }
 
 # Tones used by the Tinkers' Construct layers (dark outline to white highlight); our own layers use the same ramp and the same light direction.
@@ -108,6 +112,31 @@ def own_layers():
         ".........xx.....",
         "................", "................", "................", "................", "................", "................", "................", "................",
     ]), SHOVEL_SHIFT), glints=((12, 3),))
+    # Trinity Tool: a pick on the left, an axe blade on the right and a spade at the tip, all on the pickaxe's handle.
+    out["trinity_pick"] = shade(mask([
+        "................",
+        "....xxxxx.......",
+        "..xxxxxxxxx.....",
+        ".xxx.....xxx....",
+        ".xx.......xx....",
+        "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................",
+    ]))
+    out["trinity_axe"] = shade(mask([
+        "................", "................", "................", "................",
+        "............xxx.",
+        "...........xxxxx",
+        "...........xxxxx",
+        "............xxx.",
+        "................", "................", "................", "................", "................", "................", "................", "................",
+    ]))
+    out["trinity_shovel"] = shade(mask([
+        "..........xx....",
+        ".........xxxx...",
+        "........xxxxx...",
+        "........xxxxx...",
+        ".........xxx....",
+        "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................",
+    ]))
     out["shovel_binding"] = shade(shift_x(mask([
         "................", "................", "................", "................", "................", "................", "................",
         "........x.......",

@@ -7,7 +7,7 @@ Modular tools, weapons, ranged weapons, ammo and armor. Every piece is built fro
 - **Four stations:** Forging Anvil (heads, blades, plates, cores), Sewing Machine (linings, strings, fletching), Part Bench (handles, shafts, limbs, stocks) and Assembly Table (puts the parts together and sockets augments).
 - **28 materials** from wood, flint and leather to steel, bronze, damascus steel and nethersteel, plus alloys you smelt together.
 - **31 parts** shared across gear types: a handle is the same handle for stats whether it ends up on a pickaxe or a sword, but each tool draws its own version.
-- **19 gear types:** pickaxe, axe, shovel, hammer, warhammer, spear, javelin, sword, scimitar, cleaver, throwing knife, bow, crossbow, arrows, bolts, and helmet, chestplate, leggings and boots.
+- **20 gear types:** pickaxe, axe, shovel, hammer, Trinity Tool (axe, pickaxe and shovel in one), warhammer, spear, javelin, sword, scimitar, cleaver, throwing knife, bow, crossbow, arrows, bolts, and helmet, chestplate, leggings and boots.
 - **20 augments** socketed into gear: mining area and vein mining, silk touch, fortune, auto smelt, lifesteal, reach, magnet, night vision, water breathing, fire resistance, speed, jump boost, saturation, slower hunger and creative flight on a chestplate.
 - Armor takes armor trims and is dyed by its core material.
 - Everything is data: materials, parts, augments and alloy recipes are datapack JSON, so datapacks and KubeJS can add, change and remove them.

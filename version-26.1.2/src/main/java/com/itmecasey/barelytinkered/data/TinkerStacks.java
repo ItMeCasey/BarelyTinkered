@@ -97,7 +97,19 @@ public final class TinkerStacks {
     private static final int ROLE_HEAD = 3;
     private static final int ROLE_STRING = 4;
     private static final int ROLE_FLETCHING = 5;
-    private static final int ROLES = 6;
+    /** A Trinity Tool draws its axe blade and shovel head in two roles of their own, so each keeps its own material color. */
+    private static final int ROLE_HEAD_AXE = 6;
+    private static final int ROLE_HEAD_SHOVEL = 7;
+    private static final int ROLES = 8;
+
+    private static int trinityRole(String partId) {
+        return switch (shortId(partId)) {
+            case "axe_blade" -> ROLE_HEAD_AXE;
+            case "shovel_head" -> ROLE_HEAD_SHOVEL;
+            case "pickaxe_head" -> ROLE_HEAD;
+            default -> -1;
+        };
+    }
 
     /** Which role a part draws as on this gear, by the part's category, or -1 when it has no layer of its own. */
     private static int roleOf(GearType gear, String category) {
@@ -127,7 +139,7 @@ public final class TinkerStacks {
             if (def == null) {
                 continue;
             }
-            int role = roleOf(gear.gearType(), def.category());
+            int role = gear.gearType() == GearType.TRINITY_TOOL ? trinityRole(p.partId()) : roleOf(gear.gearType(), def.category());
             if (role >= 0 && ids[role].isEmpty()) {
                 ids[role] = shortId(p.partId());
                 colors[role] = tintColor(p.materialId());
@@ -248,10 +260,11 @@ public final class TinkerStacks {
         if (broken) {
             return new Tool(List.of(), 1.0F, 1, false);
         }
-        TagKey<Block> mineable = switch (type) {
-            case AXE -> BlockTags.MINEABLE_WITH_AXE;
-            case SHOVEL -> BlockTags.MINEABLE_WITH_SHOVEL;
-            default -> BlockTags.MINEABLE_WITH_PICKAXE;
+        List<TagKey<Block>> mineables = switch (type) {
+            case AXE -> List.of(BlockTags.MINEABLE_WITH_AXE);
+            case SHOVEL -> List.of(BlockTags.MINEABLE_WITH_SHOVEL);
+            case TRINITY_TOOL -> List.of(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.MINEABLE_WITH_AXE, BlockTags.MINEABLE_WITH_SHOVEL);
+            default -> List.of(BlockTags.MINEABLE_WITH_PICKAXE);
         };
         TagKey<Block> incorrect = switch (s.miningLevel()) {
             case 0 -> BlockTags.INCORRECT_FOR_WOODEN_TOOL;
@@ -263,7 +276,9 @@ public final class TinkerStacks {
         var blocks = BuiltInRegistries.BLOCK;
         List<Tool.Rule> rules = new ArrayList<>();
         rules.add(Tool.Rule.deniesDrops(blocks.getOrThrow(incorrect)));
-        rules.add(Tool.Rule.minesAndDrops(blocks.getOrThrow(mineable), (float) s.miningSpeed()));
+        for (TagKey<Block> mineable : mineables) {
+            rules.add(Tool.Rule.minesAndDrops(blocks.getOrThrow(mineable), (float) s.miningSpeed()));
+        }
         return new Tool(rules, 1.0F, 1, true);
     }
 
