@@ -461,6 +461,28 @@ public final class Tour {
         shot("verify_eternal_socket");
         onClient(() -> mc.player.closeContainer());
         Thread.sleep(600);
+        // 8. Enchantment config, read from the real config file (the run script wrote vanilla off, allow list [zenith, enchancement]), and the sweep
+        if ("1".equals(System.getenv("BT_CONFIG_TEST"))) {
+            log("VERIFY config file: minecraft " + com.itmecasey.barelytinkered.core.EnchantmentPolicy.allowed("minecraft") + ", zenith "
+                    + com.itmecasey.barelytinkered.core.EnchantmentPolicy.allowed("zenith") + ", enchancement " + com.itmecasey.barelytinkered.core.EnchantmentPolicy.allowed("enchancement")
+                    + ", apotheosis " + com.itmecasey.barelytinkered.core.EnchantmentPolicy.allowed("apotheosis") + " "
+                    + verdict(!com.itmecasey.barelytinkered.core.EnchantmentPolicy.allowed("minecraft") && com.itmecasey.barelytinkered.core.EnchantmentPolicy.allowed("zenith")
+                    && com.itmecasey.barelytinkered.core.EnchantmentPolicy.allowed("enchancement") && !com.itmecasey.barelytinkered.core.EnchantmentPolicy.allowed("apotheosis")));
+            final ItemStack enchantedGear = TinkerStacks.createGearStack(plain, 1);
+            final ItemStack enchantedVanilla = new ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE);
+            onServer(server, player -> {
+                var holder = player.level().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                        .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY);
+                net.minecraft.world.item.enchantment.EnchantmentHelper.updateEnchantments(enchantedGear, m -> m.set(holder, 3));
+                net.minecraft.world.item.enchantment.EnchantmentHelper.updateEnchantments(enchantedVanilla, m -> m.set(holder, 3));
+                log("VERIFY config: both pickaxes enchanted before the sweep: " + enchantedGear.isEnchanted() + " / " + enchantedVanilla.isEnchanted());
+                player.getInventory().setItem(0, enchantedGear);
+                player.getInventory().setItem(1, enchantedVanilla);
+            });
+            Thread.sleep(1500);
+            log("VERIFY config sweep: Barely Tinkered pickaxe enchanted " + enchantedGear.isEnchanted() + ", plain vanilla pickaxe enchanted " + enchantedVanilla.isEnchanted()
+                    + " " + verdict(!enchantedGear.isEnchanted() && enchantedVanilla.isEnchanted()));
+        }
         log("VERIFY done");
     }
 

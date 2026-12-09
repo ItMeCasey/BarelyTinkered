@@ -24,8 +24,10 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 /** NeoForge entry point. All content and logic live in common/ and version-26.2/; this class only wires NeoForge into them. */
 @Mod(BarelyTinkered.MODID)
 public final class NeoForgeBarelyTinkered {
-    public NeoForgeBarelyTinkered(IEventBus modBus) {
+    public NeoForgeBarelyTinkered(IEventBus modBus, net.neoforged.fml.ModContainer container) {
         modBus.addListener(NeoForgeBarelyTinkered::register);
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, NeoForgeConfig.SPEC);
+        NeoForgeConfig.install();
         com.itmecasey.barelytinkered.script.TinkerScripts.install(net.neoforged.fml.loading.FMLPaths.GAMEDIR.get());
         modBus.addListener(NeoForgeBarelyTinkered::registerPayloads);
         com.itmecasey.barelytinkered.data.TinkerSync.sender = (player, data) -> PacketDistributor.sendToPlayer(player, new SyncPayload(data));

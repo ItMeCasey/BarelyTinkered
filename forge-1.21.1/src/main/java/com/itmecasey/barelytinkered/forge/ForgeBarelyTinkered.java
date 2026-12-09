@@ -26,6 +26,8 @@ public final class ForgeBarelyTinkered {
     private static net.minecraftforge.network.SimpleChannel channel;
 
     public ForgeBarelyTinkered(FMLJavaModLoadingContext context) {
+        context.registerConfig(net.minecraftforge.fml.config.ModConfig.Type.COMMON, ForgeConfig.SPEC);
+        ForgeConfig.install();
         IEventBus modBus = context.getModEventBus();
         modBus.addListener(ForgeBarelyTinkered::register);
         com.itmecasey.barelytinkered.script.TinkerScripts.install(net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get());

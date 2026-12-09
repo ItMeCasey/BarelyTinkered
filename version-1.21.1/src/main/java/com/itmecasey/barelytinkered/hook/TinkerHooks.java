@@ -268,6 +268,7 @@ public final class TinkerHooks {
         if (level.isClientSide() || level.getGameTime() % 10L != 0L) {
             return;
         }
+        TinkerEnchantments.sweep(player);
         // Helmet Night Optics
         ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
         GearInstanceData helmGear = TinkerStacks.readGear(helmet).orElse(null);

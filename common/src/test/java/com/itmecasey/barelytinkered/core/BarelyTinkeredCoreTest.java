@@ -307,6 +307,41 @@ class BarelyTinkeredCoreTest {
     }
 
     @Test
+    void enchantmentPolicyFollowsVanillaSwitchAndModList() {
+        var defaults = EnchantmentPolicy.Settings.DEFAULT;
+        assertTrue(EnchantmentPolicy.allowed(defaults, "minecraft"));
+        assertTrue(EnchantmentPolicy.allowed(defaults, "apotheosis"));
+        // vanilla switched off, nothing else changed
+        var noVanilla = new EnchantmentPolicy.Settings(false, "block", List.of());
+        assertFalse(EnchantmentPolicy.allowed(noVanilla, "minecraft"));
+        assertTrue(EnchantmentPolicy.allowed(noVanilla, "zenith"));
+        // block list: the listed mods are blocked, every other mod is fine
+        var block = new EnchantmentPolicy.Settings(true, "block", List.of("apotheosis", "Renchanted"));
+        assertFalse(EnchantmentPolicy.allowed(block, "apotheosis"));
+        assertFalse(EnchantmentPolicy.allowed(block, "renchanted"));
+        assertTrue(EnchantmentPolicy.allowed(block, "zenith"));
+        assertTrue(EnchantmentPolicy.allowed(block, "minecraft"));
+        // allow list: only the listed mods may add enchantments
+        var allow = new EnchantmentPolicy.Settings(true, "ALLOW", List.of("zenith", "enchancement"));
+        assertTrue(EnchantmentPolicy.allowed(allow, "zenith"));
+        assertTrue(EnchantmentPolicy.allowed(allow, "enchancement"));
+        assertFalse(EnchantmentPolicy.allowed(allow, "apotheosis"));
+        assertTrue(EnchantmentPolicy.allowed(allow, "minecraft"));
+        // an empty allow list allows no mod; the vanilla switch still decides vanilla on its own
+        var none = new EnchantmentPolicy.Settings(false, "allow", List.of());
+        assertFalse(EnchantmentPolicy.allowed(none, "zenith"));
+        assertFalse(EnchantmentPolicy.allowed(none, "minecraft"));
+        assertEquals("zenith", EnchantmentPolicy.modIdOf("zenith:crescendo"));
+        assertEquals("minecraft", EnchantmentPolicy.modIdOf("sharpness"));
+        // the installed supplier is what allowed(modId) reads
+        EnchantmentPolicy.install(() -> block);
+        assertFalse(EnchantmentPolicy.allowed("apotheosis"));
+        EnchantmentPolicy.install(() -> { throw new IllegalStateException("config not loaded"); });
+        assertTrue(EnchantmentPolicy.allowed("apotheosis"));
+        EnchantmentPolicy.install(() -> EnchantmentPolicy.Settings.DEFAULT);
+    }
+
+    @Test
     void paletteRampAndLayerResolver() {
         MaterialPalette pal = new MaterialPalette("steel", 0x23272E, 0x4A525D, 0x8C98A8);
         int[] ramp = PaletteRampGenerator.getOrCreateRamp(pal);

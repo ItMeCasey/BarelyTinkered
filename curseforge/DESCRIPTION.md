@@ -158,6 +158,8 @@ Neither ModJS nor KubeJS is required.
 
 **Can I change the numbers?** Yes. Every stat lives in the material and part JSON, so a datapack or script can change them.
 
+**Can I turn off enchantments on the gear?** Yes. The config file has a switch for vanilla enchantments and a block list or allow list of mod ids, so you can decide which mods may enchant Barely Tinkered gear.
+
 **Fabric?** Not at this time.
 
 **Can I use it in my modpack?** Yes. It is MIT licensed.

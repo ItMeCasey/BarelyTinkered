@@ -2,6 +2,7 @@
 
 ## 2026.12.2 (not released)
 
+- A standard config file, `config/barelytinkered-common.toml`, for enchantments on Barely Tinkered gear: a switch for vanilla enchantments, and a block list or allow list of mod ids for the enchantments other mods add. Disallowed enchantments are removed from gear a player carries.
 - Haste Core augment: +25%, +50% and +100% mining speed at levels 1 to 3. It takes one slot however many levels it has, so each extra core only raises the bonus, and it stacks with Blasting Charge. Fits harvest tools.
 - Eternal Core augment: +25% durability per level up to +100% at level 4, and at level 5 the gear cannot lose durability. One slot at every level. Fits tools, weapons and armor. It is expensive on purpose: a nether star pair, five diamond blocks, a netherite block and a heart of the sea for each core.
 - The Assembly Table has a fifth part slot, between the four and the output. The Trinity Tool and the Bow take an optional binding collar in it, like the other tools. Tables already in a world keep their items.
