@@ -281,7 +281,7 @@ public final class Tour {
         var gear = assembleAll();
         TinkerDataRegistry reg = TinkerDataRegistry.instance();
         log("VERIFY registry: " + reg.allMaterials().size() + " materials, " + reg.allAugments().size() + " augments "
-                + verdict(reg.allMaterials().size() == 28 && reg.allAugments().size() == 20));
+                + verdict(reg.allMaterials().size() == 28 && reg.allAugments().size() == 22));
 
         // 1. The eight new metals (with a paper binding) and the Trinity Tool in the hotbar
         String[] metals = {"lead", "nickel", "zinc", "aluminum", "invar", "constantan", "cobalt", "osmium"};
@@ -402,6 +402,63 @@ public final class Tour {
         });
         Thread.sleep(1500);
         shot("verify_trinity_world");
+        // 6. Haste Core: one slot at every level and +25%, +50%, +100% mining speed on the real item stack
+        var hasteGear = StationServices.tryAssemble(List.of(p("pickaxe_head", "steel"), p("tool_handle", "wood")), reg).orElseThrow().gear();
+        float hasteBase = TinkerStacks.createGearStack(hasteGear, 1).getDestroySpeed(Blocks.STONE.defaultBlockState());
+        double[] hasteWant = {1.25, 1.5, 2.0};
+        for (int lv = 0; lv < 3; lv++) {
+            hasteGear = StationServices.trySocketAugment(hasteGear, "barelytinkered:haste_core", reg).orElseThrow();
+            float speed = TinkerStacks.createGearStack(hasteGear, 1).getDestroySpeed(Blocks.STONE.defaultBlockState());
+            log("VERIFY haste core level " + (lv + 1) + ": stone mining speed " + hasteBase + " -> " + speed + ", slots used " + hasteGear.usedUpgradeSlots(reg)
+                    + " " + verdict(Math.abs(speed / hasteBase - hasteWant[lv]) < 0.05 && hasteGear.usedUpgradeSlots(reg) == 1));
+        }
+        station(server, 3, ModContent.ASSEMBLY_TABLE, new ItemStack[] {
+                tool, new ItemStack(ModContent.item("augment_haste_core")), ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY }, "verify_haste_before", false);
+        clickSocketTab();
+        onClient(() -> {
+            var out = mc.player.containerMenu.slots.get(5).getItem();
+            var g = TinkerStacks.readGear(out).orElse(null);
+            log("VERIFY haste core in the table: " + (g == null ? "no output" : "level " + g.augments().getOrDefault("barelytinkered:haste_core", 0)
+                    + ", slots " + g.usedUpgradeSlots(TinkerDataRegistry.instance()) + " used of " + g.totalUpgradeSlots()) + " " + verdict(g != null));
+        });
+        shot("verify_haste_socket");
+        onClient(() -> mc.player.closeContainer());
+        Thread.sleep(600);
+        // 7. Eternal Core: +25% durability per level, one slot, unbreakable at level 5 (our own damage path and vanilla's component)
+        var eternalBase = StationServices.tryAssemble(List.of(p("pickaxe_head", "steel"), p("tool_handle", "wood")), reg).orElseThrow().gear();
+        int baseDurability = eternalBase.stats().maxDurability();
+        var eternalGear = eternalBase;
+        var eternalFour = eternalBase;
+        for (int lv = 1; lv <= 5; lv++) {
+            eternalGear = StationServices.trySocketAugment(eternalGear, "barelytinkered:eternal_core", reg).orElseThrow();
+            if (lv == 4) {
+                eternalFour = eternalGear;
+            }
+            double want = lv == 5 ? 2.0 : 1.0 + 0.25 * lv;
+            log("VERIFY eternal core level " + lv + ": durability " + baseDurability + " -> " + eternalGear.stats().maxDurability() + ", slots used "
+                    + eternalGear.usedUpgradeSlots(reg) + ", unbreakable " + eternalGear.unbreakable(reg)
+                    + " " + verdict(Math.abs(eternalGear.stats().maxDurability() / (double) baseDurability - want) < 0.03
+                    && eternalGear.usedUpgradeSlots(reg) == 1 && eternalGear.unbreakable(reg) == (lv == 5)));
+        }
+        final var stackFour = TinkerStacks.createGearStack(eternalFour, 1);
+        final var stackFive = TinkerStacks.createGearStack(eternalGear, 1);
+        onServer(server, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            com.itmecasey.barelytinkered.hook.TinkerHooks.damageGear(stackFour, 50, player);
+            com.itmecasey.barelytinkered.hook.TinkerHooks.damageGear(stackFive, 50, player);
+            int d4 = TinkerStacks.readGear(stackFour).map(g -> g.damage()).orElse(-1);
+            int d5 = TinkerStacks.readGear(stackFive).map(g -> g.damage()).orElse(-1);
+            boolean flag4 = stackFour.has(net.minecraft.core.component.DataComponents.UNBREAKABLE);
+            boolean flag5 = stackFive.has(net.minecraft.core.component.DataComponents.UNBREAKABLE);
+            log("VERIFY eternal core damage test (50 damage dealt): level 4 took " + d4 + ", level 5 took " + d5 + ", vanilla unbreakable flag " + flag4 + " / " + flag5
+                    + " " + verdict(d4 == 50 && d5 == 0 && !flag4 && flag5));
+        });
+        station(server, 3, ModContent.ASSEMBLY_TABLE, new ItemStack[] {
+                tool, new ItemStack(ModContent.item("augment_eternal_core")), ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY }, "verify_eternal_before", false);
+        clickSocketTab();
+        shot("verify_eternal_socket");
+        onClient(() -> mc.player.closeContainer());
+        Thread.sleep(600);
         log("VERIFY done");
     }
 

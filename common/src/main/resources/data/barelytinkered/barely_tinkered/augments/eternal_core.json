@@ -1,0 +1,39 @@
+{
+  "id": "barelytinkered:eternal_core",
+  "display_item": "barelytinkered:augment_eternal_core",
+  "max_level": 5,
+  "slot_cost_per_level": 1,
+  "flat_slot_cost": true,
+  "applicable_categories": [
+    "barelytinkered:harvest_tools",
+    "barelytinkered:melee_weapons",
+    "barelytinkered:ranged_weapons",
+    "barelytinkered:throwable_weapons",
+    "barelytinkered:helmet",
+    "barelytinkered:chestplate",
+    "barelytinkered:leggings",
+    "barelytinkered:boots"
+  ],
+  "incompatible_with": [],
+  "effect": {
+    "type": "barelytinkered:durability",
+    "levels": [
+      {
+        "durability_multiplier": 1.25
+      },
+      {
+        "durability_multiplier": 1.5
+      },
+      {
+        "durability_multiplier": 1.75
+      },
+      {
+        "durability_multiplier": 2.0
+      },
+      {
+        "durability_multiplier": 2.0,
+        "unbreakable": 1
+      }
+    ]
+  }
+}

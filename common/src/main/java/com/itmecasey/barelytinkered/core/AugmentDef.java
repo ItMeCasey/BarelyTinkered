@@ -16,7 +16,8 @@ public record AugmentDef(
         List<Map<String, Double>> levels,
         boolean permanent,
         boolean randomLevel,
-        int bonusSlots
+        int bonusSlots,
+        boolean flatSlotCost
 ) {
     public Map<String, Double> levelParams(int level) {
         if (levels == null || levels.isEmpty()) {

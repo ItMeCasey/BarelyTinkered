@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:redstone_block",
+    "minecraft:gold_ingot",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "barelytinkered:augment_haste_core",
+    "count": 1
+  }
+}

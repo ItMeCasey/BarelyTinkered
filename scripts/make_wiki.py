@@ -169,7 +169,7 @@ EFFECT = {
     "reach": "extra reach", "bleed_pierce": "bleeding and armor piercing", "lifesteal": "heals you when you hit",
     "looting_xp": "more experience from kills", "kinetic_boost": "extra damage while you are moving", "night_vision": "night vision",
     "water_breathing": "water breathing", "fire_resistance": "fire resistance", "saturation": "restores food and saturation over time",
-    "slow_hunger": "slows hunger", "speed": "speed", "jump_boost": "jump boost", "creative_flight": "creative flight", "expansion": "gives 2 slots for 1, permanently lowers base stats by a rolled amount",
+    "slow_hunger": "slows hunger", "speed": "speed", "jump_boost": "jump boost", "creative_flight": "creative flight", "durability": "more durability, unbreakable at level 5", "mining_speed": "mining speed bonus", "expansion": "gives 2 slots for 1, permanently lowers base stats by a rolled amount",
 }
 grows = []
 for stem, a in sorted(augments.items()):
@@ -177,7 +177,7 @@ for stem, a in sorted(augments.items()):
     excl = ", ".join(title(x.split(":")[1]) for x in a["incompatible_with"]) or "-"
     eff = EFFECT.get(a["effect"]["type"].split(":")[1], a["effect"]["type"])
     grows.append(f'| {title(stem)} | {eff} | {a["max_level"]} | {a["slot_cost_per_level"]} | {fits} | {excl} |')
-page("augments", {"title": "Augments", "summary": "All 20 augments, what they do, where they fit and what they cost."}, """
+page("augments", {"title": "Augments", "summary": "All 22 augments, what they do, where they fit and what they cost."}, """
 ![Augments](images/augments.png)
 
 Augments are crafted items you socket at the Assembly Table. Each one costs slots per level, and a piece only has as many slots as its parts give it. Some cannot share a piece.

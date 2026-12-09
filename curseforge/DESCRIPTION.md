@@ -13,7 +13,7 @@ Docs and recipes: [itmecasey.com/wiki/barelytinkered](https://itmecasey.com/wiki
 - **16 kinds of tool, weapon and ammo, plus four armor pieces:** pickaxe, axe, shovel, hammer, Trinity Tool (an axe, pickaxe and shovel in one that strips logs and makes paths), warhammer, sword, scimitar, cleaver, spear, javelin, throwing knife, bow, crossbow, arrows and bolts.
 - **Parts are shared:** the same handle counts the same wherever it is used, but every tool draws its own picture of it.
 - **Every part is tinted by its material,** so you can read what a piece is made of at a glance, in the hotbar, in your hand and on your body.
-- **20 augments** you socket into finished gear, from area mining to armor effects and flight.
+- **22 augments** you socket into finished gear, from area mining to armor effects and flight.
 - **Worn armor** that is dyed by its core material and takes armor trims.
 - **Datapack driven:** materials, parts, augments and alloy recipes are JSON, and a multiplayer server sends its definitions to every client.
 - **Scripting:** ModJS and KubeJS get events, reads and calls to add or remove content.
@@ -74,11 +74,16 @@ Augments are crafted items you socket at the Assembly Table. Each one lists the 
 **Tools**
 - **Blasting Charge** (3 levels): each level widens the mined area by one block on every side. A pickaxe or shovel mines 3 by 3, 5 by 5, then 7 by 7; a hammer mines 5 by 5, 7 by 7, then 9 by 9.
 - **Vein Resonator** (3 levels): breaks a connected vein, up to 12, 24 and 40 blocks.
+- **Haste Core** (3 levels): mining speed +25%, +50% and +100%. It takes one slot however many levels it has, and it stacks with Blasting Charge.
 - **Prospector Lens** (3 levels): fortune.
 - **Silken Mesh:** silk touch.
 - **Thermal Core** (2 levels): smelts what you mine.
 - **Magnet Coil** (2 levels): pulls drops to you.
 - **Telescopic Shaft** (2 levels): more reach.
+
+**Any gear**
+- **Eternal Core** (5 levels, one slot): durability +25% per level up to +100% at level 4, and at level 5 the gear cannot lose durability. Very expensive to craft.
+- **Hollow Lattice** (one slot, permanent): gives two slots for the one it takes, but lowers the gear's base stats by a random 8%, 16%, 24% or 32%. It cannot be removed.
 
 **Weapons**
 - **Serrated Edge** (3 levels): bleeding and armor piercing.

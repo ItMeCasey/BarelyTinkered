@@ -413,6 +413,27 @@ def generate_augments() -> list[str]:
             "effect": {"type": "barelytinkered:creative_flight"},
         },
         {
+            # Durability +25% per level up to level 4 (+100%); at level 5 the gear cannot lose durability at all. One slot at every level.
+            "id": "barelytinkered:eternal_core",
+            "display_item": "barelytinkered:augment_eternal_core",
+            "max_level": 5, "slot_cost_per_level": 1, "flat_slot_cost": True,
+            "applicable_categories": ["barelytinkered:harvest_tools", "barelytinkered:melee_weapons", "barelytinkered:ranged_weapons", "barelytinkered:throwable_weapons", "barelytinkered:helmet", "barelytinkered:chestplate", "barelytinkered:leggings", "barelytinkered:boots"],
+            "incompatible_with": [],
+            "effect": {"type": "barelytinkered:durability", "levels": [
+                {"durability_multiplier": 1.25}, {"durability_multiplier": 1.5}, {"durability_multiplier": 1.75},
+                {"durability_multiplier": 2.0}, {"durability_multiplier": 2.0, "unbreakable": 1}]},
+        },
+        {
+            # Mining speed bonus of +25%, +50% and +100%. It takes one slot however many levels it has: socketing it again only raises the bonus.
+            "id": "barelytinkered:haste_core",
+            "display_item": "barelytinkered:augment_haste_core",
+            "max_level": 3, "slot_cost_per_level": 1, "flat_slot_cost": True,
+            "applicable_categories": ["barelytinkered:harvest_tools"],
+            "incompatible_with": [],
+            "effect": {"type": "barelytinkered:mining_speed", "levels": [
+                {"mining_speed_multiplier": 1.25}, {"mining_speed_multiplier": 1.5}, {"mining_speed_multiplier": 2.0}]},
+        },
+        {
             # Permanent. Costs 1 slot and gives 2, so the gear nets +1. Its level is rolled 1 to 4 when it is socketed and is
             # the size of the penalty to the gear's base stats; it cannot be extracted.
             "id": "barelytinkered:hollow_lattice",
@@ -622,6 +643,7 @@ def generate_versioned_recipes(augments: list[str]):
         "hunger_ward": ["minecraft:bread", "minecraft:gold_nugget", "minecraft:string"],
         "aquatic_lung": ["minecraft:pufferfish", "minecraft:glass_bottle", "minecraft:copper_ingot"],
         "hollow_lattice": ["minecraft:netherite_ingot", "minecraft:echo_shard", "minecraft:ender_eye"],
+        "haste_core": ["minecraft:redstone_block", "minecraft:gold_ingot", "minecraft:sugar"],
         "ember_ward": ["minecraft:magma_cream", "minecraft:iron_ingot", "minecraft:string"],
         "swift_stride": ["minecraft:sugar", "minecraft:feather", "minecraft:redstone"],
         "spring_heel": ["minecraft:slime_ball", "minecraft:feather", "minecraft:iron_ingot"],
@@ -663,6 +685,13 @@ def generate_versioned_recipes(augments: list[str]):
             "type": "minecraft:crafting_shapeless",
             "ingredients": [ing("minecraft:honeycomb"), ing("minecraft:slime_ball")],
             "result": res("barelytinkered:beeswax_resin", 4),
+        })
+        # Eternal Core: expensive on purpose, and it is needed five times (nether stars, diamond blocks, a netherite block and a heart of the sea each time)
+        write_json(rec_dir / "augment_eternal_core.json", {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["SDS", "DND", "DHD"],
+            "key": {"S": ing("minecraft:nether_star"), "D": ing("minecraft:diamond_block"), "N": ing("minecraft:netherite_block"), "H": ing("minecraft:heart_of_the_sea")},
+            "result": res("barelytinkered:augment_eternal_core", 1),
         })
         # Flight Core: deliberately brutal (elytra, two nether stars, a beacon, a totem, a heart of the sea, a netherite block, an end crystal)
         write_json(rec_dir / "augment_flight_core.json", {

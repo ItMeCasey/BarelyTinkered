@@ -80,6 +80,10 @@
   "augment.barelytinkered.spring_heel": "Spring Heel",
   "item.barelytinkered.augment_flight_core": "Augment: Flight Core",
   "augment.barelytinkered.flight_core": "Flight Core",
+  "item.barelytinkered.augment_eternal_core": "Augment: Eternal Core",
+  "augment.barelytinkered.eternal_core": "Eternal Core",
+  "item.barelytinkered.augment_haste_core": "Augment: Haste Core",
+  "augment.barelytinkered.haste_core": "Haste Core",
   "item.barelytinkered.augment_hollow_lattice": "Augment: Hollow Lattice",
   "augment.barelytinkered.hollow_lattice": "Hollow Lattice"
 }

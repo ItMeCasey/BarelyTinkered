@@ -10,10 +10,10 @@ Spend: none extra (Pixellab subscription generations used for art: 22 of the cyc
 - [x] Repository public at github.com/ItMeCasey/BarelyTinkered; CI (change-driven matrix, all eight layers) green on GitHub; CurseForge project id 1860727 recorded (w:2)
 
 ## Content and data
-- [x] Material, part, augment and alloy JSON (28, 31, 20, 6) (w:3)
+- [x] Material, part, augment and alloy JSON (28, 31, 22, 6) (w:3)
 - [x] Models, blockstates, textures, GUI backgrounds, lang, loot tables, tags (w:3)
 - [x] Recipes for stations, hammer, resin, catalyst, augment items (w:2)
-- [x] Datapack reload listener (server side) so datapacks can override materials, parts, augments and alloys; loaded 28 materials, 31 parts, 20 augments, 6 alloys in headless servers and clients on both loaders (w:3)
+- [x] Datapack reload listener (server side) so datapacks can override materials, parts, augments and alloys; loaded 28 materials, 31 parts, 22 augments, 6 alloys in headless servers and clients on both loaders (w:3)
 - [x] Send datapack definitions to clients so multiplayer clients match the server: a real client joined a dedicated server on NeoForge 26.2 and on Forge 26.2 and received a datapack-added material it did not have before (w:3)
 
 ## Logic (common)
@@ -54,7 +54,8 @@ Spend: none extra (Pixellab subscription generations used for art: 22 of the cyc
 - [~] Hollow Lattice augment (permanent, rolls a 1 to 4 penalty, 1 slot for 2): logic, data, item, icon, recipe and unit tests done; builds compile on 1.21.1, 26.1.2, 26.2 and 26.3 NeoForge; not yet socketed in a real client, recipe not checked in game (w:2)
 - [~] Trinity Tool (axe, pickaxe and shovel in one: three heads and a handle, strips, makes paths, averaged stats): logic, item use, tool rules, three-color item art, viewer entries and unit tests done; builds compile on 1.21.1, 26.1.2, 26.2 and 26.3 NeoForge; checked in a NeoForge 26.2 client: all three mining rules, strip, path, scrape and campfire work and cost durability; item art looked at in a client (pick, axe blade and spade each in their own color), other versions not run in a client (w:4)
 - [~] Assembly Table fifth part slot (optional binding on the Trinity Tool and the Bow): menu, block entity, screen, three GUI themes, blueprint rows, assembly rules and unit tests done on all four version folders; seen in a NeoForge 26.2 client: five slots on a ring, a Trinity Tool with binding assembled in the output slot (w:3)
-- [x] Verification pass in real clients (2026-12-09): NeoForge 26.2, 26.3, 26.1.2, 1.21.1 and Forge 26.2 each ran the verify tour, 26 checks passed on every build: 28 materials and 20 augments load, all eight new metals assemble, five-slot ring table, Hollow Lattice (rolls 1 to 4, cannot be extracted), Blasting Charge radius (pickaxe 9, 25, 49; hammer 25, 49), Trinity Tool mining, strip, path, scrape and campfire. Forge on 1.21.1, 26.1.2 and 26.3 not run (same source as NeoForge) (w:3)
+- [x] Verification pass in real clients (2026-12-09): NeoForge 26.2, 26.3, 26.1.2, 1.21.1 and Forge 26.2 each ran the verify tour, 26 checks passed on every build: 28 materials and 22 augments load, all eight new metals assemble, five-slot ring table, Hollow Lattice (rolls 1 to 4, cannot be extracted), Blasting Charge radius (pickaxe 9, 25, 49; hammer 25, 49), Trinity Tool mining, strip, path, scrape and campfire. Forge on 1.21.1, 26.1.2 and 26.3 not run (same source as NeoForge) (w:3)
+- [x] Haste Core (+25/50/100% mining speed, one slot, stacks with Blasting Charge) and Eternal Core (+25% durability per level, unbreakable at level 5, one slot, expensive recipe): unit tests and the verify tour pass on NeoForge 26.2, 26.3, 26.1.2, 1.21.1 and Forge 26.2 (36 checks each) (w:3)
 
 ## Release material
 - [x] README, CHANGELOG, full CurseForge description (stations, gear, materials, alloys, augments, armor, Modders section, FAQ), branding (icon, banner, social image, nine section headers, three gallery images, LISTING.md) written (w:2)

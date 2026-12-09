@@ -1,0 +1,25 @@
+{
+  "id": "barelytinkered:haste_core",
+  "display_item": "barelytinkered:augment_haste_core",
+  "max_level": 3,
+  "slot_cost_per_level": 1,
+  "flat_slot_cost": true,
+  "applicable_categories": [
+    "barelytinkered:harvest_tools"
+  ],
+  "incompatible_with": [],
+  "effect": {
+    "type": "barelytinkered:mining_speed",
+    "levels": [
+      {
+        "mining_speed_multiplier": 1.25
+      },
+      {
+        "mining_speed_multiplier": 1.5
+      },
+      {
+        "mining_speed_multiplier": 2.0
+      }
+    ]
+  }
+}

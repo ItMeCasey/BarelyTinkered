@@ -53,6 +53,9 @@ public final class TinkerHooks {
         if (gear.broken()) {
             return true;
         }
+        if (gear.unbreakable(TinkerDataRegistry.instance())) {
+            return true; // Eternal Core at level 5
+        }
         if (entity instanceof Player p && p.getAbilities().instabuild) {
             return true;
         }

@@ -95,7 +95,7 @@ def features():
         spr = mb.outlined(mb.sprite(key), 8)
         im.alpha_composite(spr, (cx - spr.width // 2, cy))
         centered(d, cx, cy + spr.height + 8, label, f, mb.TEXT)
-    pills(im, 1000, [("Forge", True), ("NeoForge", True), ("Four crafting stations", False), ("28 materials", False), ("20 augments", False), ("Worn armor", False)])
+    pills(im, 1000, [("Forge", True), ("NeoForge", True), ("Four crafting stations", False), ("28 materials", False), ("22 augments", False), ("Worn armor", False)])
     return im.convert("RGB")
 
 
@@ -184,7 +184,7 @@ CATEGORY_FIT = {"harvest_tools": "tool", "pickaxe": "tool", "shovel": "tool", "m
 AUGMENT_BLURB = {
     "aquatic_lung": "Breathe underwater", "blasting_charge": "Mines a wide area, slower",
     "ember_ward": "Resist fire", "flight_core": "Creative flight",
-    "hollow_lattice": "+1 slot, lowers stats", "hunger_ward": "Hunger drains slower",
+    "haste_core": "Faster mining, one slot", "eternal_core": "Tougher; level 5 unbreakable", "hollow_lattice": "+1 slot, lowers stats", "hunger_ward": "Hunger drains slower",
     "kinetic_capacitor": "Bonus hit while moving", "magnet_coil": "Pulls in nearby items",
     "night_optics": "Night vision", "nourishing_weave": "Restores food over time",
     "prospector_lens": "Fortune on blocks", "serrated_edge": "Extra damage",
@@ -215,12 +215,12 @@ def augments():
         fits = {CATEGORY_FIT[c.split(":")[1]] for c in j["applicable_categories"]}
         items.append((p.stem.replace("_", " ").title(), [path for key, path in FIT_ICONS if key in fits], p.stem))
     im = mb.backdrop(1920, 1080).convert("RGBA")
-    title_block(im, "AUGMENTS", "20 augments. Socket extra abilities into finished gear.")
+    title_block(im, "AUGMENTS", "22 augments. Socket extra abilities into finished gear.")
     d = ImageDraw.Draw(im)
     name_f, blurb_f = font(28), font(20)
-    cols, cell_w, cell_h = 4, 440, 150
+    cols, cell_w, cell_h = 4, 440, 128
     x0 = (1920 - cols * cell_w) // 2
-    y0 = 250
+    y0 = 236
     for i, (name, fit_icons, stem) in enumerate(items):
         x = x0 + (i % cols) * cell_w
         y = y0 + (i // cols) * cell_h

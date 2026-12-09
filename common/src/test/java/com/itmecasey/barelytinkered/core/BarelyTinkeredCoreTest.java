@@ -24,7 +24,7 @@ class BarelyTinkeredCoreTest {
     void bundledRegistryLoadsAllExpectedDefinitions() {
         assertEquals(28, registry.allMaterials().size());
         assertEquals(31, registry.allParts().size());
-        assertEquals(20, registry.allAugments().size());
+        assertEquals(22, registry.allAugments().size());
         assertEquals(6, registry.allAlloys().size());
     }
 
@@ -237,6 +237,73 @@ class BarelyTinkeredCoreTest {
             assertEquals(5, row.slots().size());
             assertTrue(row.slots().get(4).optional());
         }
+    }
+
+    @Test
+    void hasteCoreCostsOneSlotAndEachExtraCoreRaisesTheBonus() {
+        var tool = StationServices.tryAssemble(List.of(
+                new PartInstance("barelytinkered:pickaxe_head", "barelytinkered:iron"),
+                new PartInstance("barelytinkered:tool_handle", "barelytinkered:wood")
+        ), registry).orElseThrow().gear();
+        String haste = "barelytinkered:haste_core";
+        double base = tool.stats().miningSpeed();
+        var one = StationServices.trySocketAugment(tool, haste, registry).orElseThrow();
+        var two = StationServices.trySocketAugment(one, haste, registry).orElseThrow();
+        var three = StationServices.trySocketAugment(two, haste, registry).orElseThrow();
+        assertEquals(3, three.augments().get(haste));
+        // One slot however high the level, and the bonus is +25%, +50%, +100% of the tool's speed.
+        assertEquals(1, one.usedUpgradeSlots(registry));
+        assertEquals(1, three.usedUpgradeSlots(registry));
+        assertEquals(base * 1.25, one.stats().miningSpeed(), 0.05);
+        assertEquals(base * 1.5, two.stats().miningSpeed(), 0.05);
+        assertEquals(base * 2.0, three.stats().miningSpeed(), 0.05);
+        assertTrue(StationServices.trySocketAugment(three, haste, registry).isEmpty());
+        // It works even when the other slots are full, and it stacks with Blasting Charge instead of excluding it.
+        var blasted = StationServices.trySocketAugment(tool, "barelytinkered:blasting_charge", registry).orElseThrow();
+        var both = StationServices.trySocketAugment(blasted, haste, registry).orElseThrow();
+        assertEquals(blasted.stats().miningSpeed() * 1.25, both.stats().miningSpeed(), 0.05);
+        // It is an ordinary augment: it can be extracted, one level at a time.
+        var back = StationServices.tryExtractAugment(three, true, registry).orElseThrow();
+        assertEquals(2, back.gear().augments().get(haste));
+        assertEquals(1, back.gear().usedUpgradeSlots(registry));
+        // Only harvest tools take it.
+        var sword = StationServices.tryAssemble(List.of(
+                new PartInstance("barelytinkered:sword_blade", "barelytinkered:iron"),
+                new PartInstance("barelytinkered:sword_crossguard", "barelytinkered:iron"),
+                new PartInstance("barelytinkered:tool_handle", "barelytinkered:wood")
+        ), registry).orElseThrow().gear();
+        assertTrue(StationServices.trySocketAugment(sword, haste, registry).isEmpty());
+    }
+
+    @Test
+    void eternalCoreAddsDurabilityPerLevelAndIsUnbreakableAtFive() {
+        var tool = StationServices.tryAssemble(List.of(
+                new PartInstance("barelytinkered:pickaxe_head", "barelytinkered:iron"),
+                new PartInstance("barelytinkered:tool_handle", "barelytinkered:wood")
+        ), registry).orElseThrow().gear();
+        String eternal = "barelytinkered:eternal_core";
+        int base = tool.stats().maxDurability();
+        var gear = tool;
+        for (int level = 1; level <= 5; level++) {
+            gear = StationServices.trySocketAugment(gear, eternal, registry).orElseThrow();
+            double expected = level == 5 ? 2.0 : 1.0 + 0.25 * level;
+            assertEquals(base * expected, gear.stats().maxDurability(), base * 0.02);
+            assertEquals(1, gear.usedUpgradeSlots(registry));            // one slot at every level
+            assertEquals(level == 5, gear.unbreakable(registry));      // and only level 5 is unbreakable
+        }
+        assertEquals(5, gear.augments().get(eternal));
+        assertTrue(StationServices.trySocketAugment(gear, eternal, registry).isEmpty());
+        // Taking one back drops it to level 4 and the gear can break again.
+        var back = StationServices.tryExtractAugment(gear, true, registry).orElseThrow();
+        assertEquals(4, back.gear().augments().get(eternal));
+        assertFalse(back.gear().unbreakable(registry));
+        // It fits armor and weapons too, not ammo.
+        var chest = StationServices.tryAssemble(List.of(
+                new PartInstance("barelytinkered:chest_core", "barelytinkered:iron"),
+                new PartInstance("barelytinkered:armor_plate", "barelytinkered:iron"),
+                new PartInstance("barelytinkered:armor_lining", "barelytinkered:leather")
+        ), registry).orElseThrow().gear();
+        assertTrue(StationServices.trySocketAugment(chest, eternal, registry).isPresent());
     }
 
     @Test

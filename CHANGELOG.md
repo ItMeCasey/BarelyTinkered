@@ -2,6 +2,8 @@
 
 ## 2026.12.2 (not released)
 
+- Haste Core augment: +25%, +50% and +100% mining speed at levels 1 to 3. It takes one slot however many levels it has, so each extra core only raises the bonus, and it stacks with Blasting Charge. Fits harvest tools.
+- Eternal Core augment: +25% durability per level up to +100% at level 4, and at level 5 the gear cannot lose durability. One slot at every level. Fits tools, weapons and armor. It is expensive on purpose: a nether star pair, five diamond blocks, a netherite block and a heart of the sea for each core.
 - The Assembly Table has a fifth part slot, between the four and the output. The Trinity Tool and the Bow take an optional binding collar in it, like the other tools. Tables already in a world keep their items.
 - Trinity Tool: an axe, pickaxe and shovel in one, built at the Assembly Table from a pickaxe head, an axe blade, a shovel head and a tool handle. It mines everything those three tools mine, strips logs, scrapes and unwaxes copper, makes paths and puts out campfires. Its base stats are the average of the three heads, and covering three jobs costs it 15% durability and mining speed. Each head keeps its own material color.
 - Blasting Charge now adds one block of radius per level on every side of the tool's own area: pickaxes and shovels go 3x3, 5x5, 7x7 and hammers 5x5, 7x7, 9x9. It no longer digs two blocks deep.

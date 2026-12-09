@@ -51,10 +51,21 @@ public record GearInstanceData(
         for (Map.Entry<String, Integer> entry : augments.entrySet()) {
             AugmentDef def = registry.getAugment(entry.getKey()).orElse(null);
             int costPerLevel = def == null ? 1 : def.slotCostPerLevel();
-            // A random-level augment costs its slots once; its level is the size of its penalty, not a power level.
-            used += def != null && def.randomLevel() ? costPerLevel : costPerLevel * entry.getValue();
+            // A random-level or flat-cost augment costs its slots once, however high its level goes.
+            used += def != null && (def.randomLevel() || def.flatSlotCost()) ? costPerLevel : costPerLevel * entry.getValue();
         }
         return used;
+    }
+
+    /** True when an augment at its current level makes the gear unbreakable (the Eternal Core at level 5). */
+    public boolean unbreakable(TinkerDataRegistry registry) {
+        for (Map.Entry<String, Integer> entry : augments.entrySet()) {
+            var def = registry.getAugment(entry.getKey()).orElse(null);
+            if (def != null && def.levelParams(entry.getValue()).getOrDefault("unbreakable", 0.0) > 0.0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public int remainingUpgradeSlots(TinkerDataRegistry registry) {

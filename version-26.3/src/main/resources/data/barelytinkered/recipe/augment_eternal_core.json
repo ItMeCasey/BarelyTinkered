@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SDS",
+    "DND",
+    "DHD"
+  ],
+  "key": {
+    "S": "minecraft:nether_star",
+    "D": "minecraft:diamond_block",
+    "N": "minecraft:netherite_block",
+    "H": "minecraft:heart_of_the_sea"
+  },
+  "result": {
+    "id": "barelytinkered:augment_eternal_core",
+    "count": 1
+  }
+}

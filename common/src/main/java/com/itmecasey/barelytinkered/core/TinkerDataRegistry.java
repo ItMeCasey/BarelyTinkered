@@ -342,7 +342,8 @@ public final class TinkerDataRegistry {
         boolean permanent = obj.has("permanent") && obj.get("permanent").getAsBoolean();
         boolean randomLevel = obj.has("random_level") && obj.get("random_level").getAsBoolean();
         int bonusSlots = getInt(obj, "bonus_slots", 0);
-        return new AugmentDef(id, displayItem, maxLevel, slotCost, cats, inc, effectType, ench, List.copyOf(levels), permanent, randomLevel, bonusSlots);
+        boolean flatSlotCost = obj.has("flat_slot_cost") && obj.get("flat_slot_cost").getAsBoolean();
+        return new AugmentDef(id, displayItem, maxLevel, slotCost, cats, inc, effectType, ench, List.copyOf(levels), permanent, randomLevel, bonusSlots, flatSlotCost);
     }
 
     public static AlloyRecipeDef parseAlloy(JsonObject obj) {

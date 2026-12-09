@@ -210,6 +210,12 @@ public final class TinkerStacks {
         if (!type.isAmmo()) {
             stack.set(DataComponents.MAX_DAMAGE, Math.max(1, s.maxDurability()));
             stack.set(DataComponents.DAMAGE, Math.min(gear.damage(), Math.max(1, s.maxDurability())));
+            // An unbreakable piece (Eternal Core at level 5) also tells vanilla not to damage it.
+            if (gear.unbreakable(TinkerDataRegistry.instance())) {
+                stack.set(DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE);
+            } else {
+                stack.remove(DataComponents.UNBREAKABLE);
+            }
             stack.set(DataComponents.ENCHANTABLE, new Enchantable(15));
         }
 

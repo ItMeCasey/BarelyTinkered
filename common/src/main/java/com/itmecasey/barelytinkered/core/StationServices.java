@@ -242,7 +242,8 @@ public final class StationServices {
         if (currentLevel >= aug.maxLevel() || (aug.randomLevel() && currentLevel > 0)) {
             return Optional.empty();
         }
-        if (gear.remainingUpgradeSlots(registry) < aug.slotCostPerLevel()) {
+        boolean slotAlreadyPaid = aug.flatSlotCost() && currentLevel > 0;
+        if (!slotAlreadyPaid && gear.remainingUpgradeSlots(registry) < aug.slotCostPerLevel()) {
             return Optional.empty();
         }
         Map<String, Integer> updated = new LinkedHashMap<>(gear.augments());
