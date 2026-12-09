@@ -31,7 +31,7 @@ INPUTS = {
     "forging_anvil": [(83, 23), (103, 23), (83, 49), (103, 49)],
     "sewing_machine": [(83, 23), (83, 49), (103, 49)],
     "part_bench": [(89, 35)],
-    "assembly_table": [(25, 41), (47, 41), (25, 63), (47, 63), (69, 52)],
+    "assembly_table": [(42, 37), (60, 50), (53, 71), (31, 71), (24, 50)],
 }
 OUTPUT = {"forging_anvil": (144, 34), "sewing_machine": (144, 34), "part_bench": (145, 34), "assembly_table": (121, 50)}
 
@@ -142,6 +142,8 @@ def assembly_texture(theme):
     d = ImageDraw.Draw(im)
     cut_box(d, 0, 18, 175, 183, th["bg"], th["edge"])          # the tabs, drawn by the screen, sit above this
     panel(d, th, 7, 31, 168, 98)
+    # the five part slots sit on a ring, clockwise from the top; a faint circle joins them
+    d.ellipse((50 - 21, 64 - 21, 50 + 21, 64 + 21), outline=mix(th["panel"], acc, 0.35) + (255,), width=1)
     for sx, sy in INPUTS["assembly_table"]:
         slot(d, th, sx, sy)
     ring_slot(d, th, 121, 50, acc)

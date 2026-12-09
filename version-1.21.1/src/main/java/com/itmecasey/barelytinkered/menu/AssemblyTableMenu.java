@@ -27,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
 
 /** 5-Tab Assembly Table menu: Assemble, Socket/Extract, Repair, Disassemble, and In-Place Part Swap. */
 public class AssemblyTableMenu extends BaseStationMenu {
-    /** Part slots on the table: two columns of two, and a fifth between them for the optional binding collar. */
+    /** Part slots on the table: laid out as a ring, clockwise from the top; the fifth is the optional binding collar. */
     public static final int STAGING_SLOTS = 5;
 
     public static final int MODE_ASSEMBLE = 0;
@@ -73,11 +73,11 @@ public class AssemblyTableMenu extends BaseStationMenu {
         });
 
         int[][] coords = {
-            { 25, 41 },
-            { 47, 41 },
-            { 25, 63 },
-            { 47, 63 },
-            { 69, 52 }
+            { 42, 37 },
+            { 60, 50 },
+            { 53, 71 },
+            { 31, 71 },
+            { 24, 50 }
         };
 
         for (int i = 0; i < STAGING_SLOTS; i++) {

@@ -364,6 +364,11 @@ public final class Tour {
         });
         Thread.sleep(1500);
         shot("trinity_hotbar");
+        for (String key : new String[] {"pickaxe", "axe", "trinity_tool"}) {
+            onServer(server, player -> player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, gear.get(key).copy()));
+            Thread.sleep(1200);
+            shot("trinity_hand_" + key);
+        }
         station(server, 3, ModContent.ASSEMBLY_TABLE, new ItemStack[] {
                 part("pickaxe_head", "steel"), part("axe_blade", "copper"), part("shovel_head", "gold"), part("tool_handle", "wood"), part("binding_collar", "leather") },
                 "trinity_assembly", false);
