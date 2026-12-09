@@ -27,6 +27,9 @@ import org.jetbrains.annotations.Nullable;
 
 /** 5-Tab Assembly Table menu: Assemble, Socket/Extract, Repair, Disassemble, and In-Place Part Swap. */
 public class AssemblyTableMenu extends BaseStationMenu {
+    /** Part slots on the table: two columns of two, and a fifth between them for the optional binding collar. */
+    public static final int STAGING_SLOTS = 5;
+
     public static final int MODE_ASSEMBLE = 0;
     public static final int MODE_SOCKET = 1;
     public static final int MODE_REPAIR = 2;
@@ -46,17 +49,17 @@ public class AssemblyTableMenu extends BaseStationMenu {
     }
 
     public AssemblyTableMenu(int containerId, Inventory playerInv, @Nullable AssemblyTableBlockEntity be) {
-        super(ModContent.ASSEMBLY_TABLE_MENU, containerId, playerInv, 4, 4, 102);
+        super(ModContent.ASSEMBLY_TABLE_MENU, containerId, playerInv, STAGING_SLOTS, STAGING_SLOTS, 102);
         this.blockEntity = be;
 
-        this.stagingContainer = new SimpleContainer(4) {
+        this.stagingContainer = new SimpleContainer(STAGING_SLOTS) {
             @Override public void setChanged() {
                 super.setChanged();
                 if (ready) AssemblyTableMenu.this.slotsChanged(this);
             }
         };
         if (be != null) {
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < STAGING_SLOTS; i++) {
                 this.stagingContainer.setItem(i, be.getItem(i).copy());
             }
         }
@@ -73,10 +76,11 @@ public class AssemblyTableMenu extends BaseStationMenu {
             { 25, 41 },
             { 47, 41 },
             { 25, 63 },
-            { 47, 63 }
+            { 47, 63 },
+            { 69, 52 }
         };
 
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < STAGING_SLOTS; i++) {
             final int slotIdx = i;
             this.addSlot(new Slot(stagingContainer, slotIdx, coords[i][0], coords[i][1]) {
                 @Override
@@ -175,7 +179,7 @@ public class AssemblyTableMenu extends BaseStationMenu {
     @Override
     public void slotsChanged(Container container) {
         super.slotsChanged(container);
-        syncToBlockEntity(stagingContainer, blockEntity, 4);
+        syncToBlockEntity(stagingContainer, blockEntity, STAGING_SLOTS);
         recalculateOutput();
     }
 
@@ -188,8 +192,8 @@ public class AssemblyTableMenu extends BaseStationMenu {
 
         switch (activeMode) {
             case MODE_ASSEMBLE -> {
-                List<PartInstance> parts = new ArrayList<>(4);
-                for (int i = 0; i < 4; i++) {
+                List<PartInstance> parts = new ArrayList<>(STAGING_SLOTS);
+                for (int i = 0; i < STAGING_SLOTS; i++) {
                     TinkerStacks.readPart(stagingContainer.getItem(i)).ifPresent(parts::add);
                 }
                 if (parts.size() != countNonEmpty()) {
@@ -285,7 +289,7 @@ public class AssemblyTableMenu extends BaseStationMenu {
 
     private int countNonEmpty() {
         int c = 0;
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < STAGING_SLOTS; i++) {
             if (!stagingContainer.getItem(i).isEmpty()) c++;
         }
         return c;
@@ -294,7 +298,7 @@ public class AssemblyTableMenu extends BaseStationMenu {
     private void consumeAndGrantSideOutputs(Player player) {
         switch (activeMode) {
             case MODE_ASSEMBLE -> {
-                for (int i = 0; i < 4; i++) {
+                for (int i = 0; i < STAGING_SLOTS; i++) {
                     if (!stagingContainer.getItem(i).isEmpty()) {
                         stagingContainer.removeItem(i, 1);
                     }
@@ -332,7 +336,7 @@ public class AssemblyTableMenu extends BaseStationMenu {
     @Override
     public void removed(Player player) {
         super.removed(player);
-        syncToBlockEntity(stagingContainer, blockEntity, 4);
+        syncToBlockEntity(stagingContainer, blockEntity, STAGING_SLOTS);
     }
 
     @Override

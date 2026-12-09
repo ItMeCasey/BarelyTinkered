@@ -10,10 +10,10 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-/** Assembly Table block entity holding 4 staging slots for assembly, socketing, repair, disassembly, and part swapping. */
+/** Assembly Table block entity holding 5 staging slots for assembly, socketing, repair, disassembly, and part swapping. */
 public class AssemblyTableBlockEntity extends StationBlockEntity {
     public AssemblyTableBlockEntity(BlockPos pos, BlockState state) {
-        super(ModContent.ASSEMBLY_TABLE_BE, pos, state, 4);
+        super(ModContent.ASSEMBLY_TABLE_BE, pos, state, 5);
     }
 
     @Override

@@ -176,7 +176,7 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
             return;
         }
         List<GearBlueprints.PartSlot> needed = rows.get(selectedRow).slots();
-        for (int i = 0; i < needed.size() && i < 4; i++) {
+        for (int i = 0; i < needed.size() && i < AssemblyTableMenu.STAGING_SLOTS; i++) {
             var slot = menu.slots.get(i);
             if (!slot.getItem().isEmpty()) {
                 continue;

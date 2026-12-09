@@ -31,7 +31,7 @@ INPUTS = {
     "forging_anvil": [(83, 23), (103, 23), (83, 49), (103, 49)],
     "sewing_machine": [(83, 23), (83, 49), (103, 49)],
     "part_bench": [(89, 35)],
-    "assembly_table": [(25, 41), (47, 41), (25, 63), (47, 63)],
+    "assembly_table": [(25, 41), (47, 41), (25, 63), (47, 63), (69, 52)],
 }
 OUTPUT = {"forging_anvil": (144, 34), "sewing_machine": (144, 34), "part_bench": (145, 34), "assembly_table": (121, 50)}
 
@@ -145,7 +145,7 @@ def assembly_texture(theme):
     for sx, sy in INPUTS["assembly_table"]:
         slot(d, th, sx, sy)
     ring_slot(d, th, 121, 50, acc)
-    arrow(d, 84, 58, acc)
+    arrow(d, 94, 58, acc)
     inventory(d, th, 102)
     # the drawer art the screen uses for the stat panel on the right and the gear list on the left
     cut_box(d, 178, 24, 249, 175, th["bg"], th["edge"])

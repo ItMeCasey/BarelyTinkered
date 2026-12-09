@@ -139,6 +139,10 @@ public final class Tour {
             gearTour(server);
             return;
         }
+        if ("trinityscreen".equals(System.getenv("BARELYTINKERED_TOUR"))) {
+            trinityScreen(server);
+            return;
+        }
         if ("trinity".equals(System.getenv("BARELYTINKERED_TOUR"))) {
             trinityTest(server);
             return;
@@ -344,6 +348,31 @@ public final class Tour {
         for (BlockPos q : BlockPos.betweenClosed(from, to)) {
             player.level().setBlock(q, state, 3);
         }
+    }
+
+    /** Screenshots of the Trinity Tool next to the tools it replaces, and of the five-slot Assembly Table with all five parts and its output. */
+    private static void trinityScreen(MinecraftServer server) throws Exception {
+        var gear = assembleAll();
+        onServer(server, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            player.getInventory().setItem(0, gear.get("trinity_tool"));
+            player.getInventory().setItem(1, gear.get("pickaxe"));
+            player.getInventory().setItem(2, gear.get("axe"));
+            player.getInventory().setItem(3, gear.get("shovel"));
+            player.getInventory().setItem(4, gear.get("bow"));
+            player.getInventory().setSelectedSlot(0);
+        });
+        Thread.sleep(1500);
+        shot("trinity_hotbar");
+        station(server, 3, ModContent.ASSEMBLY_TABLE, new ItemStack[] {
+                part("pickaxe_head", "steel"), part("axe_blade", "copper"), part("shovel_head", "gold"), part("tool_handle", "wood"), part("binding_collar", "leather") },
+                "trinity_assembly", false);
+        onClient(() -> {
+            var menu = mc.player.containerMenu;
+            log("TRINITYSCREEN output slot holds " + menu.slots.get(5).getItem().getItem() + " (slot count " + menu.slots.size() + ")");
+        });
+        onClient(() -> mc.player.closeContainer());
+        log("TRINITYSCREEN done");
     }
 
     /** Server-side checks of the Trinity Tool: it mines with all three tools and strips, makes paths and scrapes like an axe and a shovel. */

@@ -101,7 +101,7 @@ public final class StationServices {
     }
 
     public static Optional<AssemblyResult> tryAssemble(List<PartInstance> parts, TinkerDataRegistry registry) {
-        if (parts == null || parts.size() < 2 || parts.size() > 4) {
+        if (parts == null || parts.size() < 2 || parts.size() > 5) {
             return Optional.empty();
         }
         GearType matched = detectGearType(parts);
@@ -154,8 +154,8 @@ public final class StationServices {
             }
         }
 
-        // Bow: 2x bow_limb + bowstring + tool_handle
-        if (total == 4
+        // Bow: 2x bow_limb + bowstring + tool_handle + optional binding_collar
+        if ((total == 4 || (total == 5 && hasBinding))
                 && counts.getOrDefault("barelytinkered:bow_limb", 0) == 2
                 && counts.containsKey("barelytinkered:bowstring")
                 && hasHandle) {
@@ -176,8 +176,8 @@ public final class StationServices {
             if (counts.containsKey("barelytinkered:scimitar_blade")) return GearType.SCIMITAR;
         }
 
-        // Trinity Tool: pickaxe head + axe blade + shovel head + tool handle (the table's four slots, so no binding collar)
-        if (total == 4 && hasHandle
+        // Trinity Tool: pickaxe head + axe blade + shovel head + tool handle + optional binding_collar
+        if ((total == 4 || (total == 5 && hasBinding)) && hasHandle
                 && counts.containsKey("barelytinkered:pickaxe_head")
                 && counts.containsKey("barelytinkered:axe_blade")
                 && counts.containsKey("barelytinkered:shovel_head")) {

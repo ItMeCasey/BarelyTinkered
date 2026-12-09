@@ -29,7 +29,7 @@ GEARS = {
     "pickaxe": [("pickaxe__handle", "H"), ("pickaxe__head", "HD"), ("pickaxe__binding", "B")],
     "axe": [("pickaxe__handle", "H"), ("hand_axe__head", "HD"), ("hand_axe__binding", "B")],
     "shovel": [("pickaxe__handle", "H"), ("own:shovel_head", "HD"), ("own:shovel_binding", "B")],
-    "trinity_tool": [("pickaxe__handle", "H"), ("own:trinity_pick", "HD"), ("own:trinity_axe", "HDA"), ("own:trinity_shovel", "HDS")],
+    "trinity_tool": [("pickaxe__handle", "H"), ("own:trinity_pick", "HD"), ("own:trinity_axe", "HDA"), ("own:trinity_shovel", "HDS"), ("pickaxe__binding", "B")],
     "hammer": [("sledge_hammer__handle", "H"), ("sledge_hammer__back", "HD"), ("sledge_hammer__head", "HD"), ("sledge_hammer__front", "HD")],
     "warhammer": [("vein_hammer__handle", "H"), ("vein_hammer__head", "HD"), ("vein_hammer__front", "HD"), ("vein_hammer__grip", "B")],
     "spear": [("javelin__handle", "H"), ("javelin__head", "HD"), ("javelin__guard", "HD"), ("javelin__grip", "B")],

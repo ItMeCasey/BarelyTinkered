@@ -49,7 +49,7 @@ public final class GearBlueprints {
         rows.add(gear("Axe", GearType.AXE, req("axe_blade"), req("tool_handle"), opt("binding_collar")));
         rows.add(gear("Shovel", GearType.SHOVEL, req("shovel_head"), req("tool_handle"), opt("binding_collar")));
         rows.add(gear("Hammer", GearType.HAMMER, req("heavy_plate"), req("tool_handle"), opt("binding_collar")));
-        rows.add(gear("Trinity Tool", GearType.TRINITY_TOOL, req("pickaxe_head"), req("axe_blade"), req("shovel_head"), req("tool_handle")));
+        rows.add(gear("Trinity Tool", GearType.TRINITY_TOOL, req("pickaxe_head"), req("axe_blade"), req("shovel_head"), req("tool_handle"), opt("binding_collar")));
         rows.add(heading("Weapons"));
         rows.add(gear("Sword", GearType.SWORD, req("sword_blade"), req("sword_crossguard"), req("tool_handle"), opt("binding_collar")));
         rows.add(gear("Scimitar", GearType.SCIMITAR, req("scimitar_blade"), req("sword_crossguard"), req("tool_handle"), opt("binding_collar")));
@@ -59,7 +59,7 @@ public final class GearBlueprints {
         rows.add(gear("Javelin", GearType.JAVELIN, req("javelin_head"), req("tool_handle"), opt("binding_collar")));
         rows.add(gear("Throwing Knife", GearType.THROWING_KNIFE, req("throwing_knife_head"), req("tool_handle"), opt("binding_collar")));
         rows.add(heading("Ranged"));
-        rows.add(gear("Bow", GearType.BOW, req("bow_limb"), req("bow_limb"), req("bowstring"), req("tool_handle")));
+        rows.add(gear("Bow", GearType.BOW, req("bow_limb"), req("bow_limb"), req("bowstring"), req("tool_handle"), opt("binding_collar")));
         rows.add(gear("Crossbow", GearType.CROSSBOW, req("crossbow_stock"), req("crossbow_prod"), req("bowstring"), opt("binding_collar")));
         rows.add(gear("Arrows", GearType.ARROW, req("arrow_tip"), req("arrow_shaft"), req("armor_lining")));
         rows.add(gear("Bolts", GearType.BOLT, req("bolt_tip"), req("bolt_shaft"), req("armor_lining")));

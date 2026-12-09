@@ -105,7 +105,7 @@ A tool or weapon is a head or blade and a handle, with an optional binding for e
 | Axe | axe blade | tool handle |
 | Shovel | shovel head | tool handle |
 | Hammer | heavy plate | tool handle |
-| Trinity Tool | pickaxe head, axe blade and shovel head | tool handle (no binding) |
+| Trinity Tool | pickaxe head, axe blade and shovel head | tool handle |
 | Cleaver | cleaver blade | tool handle |
 | Spear | spear tip | long shaft |
 | Javelin | javelin head or spear tip | tool handle |

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "barelytinkered:item/gear/trinity_tool/0_pickaxe__handle",
+    "layer1": "barelytinkered:item/gear/trinity_tool/1_trinity_pick",
+    "layer2": "barelytinkered:item/gear/trinity_tool/4_pickaxe__binding"
+  }
+}

@@ -203,6 +203,43 @@ class BarelyTinkeredCoreTest {
     }
 
     @Test
+    void fifthSlotTakesAnOptionalBindingOnTrinityToolAndBow() {
+        var heads = List.of(
+                new PartInstance("barelytinkered:pickaxe_head", "barelytinkered:iron"),
+                new PartInstance("barelytinkered:axe_blade", "barelytinkered:iron"),
+                new PartInstance("barelytinkered:shovel_head", "barelytinkered:iron"),
+                new PartInstance("barelytinkered:tool_handle", "barelytinkered:wood"));
+        var plain = StationServices.tryAssemble(heads, registry).orElseThrow().gear();
+        var withBinding = StationServices.tryAssemble(List.of(heads.get(0), heads.get(1), heads.get(2), heads.get(3),
+                new PartInstance("barelytinkered:binding_collar", "barelytinkered:leather")), registry).orElseThrow().gear();
+        assertEquals(GearType.TRINITY_TOOL, withBinding.gearType());
+        assertEquals(5, withBinding.parts().size());
+        assertTrue(withBinding.stats().maxDurability() > plain.stats().maxDurability());
+
+        var bow = List.of(
+                new PartInstance("barelytinkered:bow_limb", "barelytinkered:wood"),
+                new PartInstance("barelytinkered:bow_limb", "barelytinkered:wood"),
+                new PartInstance("barelytinkered:bowstring", "barelytinkered:string"),
+                new PartInstance("barelytinkered:tool_handle", "barelytinkered:wood"));
+        assertEquals(GearType.BOW, StationServices.tryAssemble(bow, registry).orElseThrow().gear().gearType());
+        var bowWithBinding = new java.util.ArrayList<>(bow);
+        bowWithBinding.add(new PartInstance("barelytinkered:binding_collar", "barelytinkered:leather"));
+        assertEquals(GearType.BOW, StationServices.tryAssemble(bowWithBinding, registry).orElseThrow().gear().gearType());
+
+        // A binding on its own with the wrong parts is still not a gear.
+        var wrong = new java.util.ArrayList<>(heads.subList(0, 2));
+        wrong.add(heads.get(3));
+        wrong.add(new PartInstance("barelytinkered:binding_collar", "barelytinkered:leather"));
+        assertTrue(StationServices.tryAssemble(wrong, registry).isEmpty());
+        // The table shows five slots for both, the fifth optional.
+        for (GearType type : List.of(GearType.TRINITY_TOOL, GearType.BOW)) {
+            var row = GearBlueprints.rows().stream().filter(r -> r.type() == type).findFirst().orElseThrow();
+            assertEquals(5, row.slots().size());
+            assertTrue(row.slots().get(4).optional());
+        }
+    }
+
+    @Test
     void paletteRampAndLayerResolver() {
         MaterialPalette pal = new MaterialPalette("steel", 0x23272E, 0x4A525D, 0x8C98A8);
         int[] ramp = PaletteRampGenerator.getOrCreateRamp(pal);

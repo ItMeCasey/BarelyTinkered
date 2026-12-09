@@ -139,7 +139,10 @@ public final class TinkerStacks {
             if (def == null) {
                 continue;
             }
-            int role = gear.gearType() == GearType.TRINITY_TOOL ? trinityRole(p.partId()) : roleOf(gear.gearType(), def.category());
+            int role = gear.gearType() == GearType.TRINITY_TOOL ? trinityRole(p.partId()) : -1;
+            if (role < 0) {
+                role = roleOf(gear.gearType(), def.category());
+            }
             if (role >= 0 && ids[role].isEmpty()) {
                 ids[role] = shortId(p.partId());
                 colors[role] = tintColor(p.materialId());

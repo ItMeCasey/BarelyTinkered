@@ -2,6 +2,7 @@
 
 ## 2026.12.2 (not released)
 
+- The Assembly Table has a fifth part slot, between the four and the output. The Trinity Tool and the Bow take an optional binding collar in it, like the other tools. Tables already in a world keep their items.
 - Trinity Tool: an axe, pickaxe and shovel in one, built at the Assembly Table from a pickaxe head, an axe blade, a shovel head and a tool handle. It mines everything those three tools mine, strips logs, scrapes and unwaxes copper, makes paths and puts out campfires. Its base stats are the average of the three heads, and covering three jobs costs it 15% durability and mining speed. Each head keeps its own material color.
 - Blasting Charge now adds one block of radius per level on every side of the tool's own area: pickaxes and shovels go 3x3, 5x5, 7x7 and hammers 5x5, 7x7, 9x9. It no longer digs two blocks deep.
 - Hollow Lattice augment: costs 1 slot and gives 2, so the gear nets one more free slot. When it is socketed it rolls a penalty level from 1 to 4 that lowers the gear's base stats (durability, mining speed, damage, armor, toughness) by 8% per level. It is permanent and cannot be extracted. One per item.

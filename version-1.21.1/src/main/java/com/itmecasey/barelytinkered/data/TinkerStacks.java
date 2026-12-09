@@ -97,12 +97,15 @@ public final class TinkerStacks {
 
     private static int roleFor(GearType gear, String partId, String category) {
         if (gear == GearType.TRINITY_TOOL) {
-            return switch (shortId(partId)) {
+            int role = switch (shortId(partId)) {
                 case "axe_blade" -> ROLE_HEAD_AXE;
                 case "shovel_head" -> ROLE_HEAD_SHOVEL;
                 case "pickaxe_head" -> ROLE_HEAD;
                 default -> -1;
             };
+            if (role >= 0) {
+                return role;
+            }
         }
         return roleOf(gear, category);
     }
