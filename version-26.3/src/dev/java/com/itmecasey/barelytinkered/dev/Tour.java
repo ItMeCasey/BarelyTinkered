@@ -139,6 +139,10 @@ public final class Tour {
             gearTour(server);
             return;
         }
+        if ("verify".equals(System.getenv("BARELYTINKERED_TOUR"))) {
+            verifyTour(server);
+            return;
+        }
         if ("augtest".equals(System.getenv("BARELYTINKERED_TOUR"))) {
             augTest(server);
             return;
@@ -226,6 +230,183 @@ public final class Tour {
         onClient(() -> mc.player.closeContainer());
     }
 
+    /** Finds a block by its registry path (portable across versions, which name registry keys differently). */
+    private static net.minecraft.world.level.block.Block blockByPath(String path) {
+        for (var b : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+            if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b).getPath().equals(path)) {
+                return b;
+            }
+        }
+        throw new IllegalStateException("no block " + path);
+    }
+
+    private static String verdict(boolean ok) {
+        return ok ? "PASS" : "FAIL";
+    }
+
+    /** Presses the second tab (Socket mode) of the open Assembly Table through the screen's own click handler. */
+    private static void clickSocketTab() throws Exception {
+        onClient(() -> {
+            var screen = mc.gui.screen();
+            int x = (screen.width - 176) / 2 + 8 + 28 + 6;
+            int y = (screen.height - 184) / 2 + 6;
+            boolean ok = screen.mouseClicked(new MouseButtonEvent(x, y, new MouseButtonInfo(0, 0)), false);
+            log("VERIFY socket tab click -> " + ok);
+        });
+        Thread.sleep(1200);
+    }
+
+    /** Blocks removed when the middle of an 11 x 11 x 3 stone wall is broken with this stack. */
+    private static int wallBreak(MinecraftServer server, ItemStack tool) throws Exception {
+        final int[] removed = new int[1];
+        onServer(server, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            player.setYRot(0);
+            player.setXRot(0);
+            BlockPos base = player.blockPosition().offset(0, 1, 0);
+            fillBlocks(player, base.offset(-6, 0, 3), base.offset(6, 12, 8), Blocks.AIR.defaultBlockState());
+            fillBlocks(player, base.offset(-5, 0, 4), base.offset(5, 10, 6), Blocks.STONE.defaultBlockState());
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, tool);
+            int before = solidCount(player, base.offset(-5, 0, 4), base.offset(5, 10, 6));
+            player.gameMode.destroyBlock(base.offset(0, 5, 4));
+            removed[0] = before - solidCount(player, base.offset(-5, 0, 4), base.offset(5, 10, 6));
+        });
+        Thread.sleep(400);
+        return removed[0];
+    }
+
+    /**
+     * One pass over everything added since 2026.12.1 (new materials and paper, Hollow Lattice, Blasting Charge radius, the Trinity Tool and
+     * the five-slot Assembly Table). Every checkable line starts with VERIFY and ends in PASS or FAIL; screenshots are bt_verify_*.png.
+     */
+    private static void verifyTour(MinecraftServer server) throws Exception {
+        var gear = assembleAll();
+        TinkerDataRegistry reg = TinkerDataRegistry.instance();
+        log("VERIFY registry: " + reg.allMaterials().size() + " materials, " + reg.allAugments().size() + " augments "
+                + verdict(reg.allMaterials().size() == 28 && reg.allAugments().size() == 20));
+
+        // 1. The eight new metals (with a paper binding) and the Trinity Tool in the hotbar
+        String[] metals = {"lead", "nickel", "zinc", "aluminum", "invar", "constantan", "cobalt", "osmium"};
+        onServer(server, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            int slot = 0;
+            player.getInventory().setItem(slot++, gear.get("trinity_tool"));
+            for (String m : metals) {
+                ItemStack st = gear(List.of(p("pickaxe_head", m), p("tool_handle", "wood"), p("binding_collar", "paper")));
+                player.getInventory().setItem(slot++, st);
+                var g = TinkerStacks.readGear(st).orElseThrow();
+                log("VERIFY material " + m + " pickaxe with a paper binding: durability " + g.stats().maxDurability() + ", mining speed "
+                        + g.stats().miningSpeed() + ", tier " + g.stats().miningLevel() + " " + verdict(g.stats().maxDurability() > 0));
+            }
+        });
+        Thread.sleep(1500);
+        shot("verify_hotbar");
+
+        // 2. The five-slot ring with all five parts, and the Trinity Tool in the output slot
+        station(server, 3, ModContent.ASSEMBLY_TABLE, new ItemStack[] {
+                part("pickaxe_head", "steel"), part("axe_blade", "copper"), part("shovel_head", "gold"), part("tool_handle", "wood"), part("binding_collar", "paper") },
+                "verify_ring", false);
+        onClient(() -> {
+            var out = mc.player.containerMenu.slots.get(5).getItem();
+            log("VERIFY ring: output slot holds " + out.getItem() + " " + verdict(out.getItem() == ModContent.item("modular_trinity_tool")));
+        });
+        onClient(() -> mc.player.closeContainer());
+        Thread.sleep(600);
+
+        // 3. Hollow Lattice through the real table: socket mode, then the permanence check
+        ItemStack tool = gear(List.of(p("pickaxe_head", "steel"), p("tool_handle", "wood")));
+        var plain = TinkerStacks.readGear(tool).orElseThrow();
+        station(server, 3, ModContent.ASSEMBLY_TABLE, new ItemStack[] {
+                tool, new ItemStack(ModContent.item("augment_hollow_lattice")), ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY }, "verify_socket_before", false);
+        clickSocketTab();
+        onClient(() -> {
+            var out = mc.player.containerMenu.slots.get(5).getItem();
+            var g = TinkerStacks.readGear(out).orElse(null);
+            if (g == null) {
+                log("VERIFY hollow lattice socket: no output FAIL");
+                return;
+            }
+            int level = g.augments().getOrDefault("barelytinkered:hollow_lattice", 0);
+            log("VERIFY hollow lattice socket: rolled level " + level + ", durability " + plain.stats().maxDurability() + " -> " + g.stats().maxDurability()
+                    + ", slots " + g.usedUpgradeSlots(TinkerDataRegistry.instance()) + " used of " + g.totalUpgradeSlots() + " (plain tool " + plain.totalUpgradeSlots() + ") "
+                    + verdict(level >= 1 && level <= 4 && g.totalUpgradeSlots() == plain.totalUpgradeSlots() + 2 && g.stats().maxDurability() < plain.stats().maxDurability()));
+        });
+        shot("verify_socket_hollow");
+        onClient(() -> mc.player.closeContainer());
+        Thread.sleep(600);
+        ItemStack locked = withAugments(tool, java.util.Map.of("barelytinkered:hollow_lattice", 3));
+        station(server, 3, ModContent.ASSEMBLY_TABLE, new ItemStack[] {
+                locked, ItemStack.EMPTY, new ItemStack(ModContent.item("extraction_catalyst")), ItemStack.EMPTY, ItemStack.EMPTY }, "verify_extract_before", false);
+        clickSocketTab();
+        onClient(() -> {
+            var out = mc.player.containerMenu.slots.get(5).getItem();
+            log("VERIFY hollow lattice cannot be extracted (catalyst in the table): output empty " + verdict(out.isEmpty()));
+        });
+        shot("verify_extract_blocked");
+        onClient(() -> mc.player.closeContainer());
+        Thread.sleep(600);
+        int[] seen = new int[6];
+        for (int i = 0; i < 400; i++) {
+            var r = StationServices.trySocketAugment(plain, "barelytinkered:hollow_lattice", reg);
+            if (r.isPresent()) {
+                int lv = r.get().augments().getOrDefault("barelytinkered:hollow_lattice", 0);
+                seen[Math.max(0, Math.min(5, lv))]++;
+            }
+        }
+        log("VERIFY hollow lattice roll over 400 sockets: level1 " + seen[1] + ", level2 " + seen[2] + ", level3 " + seen[3] + ", level4 " + seen[4]
+                + " (outside 1 to 4: " + (seen[0] + seen[5]) + ") " + verdict(seen[1] > 0 && seen[2] > 0 && seen[3] > 0 && seen[4] > 0 && seen[0] + seen[5] == 0));
+
+        // 4. Blasting Charge radius: each level adds one block on every side of the tool's own area
+        int[][] cases = {{1, 9}, {2, 25}, {3, 49}};
+        for (int[] c : cases) {
+            int removed = wallBreak(server, withAugments(gear.get("pickaxe"), java.util.Map.of("barelytinkered:blasting_charge", c[0])));
+            log("VERIFY blasting charge " + c[0] + " on a pickaxe removed " + removed + " blocks (expected " + c[1] + ") " + verdict(removed == c[1]));
+        }
+        int[][] hammerCases = {{1, 25}, {2, 49}};
+        for (int[] c : hammerCases) {
+            int removed = wallBreak(server, withAugments(gear.get("hammer"), java.util.Map.of("barelytinkered:blasting_charge", c[0])));
+            log("VERIFY blasting charge " + c[0] + " on a hammer removed " + removed + " blocks (expected " + c[1] + ") " + verdict(removed == c[1]));
+        }
+
+        // 5. Trinity Tool: mining rules, then strip, path, scrape and campfire through the real use handler
+        onServer(server, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            player.setYRot(0);
+            player.setXRot(30);
+            BlockPos base = player.blockPosition().offset(0, 1, 0);
+            fillBlocks(player, base.offset(-6, -1, 2), base.offset(6, 8, 10), Blocks.AIR.defaultBlockState());
+            ItemStack tri = gear.get("trinity_tool");
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, tri);
+            var level = player.level();
+            for (var state : List.of(Blocks.STONE.defaultBlockState(), Blocks.OAK_LOG.defaultBlockState(), Blocks.DIRT.defaultBlockState())) {
+                log("VERIFY trinity mines " + state.getBlock() + ": speed " + tri.getDestroySpeed(state) + ", drops " + tri.isCorrectToolForDrops(state) + " "
+                        + verdict(tri.getDestroySpeed(state) > 1.0F && tri.isCorrectToolForDrops(state)));
+            }
+            BlockPos logPos = base.offset(-2, 0, 4);
+            BlockPos grassPos = base.offset(0, -1, 4);
+            BlockPos copperPos = base.offset(2, 0, 4);
+            BlockPos campPos = base.offset(0, 0, 6);
+            level.setBlock(logPos, Blocks.OAK_LOG.defaultBlockState(), 3);
+            level.setBlock(grassPos, Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+            level.setBlock(copperPos, blockByPath("oxidized_copper").defaultBlockState(), 3);
+            level.setBlock(campPos, Blocks.CAMPFIRE.defaultBlockState(), 3);
+            for (BlockPos q : List.of(logPos, grassPos, copperPos, campPos)) {
+                var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(q).add(0, 0.5, 0), net.minecraft.core.Direction.UP, q, false);
+                player.gameMode.useItemOn(player, level, tri, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+            }
+            log("VERIFY trinity strips a log: " + level.getBlockState(logPos).getBlock() + " " + verdict(level.getBlockState(logPos).getBlock() == Blocks.STRIPPED_OAK_LOG));
+            log("VERIFY trinity makes a path: " + level.getBlockState(grassPos).getBlock() + " " + verdict(level.getBlockState(grassPos).getBlock() == Blocks.DIRT_PATH));
+            log("VERIFY trinity scrapes copper: " + level.getBlockState(copperPos).getBlock() + " " + verdict(level.getBlockState(copperPos).getBlock() != blockByPath("oxidized_copper")));
+            log("VERIFY trinity puts out a campfire: lit=" + level.getBlockState(campPos).getValue(net.minecraft.world.level.block.CampfireBlock.LIT)
+                    + " " + verdict(!level.getBlockState(campPos).getValue(net.minecraft.world.level.block.CampfireBlock.LIT)));
+            log("VERIFY trinity durability used by four uses: " + TinkerStacks.readGear(tri).map(g -> g.damage()).orElse(-1)
+                    + " " + verdict(TinkerStacks.readGear(tri).map(g -> g.damage()).orElse(-1) == 4));
+        });
+        Thread.sleep(1500);
+        shot("verify_trinity_world");
+        log("VERIFY done");
+    }
+
     private static PartInstance p(String part, String material) {
         return new PartInstance("barelytinkered:" + part, "barelytinkered:" + material);
     }
@@ -243,6 +424,7 @@ public final class Tour {
         recipes.put("axe", List.of(p("axe_blade", "steel"), p("tool_handle", "wood")));
         recipes.put("shovel", List.of(p("shovel_head", "bronze"), p("tool_handle", "wood")));
         recipes.put("hammer", List.of(p("heavy_plate", "steel"), p("tool_handle", "wood")));
+        recipes.put("trinity_tool", List.of(p("pickaxe_head", "steel"), p("axe_blade", "copper"), p("shovel_head", "gold"), p("tool_handle", "wood")));
         recipes.put("scimitar", List.of(p("scimitar_blade", "steel"), p("sword_crossguard", "bronze"), p("tool_handle", "wood")));
         recipes.put("cleaver", List.of(p("cleaver_blade", "steel"), p("long_shaft", "wood"), p("binding_collar", "leather")));
         recipes.put("spear", List.of(p("spear_tip", "steel"), p("long_shaft", "wood")));

@@ -302,6 +302,9 @@ public final class TinkerStacks {
 
     public static String prettyId(String id) {
         String raw = id.contains(":") ? id.substring(id.indexOf(':') + 1) : id;
+        if (raw.startsWith("modular_")) {
+            raw = raw.substring("modular_".length());   // gear is named "Steel Pickaxe", not "Steel Modular Pickaxe"
+        }
         String[] parts = raw.split("_");
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < parts.length; i++) {

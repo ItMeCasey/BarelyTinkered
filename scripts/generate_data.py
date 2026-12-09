@@ -553,6 +553,12 @@ def generate_mc_resources(augments: list[str], alloys: list[str]):
             "replace": False,
             "values": [f"barelytinkered:{alloy}_ingot"],
         })
+    # The Trinity Tool is a pickaxe, an axe and a shovel: other mods and 26.3's campfire look for these tags on the held item.
+    for tool_tag in ("pickaxes", "axes", "shovels"):
+        write_json(COMMON_RES / "data" / "minecraft" / "tags" / "item" / f"{tool_tag}.json", {
+            "replace": False,
+            "values": ["barelytinkered:modular_trinity_tool"],
+        })
     write_json(COMMON_RES / "data" / "minecraft" / "tags" / "block" / "mineable" / "pickaxe.json", {
         "replace": False,
         "values": ["barelytinkered:forging_anvil", "barelytinkered:assembly_table"],
