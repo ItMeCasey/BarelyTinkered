@@ -734,8 +734,7 @@ def main():
     build_part_sprites.write_all()
     import build_gear_art  # tool, weapon and ammo layers (Tinkers' Construct plus our own) overwrite the single-icon defaults
     build_gear_art.write_all()
-    import build_augment_icons  # recolored lens icons for the armor augments
-    build_augment_icons.write_all()
+    # The armor augment icons are generated art (Pixellab) kept as files; nothing rewrites them here.
     import build_misc_items  # ingots (tinted vanilla ingot) and the forging hammer
     build_misc_items.write_all()
     import station_cubes  # the four station blocks: plain cubes with drawn 16x16 textures
