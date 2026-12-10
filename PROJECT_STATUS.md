@@ -1,6 +1,6 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-10
+Updated: 2026-12-09
 Summary: Barely Tinkered 2026.12.2 is released (GitHub pre-release and CurseForge beta, eight jars: Forge and NeoForge on 1.21.1, 26.1.2, 26.2 and 26.3); every build was run in a real client before the tag. It added the Smeltry, Trinity Tool, Tinker's Guide book, a five-slot Assembly Table, Haste, Eternal and Hollow Lattice augments, 28 materials and an enchantment config; the CurseForge description and gallery images are still for Casey to update by hand.
 Spend: none extra (Pixellab subscription generations used for art and the Smeltry sound: 24 of the cycle allowance, 41 left until 2026-12-15; ElevenLabs credits at 0)
 
