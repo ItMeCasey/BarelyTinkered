@@ -22,6 +22,8 @@
 | `branding/banners/materials.png` | gallery: the 28 materials |
 | `branding/banners/augments.png` | gallery: the 22 augments |
 | `branding/banners/parts.png` | gallery: the 31 parts |
+| `branding/banners/smeltry.png` | gallery: the Smeltry and its six alloys |
+| `branding/banners/guide.png` | gallery: Tinker's Guide book |
 | `branding/banners/social.png` | social preview (GitHub Settings, Social preview) |
 | `branding/banners/h_*.png` | section headers used in the description (features, stations, gear, materials, alloys, augments, armor, modders, faq) |
 | `art/stations/previews/` | station art |

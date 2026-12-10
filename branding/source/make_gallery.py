@@ -239,6 +239,113 @@ def augments():
     return im.convert("RGB")
 
 
+SHOTS = HERE / "shots"
+
+
+def crop2x(name, box):
+    """A crop of a real in-game frame at 2x, nearest neighbour."""
+    im = Image.open(SHOTS / name).convert("RGBA").crop(box)
+    return mb.big(im, 2)
+
+
+def card(im, box, radius=14, width=2):
+    """A translucent rounded card (drawn on its own layer so the fill blends instead of replacing)."""
+    layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(layer).rounded_rectangle(box, radius=radius, fill=(255, 255, 255, 14), outline=mb.EDGE, width=width)
+    im.alpha_composite(layer)
+
+
+def panel_frame(im, spr, x, y):
+    card(im, (x - 10, y - 10, x + spr.width + 10, y + spr.height + 10), width=3)
+    im.alpha_composite(spr, (x, y))
+
+
+def arrow(d, x, y, fill):
+    d.rectangle((x, y + 10, x + 30, y + 18), fill=fill)
+    d.polygon([(x + 30, y), (x + 48, y + 14), (x + 30, y + 28)], fill=fill)
+
+
+def ingot_icon(path_or_tag):
+    """The vanilla item for an alloy input (a tag like c:ingots/copper or an item id)."""
+    key = path_or_tag.split(":")[-1]
+    key = {"coals": "coal"}.get(key, key)
+    if key == "ingots/steel":
+        # steel is this mod's own alloy: the iron ingot tinted with steel's color
+        mat = json.load(open(DATA / "materials" / "steel.json", encoding="utf8"))
+        return tinted_ingot(hexrgb(mat["color_palette"]["primary"]))
+    if key.startswith("ingots/"):
+        return vanilla_texture("item/" + key.split("/")[1] + "_ingot")
+    return vanilla_texture("item/" + key)
+
+
+def tinted_ingot(rgb):
+    base = vanilla_texture("item/iron_ingot")
+    px = base.load()
+    for yy in range(base.height):
+        for xx in range(base.width):
+            r, g, b, a = px[xx, yy]
+            px[xx, yy] = (r * rgb[0] // 255, g * rgb[1] // 255, b * rgb[2] // 255, a)
+    return base
+
+
+def smeltry():
+    im = mb.backdrop(1920, 1080).convert("RGBA")
+    title_block(im, "SMELTRY", "Two ingots and a fuel. It works by itself, like a furnace.")
+    d = ImageDraw.Draw(im)
+    gui = crop2x("smeltry_gui.png", (250, 75, 600, 400))
+    panel_frame(im, gui, 110, 300)
+    name_f, small_f = font(30), font(22)
+    rows = []
+    for p in sorted((DATA / "alloy_recipes").glob("*.json")):
+        j = json.load(open(p, encoding="utf8"))
+        mat = json.load(open(DATA / "materials" / (j["result_material"].split(":")[1] + ".json"), encoding="utf8"))
+        rows.append((j, hexrgb(mat["color_palette"]["primary"])))
+    rows.sort(key=lambda r: r[0]["duration"])
+    x0, y0, rh = 900, 240, 118
+    for i, (j, rgb) in enumerate(rows):
+        y = y0 + i * rh
+        card(im, (x0, y, x0 + 920, y + rh - 14))
+        x = x0 + 24
+        for n, spec in enumerate(j["inputs"]):
+            icon = mb.outlined(ingot_icon(spec.get("tag") or spec.get("item")), 4)
+            im.alpha_composite(icon, (x, y + 12))
+            d.text((x + 70, y + 62), "x" + str(spec["count"]), font=small_f, fill=mb.TEXT)
+            x += 104
+            if n < len(j["inputs"]) - 1:
+                d.text((x - 32, y + 34), "+", font=name_f, fill=mb.MUTED)
+        arrow(d, x + 6, y + 26, mb.GOLD)
+        out = mb.outlined(tinted_ingot(rgb), 4)
+        im.alpha_composite(out, (x + 70, y + 12))
+        d.text((x + 140, y + 58), "x" + str(j["result_count"]), font=small_f, fill=mb.TEXT)
+        label = j["result_material"].split(":")[1].replace("_", " ").title()
+        d.text((x + 200, y + 12), label, font=name_f, fill=mb.TEXT)
+        d.text((x + 200, y + 52), f"{j['duration'] // 20} seconds", font=small_f, fill=mb.MUTED)
+    pills(im, 1000, [("Coal, blaze powder or redstone as fuel", True), ("Six alloys", False), ("Each recipe is datapack JSON", False)])
+    return im.convert("RGB")
+
+
+def guide():
+    im = mb.backdrop(1920, 1080).convert("RGBA")
+    title_block(im, "TINKERS GUIDE", "An in-game book for every material, part, augment and station.")
+    d = ImageDraw.Draw(im)
+    book = crop2x("guide_stations.png", (107, 41, 730, 438))
+    panel_frame(im, book, 90, 250)
+    name_f, small_f = font(32), font(22)
+    chapters = [("Materials", "Every material and its stats", vanilla_texture("item/iron_ingot")),
+                ("Parts", "What each part is for", Image.open(PART_ICONS / "tool_handle.png").convert("RGBA")),
+                ("Augments", "What each one does", icon16(Image.open(AUG_ICONS / "haste_core.png").convert("RGBA"))),
+                ("Stations", "How each station works", Image.open(ROOT / "common/src/main/resources/assets/barelytinkered/textures/block/smeltry_top.png").convert("RGBA"))]
+    x0, y0, rh = 1420, 270, 170
+    for i, (name, blurb, icon) in enumerate(chapters):
+        y = y0 + i * rh
+        card(im, (x0, y, x0 + 420, y + rh - 20))
+        ic = mb.outlined(g_tinted(icon, mb.HANDLE) if name == "Parts" else icon, 6)
+        im.alpha_composite(ic, (x0 + 16, y + (rh - 20 - ic.height) // 2))
+        d.text((x0 + 130, y + 36), name, font=name_f, fill=mb.TEXT)
+        d.text((x0 + 130, y + 82), blurb, font=small_f, fill=mb.MUTED)
+    return im.convert("RGB")
+
+
 HEADERS = ["features", "stations", "gear", "materials", "augments", "armor", "alloys", "modders", "faq"]
 LABELS = {"features": "Features", "stations": "Stations", "gear": "Gear", "materials": "Materials", "augments": "Augments",
           "armor": "Armor", "alloys": "Alloys", "modders": "Modders", "faq": "FAQ"}
@@ -252,6 +359,8 @@ def main():
     materials().save(OUT / "materials.png", optimize=True)
     augments().save(OUT / "augments.png", optimize=True)
     parts().save(OUT / "parts.png", optimize=True)
+    smeltry().save(OUT / "smeltry.png", optimize=True)
+    guide().save(OUT / "guide.png", optimize=True)
     print("wrote gallery")
 
 
