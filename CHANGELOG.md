@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.4
+
+- New icons for the eight armor augments: an eye for Night Optics, bubbles for Aquatic Lung, a flame in a shield for Ember Ward, a wheat wreath for Nourishing Weave, a drumstick for Hunger Ward, a winged boot for Swift Stride, a coil spring for Spring Heel and a purple feather for Flight Core. They replace the recolored orbs everywhere the icons show: inventories, the Tinker's Guide and recipe viewers.
+
 ## 2026.12.3
 
 - Recipe viewer pages (BEI, JEI, REI): the augment notes now match each augment. Augments that cost one slot in total say "slot in total", permanent ones say "permanent", and Hollow Lattice says "Random 1 to 4, permanent". Its page always shows level 1 instead of a different roll each time. The alloy note ("Smelts for N seconds") is now a language entry.
