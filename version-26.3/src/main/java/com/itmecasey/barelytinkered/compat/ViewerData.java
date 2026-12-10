@@ -225,7 +225,7 @@ public final class ViewerData {
             if (out.isEmpty()) {
                 continue;
             }
-            pages.add(new Page(Kind.ALLOY, shortId(alloy.id()), inputs, List.of(out.get(0)), Component.empty()));
+            pages.add(new Page(Kind.ALLOY, shortId(alloy.id()), inputs, List.of(out.get(0)), Component.literal("Smelts for " + (alloy.duration() / 20) + " seconds")));
         }
     }
 

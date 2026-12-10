@@ -25,7 +25,7 @@ Docs and recipes: [itmecasey.com/wiki/barelytinkered](https://itmecasey.com/wiki
 Parts are made at three stations, alloys at a fourth, and everything is put together at the fifth.
 
 - **Forging Anvil:** heads, blades, tips and armor cores from metal and other hard materials (pickaxe head, axe blade, sword blade, warhammer head, javelin head, arrow tip, helmet core and more).
-- **Smeltry:** melts two kinds of ingot into an alloy, burning a piece of fuel (coal, blaze powder or redstone) for each batch.
+- **Smeltry:** melts two kinds of ingot into an alloy by itself, a few seconds for each batch, burning a piece of fuel (coal, blaze powder or redstone).
 - **Sewing Machine:** bindings, bowstrings and armor linings from leather, string, wool and phantom membrane.
 - **Part Bench:** handles, long shafts, crossguards, bow limbs and the crossbow stock and prod.
 - **Assembly Table:** combines the parts into finished gear, shows the stats before you take it, sockets and extracts augments, repairs, takes gear apart and swaps one part for another.

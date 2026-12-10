@@ -499,28 +499,49 @@ public final class Tour {
             log("VERIFY config sweep: Barely Tinkered pickaxe enchanted " + enchantedGear.isEnchanted() + ", plain vanilla pickaxe enchanted " + enchantedVanilla.isEnchanted()
                     + " " + verdict(!enchantedGear.isEnchanted() && enchantedVanilla.isEnchanted()));
         }
-        // 9. Smeltry: bronze through the real menu (3 copper, 1 iron, coal), taken with a shift-click; and the Forging Anvil no longer lists alloys
+        // 9. Smeltry: no list, no click. Without fuel nothing happens; with fuel it cooks bronze by itself over its duration and the output slot fills
+        final net.minecraft.core.BlockPos[] smeltryPos = new net.minecraft.core.BlockPos[1];
         station(server, 3, ModContent.SMELTRY, new ItemStack[] {
                 new ItemStack(net.minecraft.world.item.Items.COPPER_INGOT, 3), new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 1),
-                new ItemStack(net.minecraft.world.item.Items.COAL, 1) }, "verify_smeltry", false);
+                ItemStack.EMPTY, ItemStack.EMPTY }, "verify_smeltry_nofuel", false);
+        Thread.sleep(1500);
         onClient(() -> {
-            var out = mc.player.containerMenu.slots.get(3).getItem();
-            log("VERIFY smeltry: output " + out.getCount() + " x " + out.getItem() + " " + verdict(out.getItem() == ModContent.item("bronze_ingot") && out.getCount() == 4));
+            var menu = (com.itmecasey.barelytinkered.menu.SmeltryMenu) mc.player.containerMenu;
+            var out = menu.slots.get(3).getItem();
+            log("VERIFY smeltry without fuel: progress " + menu.progress() + ", output empty " + out.isEmpty() + " " + verdict(menu.progress() == 0 && out.isEmpty()));
         });
+        onServer(server, player -> {
+            smeltryPos[0] = player.blockPosition().offset(3, 0, 0);
+            ((net.minecraft.world.Container) player.level().getBlockEntity(smeltryPos[0])).setItem(2, new ItemStack(net.minecraft.world.item.Items.COAL, 1));
+        });
+        Thread.sleep(2500);
+        onClient(() -> {
+            var menu = (com.itmecasey.barelytinkered.menu.SmeltryMenu) mc.player.containerMenu;
+            log("VERIFY smeltry cooking: progress " + menu.progress() + " of " + menu.total() + " " + verdict(menu.progress() > 0 && menu.total() == 160 && menu.progress() < menu.total()));
+        });
+        shot("verify_smeltry");
+        Thread.sleep(8000);
+        onClient(() -> {
+            var menu = (com.itmecasey.barelytinkered.menu.SmeltryMenu) mc.player.containerMenu;
+            var out = menu.slots.get(3).getItem();
+            log("VERIFY smeltry finished: output " + out.getCount() + " x " + out.getItem() + ", ingots and fuel used up "
+                    + (menu.slots.get(0).getItem().isEmpty() && menu.slots.get(1).getItem().isEmpty() && menu.slots.get(2).getItem().isEmpty()) + " "
+                    + verdict(out.getItem() == ModContent.item("bronze_ingot") && out.getCount() == 4 && menu.slots.get(0).getItem().isEmpty()
+                    && menu.slots.get(1).getItem().isEmpty() && menu.slots.get(2).getItem().isEmpty()));
+        });
+        shot("verify_smeltry_done");
         clientShiftClick(3);
         Thread.sleep(600);
         onClient(() -> {
             var menu = mc.player.containerMenu;
-            boolean emptied = menu.slots.get(0).getItem().isEmpty() && menu.slots.get(1).getItem().isEmpty() && menu.slots.get(2).getItem().isEmpty();
             int bronze = 0;
             for (var slot : menu.slots) {
                 if (slot.container == mc.player.getInventory() && slot.getItem().getItem() == ModContent.item("bronze_ingot")) {
                     bronze += slot.getItem().getCount();
                 }
             }
-            log("VERIFY smeltry take: inputs used up " + emptied + ", bronze in the inventory " + bronze + " " + verdict(emptied && bronze == 4));
+            log("VERIFY smeltry take: output slot empty " + menu.slots.get(3).getItem().isEmpty() + ", bronze in the inventory " + bronze + " " + verdict(menu.slots.get(3).getItem().isEmpty() && bronze == 4));
         });
-        shot("verify_smeltry_after");
         onClient(() -> mc.player.closeContainer());
         Thread.sleep(600);
         station(server, 3, ModContent.FORGING_ANVIL, new ItemStack[] { ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY }, "verify_anvil_no_alloys", false);

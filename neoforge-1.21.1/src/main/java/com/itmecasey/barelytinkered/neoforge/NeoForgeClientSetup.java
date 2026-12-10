@@ -3,6 +3,7 @@ package com.itmecasey.barelytinkered.neoforge;
 import com.itmecasey.barelytinkered.ModContent;
 import com.itmecasey.barelytinkered.client.ModularProjectileRenderer;
 import com.itmecasey.barelytinkered.client.screen.AssemblyTableScreen;
+import com.itmecasey.barelytinkered.client.screen.SmeltryScreen;
 import com.itmecasey.barelytinkered.client.screen.StationScreens;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -34,7 +35,7 @@ final class NeoForgeClientSetup {
 
     private static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModContent.FORGING_ANVIL_MENU, StationScreens.ForgingAnvil::new);
-        event.register(ModContent.SMELTRY_MENU, StationScreens.Smeltry::new);
+        event.register(ModContent.SMELTRY_MENU, SmeltryScreen::new);
         event.register(ModContent.SEWING_MACHINE_MENU, StationScreens.SewingMachine::new);
         event.register(ModContent.PART_BENCH_MENU, StationScreens.PartBench::new);
         event.register(ModContent.ASSEMBLY_TABLE_MENU, AssemblyTableScreen::new);

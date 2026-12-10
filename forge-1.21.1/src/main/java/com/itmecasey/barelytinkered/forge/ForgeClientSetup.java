@@ -4,6 +4,7 @@ import com.itmecasey.barelytinkered.ModContent;
 import com.itmecasey.barelytinkered.client.ModularProjectileRenderer;
 import com.itmecasey.barelytinkered.client.TinkerColors;
 import com.itmecasey.barelytinkered.client.screen.AssemblyTableScreen;
+import com.itmecasey.barelytinkered.client.screen.SmeltryScreen;
 import com.itmecasey.barelytinkered.client.screen.StationScreens;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraftforge.client.event.EntityRenderersEvent;
@@ -20,7 +21,7 @@ final class ForgeClientSetup {
         IEventBus modBus = context.getModEventBus();
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> {
             MenuScreens.register(ModContent.FORGING_ANVIL_MENU, StationScreens.ForgingAnvil::new);
-            MenuScreens.register(ModContent.SMELTRY_MENU, StationScreens.Smeltry::new);
+            MenuScreens.register(ModContent.SMELTRY_MENU, SmeltryScreen::new);
             MenuScreens.register(ModContent.SEWING_MACHINE_MENU, StationScreens.SewingMachine::new);
             MenuScreens.register(ModContent.PART_BENCH_MENU, StationScreens.PartBench::new);
             MenuScreens.register(ModContent.ASSEMBLY_TABLE_MENU, AssemblyTableScreen::new);

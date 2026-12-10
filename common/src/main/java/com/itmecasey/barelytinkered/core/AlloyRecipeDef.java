@@ -10,7 +10,7 @@ public record AlloyRecipeDef(
         String resultMaterial,
         List<IngredientSpec> inputs,
         boolean requiresFlux,
-        int hammerDamage
+        int duration
 ) {
     public record IngredientSpec(String item, String tag, int count) {
         public boolean matches(String itemId, java.util.Set<String> itemTags) {

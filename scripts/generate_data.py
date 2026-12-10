@@ -456,12 +456,12 @@ def generate_augments() -> list[str]:
 
 def generate_alloys() -> list[str]:
     alloys = [
-        {"id": "barelytinkered:bronze_ingot", "result_item": "barelytinkered:bronze_ingot", "result_count": 4, "result_material": "barelytinkered:bronze", "inputs": [{"tag": "c:ingots/copper", "count": 3}, {"tag": "c:ingots/iron", "count": 1}], "requires_flux": True},
-        {"id": "barelytinkered:steel_ingot", "result_item": "barelytinkered:steel_ingot", "result_count": 2, "result_material": "barelytinkered:steel", "inputs": [{"tag": "c:ingots/iron", "count": 2}, {"tag": "minecraft:coals", "count": 2}], "requires_flux": True},
-        {"id": "barelytinkered:brass_ingot", "result_item": "barelytinkered:brass_ingot", "result_count": 3, "result_material": "barelytinkered:brass", "inputs": [{"tag": "c:ingots/copper", "count": 2}, {"tag": "c:ingots/gold", "count": 1}], "requires_flux": True},
-        {"id": "barelytinkered:electrum_ingot", "result_item": "barelytinkered:electrum_ingot", "result_count": 2, "result_material": "barelytinkered:electrum", "inputs": [{"tag": "c:ingots/gold", "count": 1}, {"tag": "c:ingots/copper", "count": 1}], "requires_flux": True},
-        {"id": "barelytinkered:damascus_steel_ingot", "result_item": "barelytinkered:damascus_steel_ingot", "result_count": 2, "result_material": "barelytinkered:damascus_steel", "inputs": [{"tag": "c:ingots/steel", "count": 2}, {"tag": "c:ingots/iron", "count": 1}], "requires_flux": True},
-        {"id": "barelytinkered:nethersteel_ingot", "result_item": "barelytinkered:nethersteel_ingot", "result_count": 2, "result_material": "barelytinkered:nethersteel", "inputs": [{"tag": "c:ingots/steel", "count": 2}, {"item": "minecraft:netherite_scrap", "count": 1}], "requires_flux": True},
+        {"id": "barelytinkered:bronze_ingot", "result_item": "barelytinkered:bronze_ingot", "result_count": 4, "result_material": "barelytinkered:bronze", "inputs": [{"tag": "c:ingots/copper", "count": 3}, {"tag": "c:ingots/iron", "count": 1}], "requires_flux": True, "duration": 160},
+        {"id": "barelytinkered:steel_ingot", "result_item": "barelytinkered:steel_ingot", "result_count": 2, "result_material": "barelytinkered:steel", "inputs": [{"tag": "c:ingots/iron", "count": 2}, {"tag": "minecraft:coals", "count": 2}], "requires_flux": True, "duration": 200},
+        {"id": "barelytinkered:brass_ingot", "result_item": "barelytinkered:brass_ingot", "result_count": 3, "result_material": "barelytinkered:brass", "inputs": [{"tag": "c:ingots/copper", "count": 2}, {"tag": "c:ingots/gold", "count": 1}], "requires_flux": True, "duration": 160},
+        {"id": "barelytinkered:electrum_ingot", "result_item": "barelytinkered:electrum_ingot", "result_count": 2, "result_material": "barelytinkered:electrum", "inputs": [{"tag": "c:ingots/gold", "count": 1}, {"tag": "c:ingots/copper", "count": 1}], "requires_flux": True, "duration": 160},
+        {"id": "barelytinkered:damascus_steel_ingot", "result_item": "barelytinkered:damascus_steel_ingot", "result_count": 2, "result_material": "barelytinkered:damascus_steel", "inputs": [{"tag": "c:ingots/steel", "count": 2}, {"tag": "c:ingots/iron", "count": 1}], "requires_flux": True, "duration": 240},
+        {"id": "barelytinkered:nethersteel_ingot", "result_item": "barelytinkered:nethersteel_ingot", "result_count": 2, "result_material": "barelytinkered:nethersteel", "inputs": [{"tag": "c:ingots/steel", "count": 2}, {"item": "minecraft:netherite_scrap", "count": 1}], "requires_flux": True, "duration": 300},
     ]
     names = []
     for r in alloys:

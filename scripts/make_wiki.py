@@ -63,7 +63,7 @@ page("home", {
 2. [[gear]] shows which parts every gear type needs and what each part adds.
 3. [[materials]] and [[alloys]] cover the 28 materials and how to make the alloys.
 4. [[augments]] and [[armor]] cover the abilities you socket into gear.
-5. [[interface]] covers the screen themes and the station sounds.
+5. [[interface]] covers the screen themes, the station sounds and Tinker's Guide, the in-game book.
 6. [[datapacks]], [[scripting]] and [[compatibility]] are for pack makers.
 """)
 
@@ -83,11 +83,11 @@ Heads, blades, tips and armor cores from metal and other hard materials, with th
 
 ## Smeltry
 
-Melts two kinds of ingot together into an alloy (see [[alloys]]). Put the two ingots in the top slots and a fuel (coal, blaze powder or redstone) in the slot below them, pick the alloy in the list and take the result. No hammer is needed.
+Melts two kinds of ingot together into an alloy (see [[alloys]]). Put the two ingots in the top slots and a fuel (coal, blaze powder or redstone) in the slot below them. There is no list to pick from: when the ingots match an alloy it starts by itself, an arrow fills while it works, and the alloy appears in the output slot. No hammer is needed.
 
 ## Sewing Machine
 
-Bindings, bowstrings and armor linings from leather, string, wool and phantom membrane: binding collar, bowstring, armor lining.
+Bindings, bowstrings and armor linings from leather, string, wool, paper and phantom membrane: binding collar, bowstring, armor lining.
 
 ## Part Bench
 
@@ -95,7 +95,7 @@ Handles, shafts and the wooden parts of ranged weapons: tool handle, long shaft,
 
 ## Assembly Table
 
-Combines the parts into finished gear and shows the stats before you take it. It also sockets and extracts [[augments]], repairs gear, takes gear apart and swaps one part for another. A Resonance Extraction Catalyst takes an augment back out.
+Combines the parts into finished gear and shows the stats before you take it. Its five part slots sit on a ring, clockwise from the top; the fifth takes an optional binding collar for the Trinity Tool, the bow and the other tools. It also sockets and extracts [[augments]], repairs gear, takes gear apart and swaps one part for another. A Resonance Extraction Catalyst takes an augment back out.
 
 In the Assemble tab a list on the left holds every tool, weapon, ranged weapon, ammo and armor piece. Pick one and faded part icons appear in the empty input slots, showing which part goes where; a fainter icon is an optional part. Pick the same row again to clear it. Parts are quick-moved into the inputs with Shift-click, and Shift-click on the output takes the result.
 """)
@@ -157,12 +157,12 @@ Materials without a head (leather, string, wool, phantom membrane) make bindings
 arows = []
 for stem, a in sorted(alloys.items()):
     ins = " + ".join(f'{i["count"]} {(i.get("tag") or i.get("item")).split(":")[1].replace("ingots/", "").replace("_", " ")}' for i in a["inputs"])
-    arows.append(f'| {title(stem.replace("_ingot", ""))} | {ins} | {a["result_count"]} |')
+    arows.append(f'| {title(stem.replace("_ingot", ""))} | {ins} | {a["result_count"]} | {a["duration"] // 20} s |')
 page("alloys", {"title": "Alloys", "summary": "The six alloys made at the Smeltry."}, """
 Alloys are made at the Smeltry from ingots you already have, and burn a piece of fuel (coal, blaze powder or redstone) for each batch.
 
-| Alloy | Inputs | Makes |
-|---|---|---|
+| Alloy | Inputs | Makes | Time |
+|---|---|---|---|
 """ + "\n".join(arows) + "\n")
 
 CAT = {"harvest_tools": "tools", "melee_weapons": "melee", "ranged_weapons": "ranged", "throwable_weapons": "thrown", "helmet": "helmet",
@@ -206,6 +206,10 @@ Every station screen has a flat look in three themes: dark, medium and light.
 
 A small square button with a gradient glyph sits on the title line of each station, at the right. Click it to switch to the next theme (dark, then medium, then light, then dark again). Hover it to see the name of the current theme. The choice is shared by all four stations and is saved in `config/barelytinkered-gui.txt` in the game folder, so it is kept between sessions. Delete that file to go back to dark.
 
+## Tinker's Guide
+
+An in-game book, crafted from a book and an iron ingot. Use it to open a screen with four chapters on tabs: Materials, Parts, Augments and Stations. Every entry has its icon beside it, the stations are drawn as blocks, and the text is built from what is loaded, so materials, parts and augments added by a datapack or script appear in it. Scroll with the mouse wheel.
+
 ## Sounds
 
 Each station has its own sound, played when you take a finished item from its output slot:
@@ -229,7 +233,7 @@ Everything the mod adds is data in `data/<namespace>/barely_tinkered/`:
 | `materials` | a material: tier, color palette, ingredient and the stats it gives each part kind |
 | `parts` | a part: the station that makes it, its category, material cost and stat weights |
 | `augments` | an augment: levels, slot cost, the gear categories it fits and its effect |
-| `alloy_recipes` | an alloy: inputs, result and whether it needs fuel |
+| `alloy_recipes` | an alloy: inputs, result, whether it needs fuel and its `duration` in ticks |
 
 A new file adds a definition, and a file with the same id replaces one. A multiplayer server sends its definitions to every client when it joins and after a reload, so a modded server needs no matching resource pack.
 

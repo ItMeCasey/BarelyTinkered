@@ -13,5 +13,6 @@
       "count": 1
     }
   ],
-  "requires_flux": true
+  "requires_flux": true,
+  "duration": 300
 }

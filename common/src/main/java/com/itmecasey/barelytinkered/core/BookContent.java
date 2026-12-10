@@ -67,7 +67,7 @@ public final class BookContent {
     private BookContent() {}
 
     public static List<Chapter> chapters(TinkerDataRegistry registry) {
-        return List.of(materials(registry), parts(registry), augments(registry), stations());
+        return List.of(materials(registry), parts(registry), augments(registry), stations(registry));
     }
 
     public static Chapter materials(TinkerDataRegistry registry) {
@@ -156,15 +156,12 @@ public final class BookContent {
         return new Chapter("Augments", out);
     }
 
-    public static Chapter stations() {
+    public static Chapter stations(TinkerDataRegistry registry) {
         return new Chapter("Stations", List.of(
                 new Entry("Forging Anvil", "Heads and cores", List.of(
                         "Forges the hard parts from metal: pickaxe heads, blades, tips and armor cores. Needs a Forging Hammer."),
                         Icon.item("forging_anvil")),
-                new Entry("Smeltry", "Alloys", List.of(
-                        "Melts two kinds of ingot together into an alloy: bronze, steel, brass, electrum, damascus steel and nethersteel.",
-                        "Burns a piece of fuel (coal, blaze powder or redstone) for each batch."),
-                        Icon.item("smeltry")),
+                new Entry("Smeltry", "Alloys", smeltryLines(registry), Icon.item("smeltry")),
                 new Entry("Sewing Machine", "Soft parts", List.of(
                         "Sews armor linings and bindings from leather, string, wool, paper and phantom membrane. Needs thread."),
                         Icon.item("sewing_machine")),
@@ -197,6 +194,30 @@ public final class BookContent {
         }
         return Icon.part(p.id(), registry.allMaterials().stream().filter(m -> GearStatCalculator.supportsPart(m, p))
                 .map(MaterialDef::id).findFirst().orElse("barelytinkered:iron"));
+    }
+
+    /** What the Smeltry does, then one line for each alloy it makes: what goes in, what comes out and how long it takes. */
+    private static List<String> smeltryLines(TinkerDataRegistry registry) {
+        List<String> lines = new ArrayList<>();
+        lines.add("Put two kinds of ingot in the top slots and a fuel (coal, blaze powder or redstone) below them. It works by itself, and burns one piece of fuel for each batch.");
+        List<AlloyRecipeDef> alloys = new ArrayList<>(registry.allAlloys());
+        alloys.sort(Comparator.comparing(AlloyRecipeDef::id));
+        for (AlloyRecipeDef a : alloys) {
+            List<String> in = new ArrayList<>();
+            for (AlloyRecipeDef.IngredientSpec spec : a.inputs()) {
+                String name = spec.tag() != null && !spec.tag().isEmpty() ? tagName(spec.tag()) : pretty(spec.item()).toLowerCase(Locale.ROOT);
+                in.add(spec.count() + " " + name);
+            }
+            lines.add(pretty(a.resultItem()) + ": " + String.join(" and ", in) + " make " + a.resultCount() + ", in " + (a.duration() / 20) + " seconds.");
+        }
+        return lines;
+    }
+
+    /** "c:ingots/copper" becomes "copper", "minecraft:coals" becomes "coal". */
+    private static String tagName(String tag) {
+        String path = tag.substring(tag.indexOf(':') + 1);
+        String last = path.contains("/") ? path.substring(path.lastIndexOf('/') + 1) : path;
+        return last.endsWith("s") && !path.contains("/") ? last.substring(0, last.length() - 1) : last.replace('_', ' ');
     }
 
     private static String fits(AugmentDef a) {

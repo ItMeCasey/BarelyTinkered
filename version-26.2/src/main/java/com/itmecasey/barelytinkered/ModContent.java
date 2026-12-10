@@ -92,7 +92,7 @@ public final class ModContent {
 
     static {
         FORGING_ANVIL = block("forging_anvil", new StationBlock(blockProps("forging_anvil").noOcclusion().mapColor(MapColor.METAL).strength(4.0F, 12.0F).sound(SoundType.ANVIL).requiresCorrectToolForDrops(), ForgingAnvilBlockEntity::new));
-        SMELTRY = block("smeltry", new StationBlock(blockProps("smeltry").noOcclusion().mapColor(MapColor.STONE).strength(3.5F, 8.0F).sound(SoundType.STONE).requiresCorrectToolForDrops(), SmeltryBlockEntity::new));
+        SMELTRY = block("smeltry", new com.itmecasey.barelytinkered.block.SmeltryBlock(blockProps("smeltry").noOcclusion().mapColor(MapColor.STONE).strength(3.5F, 8.0F).sound(SoundType.STONE).requiresCorrectToolForDrops(), SmeltryBlockEntity::new));
         SEWING_MACHINE = block("sewing_machine", new StationBlock(blockProps("sewing_machine").noOcclusion().mapColor(MapColor.WOOD).strength(2.5F, 5.0F).sound(SoundType.WOOD), SewingMachineBlockEntity::new));
         PART_BENCH = block("part_bench", new StationBlock(blockProps("part_bench").noOcclusion().mapColor(MapColor.WOOD).strength(2.5F, 5.0F).sound(SoundType.WOOD), PartBenchBlockEntity::new));
         ASSEMBLY_TABLE = block("assembly_table", new StationBlock(blockProps("assembly_table").noOcclusion().mapColor(MapColor.METAL).strength(3.5F, 8.0F).sound(SoundType.METAL).requiresCorrectToolForDrops(), AssemblyTableBlockEntity::new));

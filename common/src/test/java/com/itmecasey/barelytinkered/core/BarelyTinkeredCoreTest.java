@@ -363,6 +363,10 @@ class BarelyTinkeredCoreTest {
         assertEquals(List.of("forging_anvil", "smeltry", "sewing_machine", "part_bench", "assembly_table"), chapters.get(3).entries().stream().map(e -> e.icon().id()).toList());
         assertTrue(chapters.get(2).entries().stream().allMatch(e -> e.icon().kind().equals("item") && e.icon().id().startsWith("augment_")));
         assertTrue(chapters.get(1).entries().stream().allMatch(e -> e.icon().kind().equals("part") && registry.getMaterial(e.icon().material()).isPresent()));
+        var smeltry = chapters.get(3).entries().stream().filter(e -> e.title().equals("Smeltry")).findFirst().orElseThrow();
+        assertEquals(1 + registry.allAlloys().size(), smeltry.lines().size());
+        assertTrue(smeltry.lines().stream().anyMatch(l -> l.startsWith("Bronze Ingot: 3 copper and 1 iron make 4, in 8 seconds")), smeltry.lines().toString());
+        assertTrue(smeltry.lines().stream().anyMatch(l -> l.startsWith("Steel Ingot: 2 iron and 2 coal make 2, in 10 seconds")), smeltry.lines().toString());
         var iron = chapters.get(0).entries().stream().filter(e -> e.title().equals("Iron")).findFirst().orElseThrow();
         assertEquals("Tier 2", iron.label());
         assertTrue(iron.lines().stream().anyMatch(l -> l.startsWith("Head: durability 340")));
@@ -383,6 +387,11 @@ class BarelyTinkeredCoreTest {
         assertEquals("barelytinkered:bronze_ingot", bronze.get().resultItem());
         assertEquals(4, bronze.get().resultCount());
         assertTrue(StationServices.findMatchingAlloy(copperAndIron, false, registry).isEmpty());   // the fuel is still needed
+        // every alloy recipe has a duration in ticks, from its JSON
+        for (var alloy : registry.allAlloys()) {
+            assertTrue(alloy.duration() >= 20, alloy.id());
+        }
+        assertEquals(160, bronze.get().duration());
         assertTrue(StationType.fromId("smeltry") == StationType.SMELTRY);
         // No part is made at the Smeltry: parts stay at the Forging Anvil, Sewing Machine and Part Bench.
         assertTrue(registry.partsForStation(StationType.SMELTRY).isEmpty());

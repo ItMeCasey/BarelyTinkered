@@ -352,7 +352,7 @@ public final class TinkerDataRegistry {
         int resultCount = getInt(obj, "result_count", 1);
         String resultMaterial = obj.has("result_material") ? obj.get("result_material").getAsString() : "";
         boolean requiresFlux = !obj.has("requires_flux") || obj.get("requires_flux").getAsBoolean();
-        int hammerDamage = getInt(obj, "hammer_damage", 1);
+        int duration = Math.max(20, getInt(obj, "duration", 200));
         List<AlloyRecipeDef.IngredientSpec> inputs = new ArrayList<>();
         for (JsonElement el : obj.getAsJsonArray("inputs")) {
             JsonObject in = el.getAsJsonObject();
@@ -362,7 +362,7 @@ public final class TinkerDataRegistry {
                     getInt(in, "count", 1)
             ));
         }
-        return new AlloyRecipeDef(id, resultItem, resultCount, resultMaterial, List.copyOf(inputs), requiresFlux, hammerDamage);
+        return new AlloyRecipeDef(id, resultItem, resultCount, resultMaterial, List.copyOf(inputs), requiresFlux, duration);
     }
 
     private static List<String> stringList(JsonArray arr) {

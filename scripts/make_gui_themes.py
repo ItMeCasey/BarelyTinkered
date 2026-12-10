@@ -29,12 +29,12 @@ TITLES = {"forging_anvil": "Forging Anvil", "smeltry": "Smeltry", "sewing_machin
 # slot top-left corners of the 16 pixel item area, as the menus place them
 INPUTS = {
     "forging_anvil": [(83, 23), (83, 49), (103, 49)],
-    "smeltry": [(83, 23), (103, 23), (93, 49)],
+    "smeltry": [(46, 22), (68, 22), (57, 54)],
     "sewing_machine": [(83, 23), (83, 49), (103, 49)],
     "part_bench": [(89, 35)],
     "assembly_table": [(42, 37), (60, 50), (53, 71), (31, 71), (24, 50)],
 }
-OUTPUT = {"forging_anvil": (144, 34), "smeltry": (144, 34), "sewing_machine": (144, 34), "part_bench": (145, 34), "assembly_table": (121, 50)}
+OUTPUT = {"forging_anvil": (144, 34), "smeltry": (130, 34), "sewing_machine": (144, 34), "part_bench": (145, 34), "assembly_table": (121, 50)}
 
 
 def mix(a, b, t):
@@ -132,6 +132,30 @@ def station_texture(station, theme):
     ring_slot(d, th, ox, oy, acc)
     ax = (ox - 4 - 14) if station != "part_bench" else 118
     arrow(d, 126 if station != "part_bench" else 116, 43, acc)
+    inventory(d, th, 84)
+    return im
+
+
+def wide_arrow(d, x, y, color):
+    """The Smeltry's progress arrow: 24 wide, a 4 pixel shaft and an 8 wide head, centered on y (the screen paints over it as the batch cooks)."""
+    rect(d, x, y - 2, x + 15, y + 1, color)
+    for c in range(8):
+        h = 7 - c
+        if h > 0:
+            rect(d, x + 16 + c, y - h, x + 16 + c, y + h - 1, color)
+
+
+def smeltry_texture(theme):
+    """Two ingot slots, a fuel slot under them, a wide arrow and the output; no recipe list."""
+    th = THEMES[theme]
+    acc = accent("smeltry", th)
+    im, d = window(th, 176, 166)
+    panel(d, th, 7, 15, 168, 78)
+    for i, (sx, sy) in enumerate(INPUTS["smeltry"]):
+        slot(d, th, sx, sy, acc if i == 2 else None)
+    wide_arrow(d, 92, 38, mix(th["panel_edge"], th["muted"], 0.5))
+    ox, oy = OUTPUT["smeltry"]
+    ring_slot(d, th, ox, oy, acc)
     inventory(d, th, 84)
     return im
 
@@ -261,12 +285,12 @@ def main():
     for theme in THEMES:
         (GUI / theme).mkdir(parents=True, exist_ok=True)
         for station in ("forging_anvil", "smeltry", "sewing_machine", "part_bench"):
-            station_texture(station, theme).save(GUI / theme / f"{station}.png")
+            (smeltry_texture(theme) if station == "smeltry" else station_texture(station, theme)).save(GUI / theme / f"{station}.png")
         assembly_texture(theme).save(GUI / theme / "assembly_table.png")
     for theme in THEMES:
         (OUT / theme).mkdir(parents=True, exist_ok=True)
         for station in ("forging_anvil", "smeltry", "sewing_machine", "part_bench"):
-            station_texture(station, theme).save(OUT / theme / f"{station}.png")
+            (smeltry_texture(theme) if station == "smeltry" else station_texture(station, theme)).save(OUT / theme / f"{station}.png")
         assembly_texture(theme).save(OUT / theme / "assembly_table.png")
     board(["forging_anvil", "smeltry", "sewing_machine", "part_bench"], list(THEMES), 2, OUT / "preview_stations.png")
     board(["assembly_table"], list(THEMES), 2, OUT / "preview_assembly.png")
