@@ -404,6 +404,27 @@ class BarelyTinkeredCoreTest {
     }
 
     @Test
+    void materialsFromOtherModsAreFoundByTheirIngotTagAndMakeParts() {
+        // Any item another mod puts in the shared ingot tag is that material, whoever made the item.
+        for (String metal : List.of("tin", "silver", "lead", "nickel", "zinc", "aluminum", "invar", "constantan", "cobalt", "osmium")) {
+            var found = registry.findMaterialForItem("othermod:" + metal + "_ingot", Set.of("c:ingots/" + metal));
+            assertTrue(found.isPresent(), metal);
+            assertEquals("barelytinkered:" + metal, found.get().id());
+            assertTrue(found.get().requiresExternalTag(), metal);
+            // and the part comes out of the Forging Anvil like any other
+            var part = StationServices.tryCraftPart(StationType.FORGING_ANVIL, "barelytinkered:pickaxe_head", found.get().id(), 5, true, true, registry);
+            assertTrue(part.isPresent(), metal);
+        }
+        // an item in no matching tag is nothing
+        assertTrue(registry.findMaterialForItem("othermod:mystery_ingot", Set.of("c:ingots/mystery")).isEmpty());
+        // paper makes bindings and nothing else
+        var paper = registry.findMaterialForItem("minecraft:paper", Set.of()).orElseThrow();
+        assertEquals("barelytinkered:paper", paper.id());
+        assertTrue(StationServices.tryCraftPart(StationType.SEWING_MACHINE, "barelytinkered:binding_collar", paper.id(), 5, false, true, registry).isPresent());
+        assertTrue(StationServices.tryCraftPart(StationType.FORGING_ANVIL, "barelytinkered:pickaxe_head", paper.id(), 5, true, true, registry).isEmpty());
+    }
+
+    @Test
     void paletteRampAndLayerResolver() {
         MaterialPalette pal = new MaterialPalette("steel", 0x23272E, 0x4A525D, 0x8C98A8);
         int[] ramp = PaletteRampGenerator.getOrCreateRamp(pal);

@@ -252,6 +252,56 @@ A new file adds a definition, and a file with the same id replaces one. A multip
 }
 ```
 
+## An augment
+
+```json
+{
+  "id": "mypack:deep_core",
+  "display_item": "minecraft:diamond",
+  "max_level": 3,
+  "slot_cost_per_level": 1,
+  "flat_slot_cost": true,
+  "applicable_categories": ["barelytinkered:harvest_tools"],
+  "incompatible_with": [],
+  "effect": {
+    "type": "barelytinkered:durability",
+    "levels": [
+      { "durability_multiplier": 1.25 },
+      { "durability_multiplier": 1.5 },
+      { "durability_multiplier": 2.0, "unbreakable": 1 }
+    ]
+  }
+}
+```
+
+| Key | What it does |
+|---|---|
+| `max_level`, `slot_cost_per_level` | how many levels it has and how many slots each level takes |
+| `flat_slot_cost` | `true` makes it take its slots once however high the level goes, so each extra copy only raises the level (Haste Core and Eternal Core) |
+| `permanent` | `true` means it can never be taken out (Hollow Lattice) |
+| `random_level` | `true` rolls the level from 1 to `max_level` when it is socketed, and only one can be socketed (Hollow Lattice) |
+| `bonus_slots` | slots it adds to the gear (Hollow Lattice adds 2) |
+| `applicable_categories`, `incompatible_with` | the gear categories it fits and the augments it cannot share a piece with |
+| `effect.levels` | one object for each level; the keys the mod reads are `mining_speed_multiplier`, `durability_multiplier`, `unbreakable` (any value above 0), `base_stat_multiplier` (lowers durability, mining speed, damage, armor and toughness) and `radius` (read for Blasting Charge only) |
+
+The mining speed, durability, unbreakable and base stat keys work on any augment you define, as do the slot keys. Abilities such as flight, lifesteal or area mining are built into the mod and tied to its own augments, so a new augment adds numbers, not a new ability. `display_item` must be an item that exists: a datapack cannot add the augment item itself.
+
+## An alloy
+
+```json
+{
+  "id": "mypack:glass_steel",
+  "result_item": "minecraft:iron_ingot",
+  "result_count": 3,
+  "result_material": "barelytinkered:steel",
+  "inputs": [ { "tag": "c:ingots/iron", "count": 1 }, { "item": "minecraft:quartz", "count": 1 } ],
+  "requires_flux": true,
+  "duration": 300
+}
+```
+
+The Smeltry makes alloys. `requires_flux` means it burns a piece of fuel for the batch, and `duration` is how long the batch takes in ticks (20 to a second, at least 20, 200 when left out).
+
 Look at the files in the mod jar for every field: they are the same format the mod uses itself. For scripts see [[scripting]].
 """)
 

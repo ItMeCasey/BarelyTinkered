@@ -143,6 +143,10 @@ public final class Tour {
             verifyTour(server);
             return;
         }
+        if ("themes".equals(System.getenv("BARELYTINKERED_TOUR"))) {
+            themesTour(server);
+            return;
+        }
         if ("augtest".equals(System.getenv("BARELYTINKERED_TOUR"))) {
             augTest(server);
             return;
@@ -576,6 +580,43 @@ public final class Tour {
         onClient(() -> mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, slotIndex, 0,
                 net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, mc.player));
         Thread.sleep(700);
+    }
+
+    private static void themesTour(MinecraftServer server) throws Exception {
+        var gameDir = mc.gameDirectory.toPath();
+        while (!com.itmecasey.barelytinkered.core.GuiTheme.get(gameDir).folder.equals("dark")) {
+            com.itmecasey.barelytinkered.core.GuiTheme.cycle(gameDir);
+        }
+        onServer(server, player -> {
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            player.getInventory().setItem(0, part("pickaxe_head", "steel"));
+            player.getInventory().setItem(1, part("tool_handle", "wood"));
+            player.getInventory().setItem(2, part("sword_blade", "iron"));
+            player.getInventory().setItem(3, new ItemStack(ModContent.item("steel_ingot"), 8));
+        });
+        Thread.sleep(800);
+        for (int i = 0; i < 3; i++) {
+            String theme = com.itmecasey.barelytinkered.core.GuiTheme.get(gameDir).folder;
+            station(server, 5, ModContent.FORGING_ANVIL, new ItemStack[0], "theme_" + theme + "_forging_anvil");
+            station(server, 5, ModContent.SMELTRY, new ItemStack[0], "theme_" + theme + "_smeltry");
+            station(server, 5, ModContent.SEWING_MACHINE, new ItemStack[0], "theme_" + theme + "_sewing_machine");
+            station(server, 5, ModContent.PART_BENCH, new ItemStack[0], "theme_" + theme + "_part_bench");
+            station(server, 5, ModContent.ASSEMBLY_TABLE, new ItemStack[0], "theme_" + theme + "_assembly_empty", false);
+            onClient(() -> {
+                try {
+                    var f = mc.gui.screen().getClass().getDeclaredField("selectedRow");
+                    f.setAccessible(true);
+                    f.setInt(mc.gui.screen(), 1);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            Thread.sleep(500);
+            shot("theme_" + theme + "_assembly");
+            onClient(() -> mc.player.closeContainer());
+            Thread.sleep(600);
+            com.itmecasey.barelytinkered.core.GuiTheme.cycle(gameDir);
+        }
     }
 
     private static PartInstance p(String part, String material) {

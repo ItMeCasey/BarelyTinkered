@@ -1307,6 +1307,7 @@ public final class Tour {
         for (int i = 0; i < 3; i++) {
             String theme = com.itmecasey.barelytinkered.core.GuiTheme.get(gameDir).folder;
             station(server, 5, ModContent.FORGING_ANVIL, new ItemStack[0], "theme_" + theme + "_forging_anvil");
+            station(server, 5, ModContent.SMELTRY, new ItemStack[0], "theme_" + theme + "_smeltry");
             station(server, 5, ModContent.SEWING_MACHINE, new ItemStack[0], "theme_" + theme + "_sewing_machine");
             station(server, 5, ModContent.PART_BENCH, new ItemStack[0], "theme_" + theme + "_part_bench");
             station(server, 5, ModContent.ASSEMBLY_TABLE, new ItemStack[0], "theme_" + theme + "_assembly_empty", false);

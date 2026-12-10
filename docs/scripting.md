@@ -48,6 +48,10 @@ Listeners receive an event with these fields; the ones that do not apply are emp
 | `partSwapped` | a part is swapped | `player`, `playerName`, `stack`, `gearType` |
 | `gearBroken` | gear reaches zero durability | `player`, `playerName`, `stack`, `gearType` |
 
+`gearType` is the gear type's name in lowercase: `pickaxe`, `axe`, `shovel`, `hammer`, `trinity_tool`, `sword`, `scimitar`, `cleaver`, `spear`, `warhammer`, `bow`, `crossbow`, `throwing_knife`, `javelin`, `arrow`, `bolt`, `helmet`, `chestplate`, `leggings` or `boots`.
+
+The Smeltry works by itself, so its event fires when an alloy is taken from its output slot: `partCrafted` with `station` set to `smeltry`, the alloy as `stack`, and an empty `partId` and `materialId`. Permanent augments (Hollow Lattice) can never be extracted, so they never fire `augmentExtracted`.
+
 ## Reads
 
 | Call | Returns |
@@ -56,6 +60,8 @@ Listeners receive an event with these fields; the ones that do not apply are emp
 | `partId(stack)`, `partMaterial(stack)` | the part and material of a part item, or an empty string |
 | `materials()`, `parts()`, `augments()`, `alloys()` | all ids |
 | `hasMaterial(id)`, `hasPart(id)`, `hasAugment(id)`, `materialTier(id)` | lookups |
+
+`augments` maps an augment id to its level. For Hollow Lattice the level is the penalty it rolled (1 to 4), and for Haste Core and Eternal Core it is how many were socketed. `totalSlots` already includes slots an augment adds.
 
 ## Changing content
 

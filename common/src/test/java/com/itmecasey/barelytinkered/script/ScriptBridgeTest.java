@@ -74,6 +74,33 @@ class ScriptBridgeTest {
     }
 
     @Test
+    void scriptsCanAddAugmentsAndAlloysWithEveryNewKey() {
+        // an augment that costs one slot at any level, cannot be removed and gives two slots, like the ones the mod ships
+        String augment = "{\"id\":\"mypack:deep_core\",\"display_item\":\"minecraft:diamond\",\"max_level\":3,\"slot_cost_per_level\":1,"
+                + "\"flat_slot_cost\":true,\"permanent\":true,\"random_level\":false,\"bonus_slots\":2,"
+                + "\"applicable_categories\":[\"barelytinkered:harvest_tools\"],\"incompatible_with\":[],"
+                + "\"effect\":{\"type\":\"barelytinkered:durability\",\"levels\":[{\"durability_multiplier\":1.5},{\"durability_multiplier\":2.0},"
+                + "{\"durability_multiplier\":2.0,\"unbreakable\":1}]}}";
+        assertEquals("", ScriptContent.add(ScriptContent.AUGMENTS, augment));
+        String alloy = "{\"id\":\"mypack:glass_steel\",\"result_item\":\"minecraft:iron_ingot\",\"result_count\":3,\"result_material\":\"barelytinkered:steel\","
+                + "\"inputs\":[{\"tag\":\"c:ingots/iron\",\"count\":1},{\"item\":\"minecraft:quartz\",\"count\":1}],\"requires_flux\":false,\"duration\":300}";
+        assertEquals("", ScriptContent.add(ScriptContent.ALLOYS, alloy));
+        registry.refresh();
+        var a = registry.getAugment("mypack:deep_core").orElseThrow();
+        assertTrue(a.flatSlotCost() && a.permanent() && !a.randomLevel());
+        assertEquals(2, a.bonusSlots());
+        assertEquals(1.0, a.levelParams(3).get("unbreakable"));
+        var b = registry.allAlloys().stream().filter(x -> x.id().equals("mypack:glass_steel")).findFirst().orElseThrow();
+        assertEquals(300, b.duration());
+        assertFalse(b.requiresFlux());
+        // and a script alloy without a duration gets the default of 10 seconds
+        String plain = alloy.replace(",\"duration\":300", "").replace("glass_steel", "plain_steel");
+        assertEquals("", ScriptContent.add(ScriptContent.ALLOYS, plain));
+        registry.refresh();
+        assertEquals(200, registry.allAlloys().stream().filter(x -> x.id().equals("mypack:plain_steel")).findFirst().orElseThrow().duration());
+    }
+
+    @Test
     void modJsBridgeDoesNothingWithoutModJs() {
         assertFalse(ModJsBridge.install("BarelyTinkered", new Object()));
         assertTrue(ModJsBridge.clientScript("CLIENT"));
