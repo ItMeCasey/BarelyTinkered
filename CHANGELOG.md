@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.3
+
+- Recipe viewer pages (BEI, JEI, REI): the augment notes now match each augment. Augments that cost one slot in total say "slot in total", permanent ones say "permanent", and Hollow Lattice says "Random 1 to 4, permanent". Its page always shows level 1 instead of a different roll each time. The alloy note ("Smelts for N seconds") is now a language entry.
+
 ## 2026.12.2
 
 - Smeltry: a new station block that makes the six alloys. Put two kinds of ingot in the top slots and a fuel (coal, blaze powder or redstone) below, and it works by itself like a furnace: no list to pick from, an arrow fills for the alloy's duration, then the alloy appears in the output slot and the ingots and one fuel are used up. Each alloy recipe has a `duration` in ticks in its JSON (bronze 8 seconds up to nethersteel 15). No hammer is needed. The Forging Anvil no longer makes alloys: its list shows parts only, and its second ingot slot is gone (anything left in it from an older save is handed back when the anvil is opened). The Smeltry has its own sound, GUI in the three themes, block and recipe (stone bricks, a furnace and iron ingots).
