@@ -98,6 +98,14 @@ public final class ViewerData {
 
     private static final String[] PREFERRED_MATERIALS = {"steel", "wood", "string", "leather", "wool", "flint"};
 
+    /** A random-level augment always shows level 1 on its page, so the page does not change between runs. */
+    private static final java.util.Random LOWEST_ROLL = new java.util.Random() {
+        @Override
+        public int nextInt(int bound) {
+            return 0;
+        }
+    };
+
     private static volatile List<Page> cache;
 
     /** Every page of every kind. Built on first use and again after {@link #reset()}. */
@@ -225,7 +233,7 @@ public final class ViewerData {
             if (out.isEmpty()) {
                 continue;
             }
-            pages.add(new Page(Kind.ALLOY, shortId(alloy.id()), inputs, List.of(out.get(0)), Component.literal("Smelts for " + (alloy.duration() / 20) + " seconds")));
+            pages.add(new Page(Kind.ALLOY, shortId(alloy.id()), inputs, List.of(out.get(0)), Component.translatable("viewer.barelytinkered.alloy_note", alloy.duration() / 20)));
         }
     }
 
@@ -245,7 +253,7 @@ public final class ViewerData {
                 if (built.isEmpty()) {
                     continue;
                 }
-                var socketed = StationServices.trySocketAugment(built.get().gear(), augment.id(), registry);
+                var socketed = StationServices.trySocketAugment(built.get().gear(), augment.id(), registry, LOWEST_ROLL);
                 gearOptions.add(TinkerStacks.createGearStack(built.get().gear(), 1));
                 sockets.add(TinkerStacks.createGearStack(socketed.orElse(built.get().gear()), 1));
             }
@@ -254,7 +262,13 @@ public final class ViewerData {
             if (gearOptions.isEmpty() || item.isEmpty()) {
                 continue;
             }
-            Component note = Component.translatable("viewer.barelytinkered.augment_note", augment.maxLevel(), augment.slotCostPerLevel());
+            Component note = augment.randomLevel()
+                    ? Component.translatable("viewer.barelytinkered.augment_note_random", augment.maxLevel())
+                    : Component.translatable(augment.flatSlotCost() ? "viewer.barelytinkered.augment_note_flat" : "viewer.barelytinkered.augment_note",
+                            augment.maxLevel(), augment.slotCostPerLevel());
+            if (augment.permanent()) {
+                note = Component.empty().append(note).append(Component.translatable("viewer.barelytinkered.augment_permanent"));
+            }
             pages.add(new Page(Kind.AUGMENT, shortId(augment.id()), List.of(gearOptions, item), sockets, note));
         }
     }
