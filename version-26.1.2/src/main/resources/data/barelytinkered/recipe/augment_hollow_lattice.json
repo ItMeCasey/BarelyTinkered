@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "minecraft:netherite_ingot",
+    "minecraft:diamond",
     "minecraft:echo_shard",
     "minecraft:ender_eye"
   ],

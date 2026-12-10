@@ -1,6 +1,6 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-09
+Updated: 2026-12-10
 Summary: Barely Tinkered 2026.12.1 is built for NeoForge and Forge 26.2 (stations, gear, armor, augments, drops, viewers and scripting checked in real clients and servers); the 1.21.1, 26.1.2 and 26.3 ports on both loaders are built and checked in real clients and servers; CI is green on GitHub, the wiki is live, themes, station sounds and the Assembly Table gear list are in, and 2026.12.1 is released (CurseForge beta, GitHub pre-release).
 Spend: none extra (Pixellab subscription generations used for art: 22 of the cycle allowance, 43 left until 2026-12-15)
 

@@ -644,7 +644,7 @@ def generate_versioned_recipes(augments: list[str]):
         "nourishing_weave": ["minecraft:golden_carrot", "minecraft:string", "minecraft:honey_bottle"],
         "hunger_ward": ["minecraft:bread", "minecraft:gold_nugget", "minecraft:string"],
         "aquatic_lung": ["minecraft:pufferfish", "minecraft:glass_bottle", "minecraft:copper_ingot"],
-        "hollow_lattice": ["minecraft:netherite_ingot", "minecraft:echo_shard", "minecraft:ender_eye"],
+        "hollow_lattice": ["minecraft:diamond", "minecraft:echo_shard", "minecraft:ender_eye"],
         "haste_core": ["minecraft:redstone_block", "minecraft:gold_ingot", "minecraft:sugar"],
         "ember_ward": ["minecraft:magma_cream", "minecraft:iron_ingot", "minecraft:string"],
         "swift_stride": ["minecraft:sugar", "minecraft:feather", "minecraft:redstone"],
