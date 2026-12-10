@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.5
+
+- Recipe viewer pages (JEI, REI, BEI): the Assembly Table pages now draw the five part slots in the same ring as the table's screen, with the arrow and output level with it. Slots a gear type does not use show empty. The other categories keep their row.
+
 ## 2026.12.4
 
 - New icons for the eight armor augments: an eye for Night Optics, bubbles for Aquatic Lung, a flame in a shield for Ember Ward, a wheat wreath for Nourishing Weave, a drumstick for Hunger Ward, a winged boot for Swift Stride, a coil spring for Spring Heel and a purple feather for Flight Core. They replace the recolored orbs everywhere the icons show: inventories, the Tinker's Guide and recipe viewers.
