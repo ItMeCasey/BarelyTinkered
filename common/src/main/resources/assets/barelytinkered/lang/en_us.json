@@ -25,7 +25,7 @@
   "viewer.barelytinkered.augments": "Augments",
   "viewer.barelytinkered.augment_note": "Max %s, %s slot each",
   "viewer.barelytinkered.augment_note_flat": "Max %s, %s slot in total",
-  "viewer.barelytinkered.augment_note_random": "Random level 1 to %s",
+  "viewer.barelytinkered.augment_note_random": "Random 1 to %s",
   "viewer.barelytinkered.augment_permanent": ", permanent",
   "viewer.barelytinkered.alloy_note": "Smelts for %s seconds",
   "item.barelytinkered.modular_pickaxe": "Pickaxe",
