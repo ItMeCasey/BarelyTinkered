@@ -946,6 +946,13 @@ public final class Tour {
             show = plugin.getMethod("show", String.class);
         }
         Thread.sleep(8000);
+        for (var page : com.itmecasey.barelytinkered.compat.ViewerData.all()) {
+            if (page.kind() == com.itmecasey.barelytinkered.compat.ViewerData.Kind.AUGMENT
+                    || page.kind() == com.itmecasey.barelytinkered.compat.ViewerData.Kind.ASSEMBLY
+                    || page.kind() == com.itmecasey.barelytinkered.compat.ViewerData.Kind.ALLOY) {
+                log("PAGE " + page.kind() + " " + page.id() + " inputs=" + page.inputs().size() + " | " + page.note().getString());
+            }
+        }
         for (String path : new String[] { "forging_anvil", "sewing_machine", "part_bench", "assembly_table", "alloying", "augments" }) {
             boolean[] ok = new boolean[1];
             onClient(() -> {
