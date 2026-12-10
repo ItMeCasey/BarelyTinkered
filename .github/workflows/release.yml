@@ -124,7 +124,7 @@ jobs:
         run: |
           previous=$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_SHA}^" 2>/dev/null || true)
           {
-            echo "Modular tools, weapons, ranged weapons, ammo and armor built from material parts at four crafting stations, with socketed augments. One jar per loader and Minecraft version."
+            echo "Modular tools, weapons, ranged weapons, ammo and armor built from material parts at five crafting stations, with socketed augments. One jar per loader and Minecraft version."
             echo
             echo "Changes:"
             if [ -n "$previous" ]; then git log --no-merges --pretty='format:- %s' "$previous..${GITHUB_SHA}"; else git log --no-merges -n 20 --pretty='format:- %s'; fi
