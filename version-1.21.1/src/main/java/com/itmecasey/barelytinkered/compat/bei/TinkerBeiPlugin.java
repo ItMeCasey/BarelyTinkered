@@ -38,9 +38,9 @@ public class TinkerBeiPlugin implements IBeiPlugin {
                     .station(kind.stationStack())
                     .size(layout.width, layout.height);
             for (int i = 0; i < layout.inputs; i++) {
-                builder.input(layout.inputX(i) + 1, layout.slotY() + 1);
+                builder.input(layout.inputX(i) + 1, layout.inputY(i) + 1);
             }
-            builder.output(layout.outputX() + 1, layout.slotY() + 1);
+            builder.output(layout.outputX() + 1, layout.outputY() + 1);
             RecipeCategory category = builder.painter(new Painter(layout)).build();
             categories.put(kind, category);
             registration.register(category);
@@ -65,7 +65,7 @@ public class TinkerBeiPlugin implements IBeiPlugin {
         @Override
         public void paint(GuiGraphics g, CustomRecipe recipe, int mouseX, int mouseY) {
             int x = layout.arrowX();
-            int y = ViewerLayout.PAD + 8;
+            int y = layout.outputY() + 8;
             g.fill(x, y, x + ViewerLayout.ARROW - 6, y + 2, 0xFF8B8B8B);
             g.fill(x + ViewerLayout.ARROW - 6, y - 3, x + ViewerLayout.ARROW - 4, y + 5, 0xFF8B8B8B);
             if (recipe.data() instanceof ViewerData.Page page && !page.note().getString().isEmpty()) {

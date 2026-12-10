@@ -141,15 +141,19 @@ public class TinkerJeiPlugin implements IModPlugin {
 
         @Override
         public void setRecipe(IRecipeLayoutBuilder builder, ViewerData.Page page, IFocusGroup focuses) {
-            for (int i = 0; i < page.inputs().size(); i++) {
-                builder.addInputSlot(layout.inputX(i) + 1, layout.slotY() + 1).setStandardSlotBackground().addItemStacks(page.inputs().get(i));
+            for (int i = 0; i < layout.inputs; i++) {
+                if (i < page.inputs().size()) {
+                    builder.addInputSlot(layout.inputX(i) + 1, layout.inputY(i) + 1).setStandardSlotBackground().addItemStacks(page.inputs().get(i));
+                } else if (layout.ring) {
+                    builder.addInputSlot(layout.inputX(i) + 1, layout.inputY(i) + 1).setStandardSlotBackground();
+                }
             }
-            builder.addOutputSlot(layout.outputX() + 1, layout.slotY() + 1).setStandardSlotBackground().add(page.outputs().get(0));
+            builder.addOutputSlot(layout.outputX() + 1, layout.outputY() + 1).setStandardSlotBackground().add(page.outputs().get(0));
         }
 
         @Override
         public void createRecipeExtras(IRecipeExtrasBuilder builder, ViewerData.Page page, IFocusGroup focuses) {
-            builder.addRecipeArrowWidget().setPosition(layout.arrowX(), ViewerLayout.PAD);
+            builder.addRecipeArrowWidget().setPosition(layout.arrowX(), layout.outputY());
             if (!page.note().getString().isEmpty()) {
                 builder.addText(page.note(), layout.width - 2 * ViewerLayout.PAD, ViewerLayout.NOTE_HEIGHT)
                         .setPosition(ViewerLayout.PAD, layout.noteY()).setTextAlignment(mezz.jei.api.gui.placement.HorizontalAlignment.CENTER).setColor(0xFF808080);

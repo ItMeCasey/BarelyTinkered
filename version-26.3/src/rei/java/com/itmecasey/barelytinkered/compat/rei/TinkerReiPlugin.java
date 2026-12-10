@@ -156,11 +156,15 @@ public class TinkerReiPlugin implements REIClientPlugin {
             int ox = bounds.x + 4;
             int oy = bounds.y + 4;
             List<EntryIngredient> inputs = display.getInputEntries();
-            for (int i = 0; i < inputs.size(); i++) {
-                widgets.add(Widgets.createSlot(new Point(ox + layout.inputX(i), oy + layout.slotY())).entries(inputs.get(i)).markInput());
+            for (int i = 0; i < layout.inputs; i++) {
+                if (i < inputs.size()) {
+                    widgets.add(Widgets.createSlot(new Point(ox + layout.inputX(i), oy + layout.inputY(i))).entries(inputs.get(i)).markInput());
+                } else if (layout.ring) {
+                    widgets.add(Widgets.createSlot(new Point(ox + layout.inputX(i), oy + layout.inputY(i))));
+                }
             }
-            widgets.add(Widgets.createArrow(new Point(ox + layout.arrowX(), oy + ViewerLayout.PAD)));
-            widgets.add(Widgets.createSlot(new Point(ox + layout.outputX(), oy + layout.slotY())).entries(display.getOutputEntries().get(0)).markOutput());
+            widgets.add(Widgets.createArrow(new Point(ox + layout.arrowX(), oy + layout.outputY())));
+            widgets.add(Widgets.createSlot(new Point(ox + layout.outputX(), oy + layout.outputY())).entries(display.getOutputEntries().get(0)).markOutput());
             Component note = display.page().note();
             if (!note.getString().isEmpty()) {
                 widgets.add(Widgets.createLabel(new Point(ox + layout.width / 2, oy + layout.noteY()), note).centered().noShadow().color(0xFF606060));
