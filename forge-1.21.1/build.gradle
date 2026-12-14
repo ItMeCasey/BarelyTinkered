@@ -23,6 +23,7 @@ sourceSets {
 }
 
 sourceSets.main.output.resourcesDir = sourceSets.main.java.destinationDirectory.get().asFile
+apply from: '../version-1.21.1/generate-part-models.gradle'
 
 minecraft {
     mappings channel: mapping_channel, version: mapping_version

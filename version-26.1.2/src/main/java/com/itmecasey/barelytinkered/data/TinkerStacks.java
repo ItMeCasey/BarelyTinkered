@@ -10,6 +10,7 @@ import com.itmecasey.barelytinkered.core.GearType;
 import com.itmecasey.barelytinkered.core.TinkerDataRegistry;
 import com.itmecasey.barelytinkered.data.TinkerDataComponents.GearComponentData;
 import com.itmecasey.barelytinkered.data.TinkerDataComponents.PartEntry;
+import com.itmecasey.barelytinkered.item.ModularPartItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -46,11 +47,36 @@ public final class TinkerStacks {
     private TinkerStacks() {}
 
     public static ItemStack createPartStack(String partId, String materialId) {
-        TinkerDataRegistry.instance().ensureLoadedFromClasspath();
-        ItemStack stack = new ItemStack(ModContent.item("modular_part"));
-        stack.set(TinkerDataComponents.PART_DATA, new PartEntry(partId, materialId));
-        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(shortId(partId)), List.of(tintColor(materialId))));
+        PartInstance part = new PartInstance(partId, materialId);
+        ModularPartItem variant = ModContent.partVariant(part);
+        ItemStack stack = new ItemStack(variant != null ? variant : ModContent.item("modular_part"));
+        if (variant == null) {
+            stack.set(TinkerDataComponents.PART_DATA, new PartEntry(partId, materialId));
+        }
+        stack.set(DataComponents.CUSTOM_MODEL_DATA, partModelData(part));
         return stack;
+    }
+
+    private static CustomModelData partModelData(PartInstance part) {
+        return new CustomModelData(List.of(), List.of(), List.of(shortId(part.partId())), List.of(tintColor(part.materialId())));
+    }
+
+    public static CustomModelData partModelData(PartInstance part, int highlightRgb) {
+        return new CustomModelData(List.of(), List.of(), List.of(shortId(part.partId())), List.of(brightenTint(highlightRgb)));
+    }
+
+    /** Upgrades a saved generic part in a player's inventory while keeping its stack components. */
+    public static ItemStack upgradeLegacyPart(ItemStack stack) {
+        if (!stack.is(ModContent.item("modular_part"))) {
+            return stack;
+        }
+        ModularPartItem variant = readPart(stack).map(ModContent::partVariant).orElse(null);
+        if (variant == null) {
+            return stack;
+        }
+        ItemStack upgraded = stack.transmuteCopy(variant);
+        upgraded.remove(TinkerDataComponents.PART_DATA);
+        return upgraded;
     }
 
     /**
@@ -60,7 +86,10 @@ public final class TinkerStacks {
     public static int tintColor(String materialId) {
         TinkerDataRegistry reg = TinkerDataRegistry.instance();
         reg.ensureLoadedFromClasspath();
-        int rgb = reg.getMaterial(materialId).map(m -> m.palette().highlightRgb()).orElse(0xFFFFFF);
+        return brightenTint(reg.getMaterial(materialId).map(m -> m.palette().highlightRgb()).orElse(0xFFFFFF));
+    }
+
+    private static int brightenTint(int rgb) {
         int r = (rgb >> 16) & 0xFF;
         int g = (rgb >> 8) & 0xFF;
         int b = rgb & 0xFF;
@@ -159,6 +188,9 @@ public final class TinkerStacks {
         if (stack.isEmpty()) {
             return Optional.empty();
         }
+        if (stack.getItem() instanceof ModularPartItem item && item.variant() != null) {
+            return Optional.of(item.variant());
+        }
         PartEntry entry = stack.get(TinkerDataComponents.PART_DATA);
         if (entry == null) {
             return Optional.empty();
@@ -231,7 +263,6 @@ public final class TinkerStacks {
             if (type.isArmor()) {
                 EquipmentSlot slot = armorSlotFor(type);
                 EquipmentSlotGroup group = EquipmentSlotGroup.bySlot(slot);
-                stack.set(DataComponents.EQUIPPABLE, Equippable.builder(slot).setAsset(WORN_ARMOR).build());
                 stack.set(DataComponents.DYED_COLOR, new DyedItemColor(armorDyeColor(gear)));
                 stack.set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.DYED_COLOR, true));
                 if (s.armor() > 0) {
@@ -298,6 +329,10 @@ public final class TinkerStacks {
             case LEGGINGS -> EquipmentSlot.LEGS;
             default -> EquipmentSlot.FEET;
         };
+    }
+
+    public static Equippable armorEquipment(GearType type) {
+        return Equippable.builder(armorSlotFor(type)).setAsset(WORN_ARMOR).build();
     }
 
     public static Component formatPartName(String partId, String materialId) {

@@ -73,6 +73,16 @@ public final class TinkerEvents {
 
     /** End of a player tick: Night Optics and Magnet Coil. */
     public static void onPlayerTick(Player player) {
+        if (player instanceof ServerPlayer && player.level().getGameTime() % 10L == 0L) {
+            var inventory = player.getInventory();
+            for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+                ItemStack stack = inventory.getItem(slot);
+                ItemStack upgraded = TinkerStacks.upgradeLegacyPart(stack);
+                if (upgraded != stack) {
+                    inventory.setItem(slot, upgraded);
+                }
+            }
+        }
         TinkerHooks.onPlayerTick(player);
     }
 }

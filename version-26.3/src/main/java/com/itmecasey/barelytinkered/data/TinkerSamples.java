@@ -11,7 +11,7 @@ import java.util.Map;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * One finished sample of every gear type and one sample part. They fill the creative tab and are the default stack of each item, so
+ * One finished sample of every gear type. They fill the creative tab and are the default stacks of the gear items, so
  * the item viewers draw a real picture instead of an empty item with no parts.
  */
 public final class TinkerSamples {
@@ -71,8 +71,4 @@ public final class TinkerSamples {
         return out;
     }
 
-    /** The part shown for the part item's own entry in a viewer: an iron pickaxe head. */
-    public static ItemStack part() {
-        return TinkerStacks.createPartStack("barelytinkered:pickaxe_head", "barelytinkered:iron");
-    }
 }

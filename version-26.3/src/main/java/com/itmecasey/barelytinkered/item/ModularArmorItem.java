@@ -3,6 +3,7 @@ package com.itmecasey.barelytinkered.item;
 import com.itmecasey.barelytinkered.core.GearType;
 import com.itmecasey.barelytinkered.data.TinkerStacks;
 import java.util.function.Consumer;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -14,7 +15,7 @@ public class ModularArmorItem extends Item {
     private final GearType gearType;
 
     public ModularArmorItem(GearType gearType, Properties properties) {
-        super(properties.stacksTo(1).durability(300));
+        super(properties.stacksTo(1).durability(300).component(DataComponents.EQUIPPABLE, TinkerStacks.armorEquipment(gearType)));
         this.gearType = gearType;
     }
 

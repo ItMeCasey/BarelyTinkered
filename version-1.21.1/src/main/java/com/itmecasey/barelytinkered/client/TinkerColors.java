@@ -28,8 +28,11 @@ public final class TinkerColors {
 
     /** Registers every handler through the loader's registration call (an item color and the items it applies to). */
     public static void register(BiConsumer<ItemColor, Item> out) {
-        out.accept((stack, tint) -> tint == 0 ? opaque(TinkerStacks.readPart(stack).map(p -> TinkerStacks.tintColor(p.materialId())).orElse(0xFFFFFF)) : 0xFFFFFFFF,
-                ModContent.item("modular_part"));
+        ItemColor partColor = (stack, tint) -> tint == 0
+                ? opaque(TinkerStacks.readPart(stack).map(p -> TinkerStacks.tintColor(p.materialId())).orElse(0xFFFFFF))
+                : 0xFFFFFFFF;
+        out.accept(partColor, ModContent.item("modular_part"));
+        ModContent.partVariants().forEach(item -> out.accept(partColor, item));
         for (GearType type : GearType.values()) {
             Item item = ModContent.item(type.itemId());
             if (item == null) {

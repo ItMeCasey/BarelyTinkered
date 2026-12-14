@@ -1,0 +1,20 @@
+def generator = file('../version-1.21.1/src/modelgen/java/GeneratePartModels.java')
+def bundledResources = file('../common/src/main/resources')
+def partModels = layout.buildDirectory.dir('generated/resources/partModels')
+
+// 1.21.1 looks up the model by item ID. Each variant uses its existing part sprite.
+def generatePartModels = tasks.register('generatePartModels', JavaExec) {
+    dependsOn tasks.named('compileJava')
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    classpath = sourceSets.main.output.classesDirs + configurations.compileClasspath + files(bundledResources)
+    mainClass = generator.absolutePath
+    args partModels.get().asFile.absolutePath
+    inputs.file(generator)
+    inputs.dir(bundledResources)
+    outputs.dir(partModels)
+    doFirst {
+        project.delete(partModels)
+    }
+}
+
+sourceSets.main.resources.srcDir(generatePartModels.map { partModels.get().asFile })

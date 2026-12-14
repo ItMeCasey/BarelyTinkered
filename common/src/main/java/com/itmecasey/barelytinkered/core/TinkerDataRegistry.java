@@ -7,6 +7,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.itmecasey.barelytinkered.BarelyTinkered;
 import com.itmecasey.barelytinkered.client.render.MaterialPalette;
+import com.itmecasey.barelytinkered.script.ScriptContent;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -24,13 +25,30 @@ public final class TinkerDataRegistry {
     private static final Gson GSON = new GsonBuilder().create();
     private static final TinkerDataRegistry INSTANCE = new TinkerDataRegistry();
 
+    private final boolean applyScripts;
+
     private volatile Map<String, MaterialDef> materials = Map.of();
     private volatile Map<String, PartDef> parts = Map.of();
     private volatile Map<String, AugmentDef> augments = Map.of();
     private volatile Map<String, AlloyRecipeDef> alloys = Map.of();
 
+    public TinkerDataRegistry() {
+        this(true);
+    }
+
+    private TinkerDataRegistry(boolean applyScripts) {
+        this.applyScripts = applyScripts;
+    }
+
     public static TinkerDataRegistry instance() {
         return INSTANCE;
+    }
+
+    /** A snapshot for item registration, where definitions must match across clients and servers. */
+    public static TinkerDataRegistry bundledDefinitions() {
+        TinkerDataRegistry bundled = new TinkerDataRegistry(false);
+        bundled.reloadFromClasspath();
+        return bundled;
     }
 
     public synchronized void ensureLoadedFromClasspath() {
@@ -104,10 +122,10 @@ public final class TinkerDataRegistry {
             Collection<JsonObject> loadedAlloys
     ) {
         this.loadedJson = List.of(List.copyOf(loadedMaterials), List.copyOf(loadedParts), List.copyOf(loadedAugments), List.copyOf(loadedAlloys));
-        List<JsonObject> materialObjs = com.itmecasey.barelytinkered.script.ScriptContent.apply(com.itmecasey.barelytinkered.script.ScriptContent.MATERIALS, loadedMaterials);
-        List<JsonObject> partObjs = com.itmecasey.barelytinkered.script.ScriptContent.apply(com.itmecasey.barelytinkered.script.ScriptContent.PARTS, loadedParts);
-        List<JsonObject> augmentObjs = com.itmecasey.barelytinkered.script.ScriptContent.apply(com.itmecasey.barelytinkered.script.ScriptContent.AUGMENTS, loadedAugments);
-        List<JsonObject> alloyObjs = com.itmecasey.barelytinkered.script.ScriptContent.apply(com.itmecasey.barelytinkered.script.ScriptContent.ALLOYS, loadedAlloys);
+        List<JsonObject> materialObjs = applyScriptChanges(ScriptContent.MATERIALS, loadedMaterials);
+        List<JsonObject> partObjs = applyScriptChanges(ScriptContent.PARTS, loadedParts);
+        List<JsonObject> augmentObjs = applyScriptChanges(ScriptContent.AUGMENTS, loadedAugments);
+        List<JsonObject> alloyObjs = applyScriptChanges(ScriptContent.ALLOYS, loadedAlloys);
         Map<String, MaterialDef> newMats = new LinkedHashMap<>();
         for (JsonObject obj : materialObjs) {
             MaterialDef m = parseMaterial(obj);
@@ -133,6 +151,10 @@ public final class TinkerDataRegistry {
         this.augments = Collections.unmodifiableMap(newAugs);
         this.alloys = Collections.unmodifiableMap(newAlloys);
         this.effectiveJson = List.of(materialObjs, partObjs, augmentObjs, alloyObjs);
+    }
+
+    private List<JsonObject> applyScriptChanges(String group, Collection<JsonObject> definitions) {
+        return applyScripts ? ScriptContent.apply(group, definitions) : List.copyOf(definitions);
     }
 
     public Optional<MaterialDef> getMaterial(String id) {

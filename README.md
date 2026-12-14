@@ -24,6 +24,12 @@ Modular tools, weapons, ranged weapons, ammo and armor. Every piece is built fro
 
 Builds exist for NeoForge and Forge on Minecraft 1.21.1, 26.1.2, 26.2 and 26.3. Progress is tracked in `PROJECT_STATUS.md`.
 
+## Part IDs for recipes
+
+Each supported bundled material and part combination has an item ID of the form `barelytinkered:parts/<material>/<part>` on all supported Minecraft versions. Enable advanced tooltips with F3+H and hover over a part to see its ID. Use `barelytinkered:parts/iron/pickaxe_head` to require an iron pickaxe head. In a vanilla crafting recipe, the ingredient is `{"item": "barelytinkered:parts/iron/pickaxe_head"}` on 1.21.1 and `"barelytinkered:parts/iron/pickaxe_head"` on 26.x. To produce one, use `"result": {"id": "barelytinkered:parts/iron/pickaxe_head"}`. The result already has the correct part and material.
+
+Existing bundled parts convert when carried in a player's inventory. Material and part combinations added through datapacks or scripts use the generic `barelytinkered:modular_part` item with part data.
+
 ## Credits and licenses
 
 Code is MIT. The tool and weapon layer textures are from Tinkers' Construct (MIT); see `common/src/main/resources/THIRD_PARTY_NOTICES.txt`.

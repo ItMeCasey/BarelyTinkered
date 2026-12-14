@@ -10,6 +10,7 @@ import com.itmecasey.barelytinkered.core.GearType;
 import com.itmecasey.barelytinkered.core.TinkerDataRegistry;
 import com.itmecasey.barelytinkered.data.TinkerDataComponents.GearComponentData;
 import com.itmecasey.barelytinkered.data.TinkerDataComponents.PartEntry;
+import com.itmecasey.barelytinkered.item.ModularPartItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -43,11 +44,29 @@ public final class TinkerStacks {
     private TinkerStacks() {}
 
     public static ItemStack createPartStack(String partId, String materialId) {
-        TinkerDataRegistry.instance().ensureLoadedFromClasspath();
-        ItemStack stack = new ItemStack(ModContent.item("modular_part"));
-        stack.set(TinkerDataComponents.PART_DATA, new PartEntry(partId, materialId));
-        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(GearLayers.partIndex(shortId(partId))));
+        PartInstance part = new PartInstance(partId, materialId);
+        ModularPartItem variant = ModContent.partVariant(part);
+        ItemStack stack = new ItemStack(variant != null ? variant : ModContent.item("modular_part"));
+        if (variant == null) {
+            stack.set(TinkerDataComponents.PART_DATA, new PartEntry(partId, materialId));
+            stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(GearLayers.partIndex(shortId(partId))));
+        }
         return stack;
+    }
+
+    /** Upgrades a saved generic part in a player's inventory while keeping its stack components. */
+    public static ItemStack upgradeLegacyPart(ItemStack stack) {
+        if (!stack.is(ModContent.item("modular_part"))) {
+            return stack;
+        }
+        ModularPartItem variant = readPart(stack).map(ModContent::partVariant).orElse(null);
+        if (variant == null) {
+            return stack;
+        }
+        ItemStack upgraded = stack.transmuteCopy(variant, stack.getCount());
+        upgraded.remove(TinkerDataComponents.PART_DATA);
+        upgraded.remove(DataComponents.CUSTOM_MODEL_DATA);
+        return upgraded;
     }
 
     /**
@@ -171,6 +190,9 @@ public final class TinkerStacks {
     public static Optional<PartInstance> readPart(ItemStack stack) {
         if (stack.isEmpty()) {
             return Optional.empty();
+        }
+        if (stack.getItem() instanceof ModularPartItem item && item.variant() != null) {
+            return Optional.of(item.variant());
         }
         PartEntry entry = stack.get(TinkerDataComponents.PART_DATA);
         if (entry == null) {

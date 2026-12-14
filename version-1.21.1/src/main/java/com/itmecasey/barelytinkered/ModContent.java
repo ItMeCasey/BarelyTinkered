@@ -8,6 +8,7 @@ import com.itmecasey.barelytinkered.block.SewingMachineBlockEntity;
 import com.itmecasey.barelytinkered.block.StationBlock;
 import com.itmecasey.barelytinkered.core.AugmentDef;
 import com.itmecasey.barelytinkered.core.GearInstanceData.PartInstance;
+import com.itmecasey.barelytinkered.core.GearStatCalculator;
 import com.itmecasey.barelytinkered.core.GearType;
 import com.itmecasey.barelytinkered.core.StationServices;
 import com.itmecasey.barelytinkered.core.TinkerDataRegistry;
@@ -28,6 +29,7 @@ import com.itmecasey.barelytinkered.menu.SmeltryMenu;
 import com.itmecasey.barelytinkered.menu.PartBenchMenu;
 import com.itmecasey.barelytinkered.menu.SewingMachineMenu;
 import java.util.LinkedHashMap;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
@@ -60,6 +62,7 @@ public final class ModContent {
 
     private static final Map<String, Block> BLOCKS = new LinkedHashMap<>();
     private static final Map<String, Item> ITEMS = new LinkedHashMap<>();
+    private static final Map<PartInstance, ModularPartItem> PART_ITEMS = new LinkedHashMap<>();
 
     public static final Block FORGING_ANVIL;
     public static final Block SMELTRY;
@@ -121,7 +124,8 @@ public final class ModContent {
         item("guide_book", new com.itmecasey.barelytinkered.item.GuideBookItem(itemProps("guide_book")));
         item("beeswax_resin", new Item(itemProps("beeswax_resin")));
         item("extraction_catalyst", new Item(itemProps("extraction_catalyst")));
-        item("modular_part", new ModularPartItem(itemProps("modular_part")));
+        item("modular_part", new ModularPartItem(itemProps("modular_part"), null));
+        registerBundledParts();
 
         for (String alloy : List.of("bronze_ingot", "steel_ingot", "brass_ingot", "electrum_ingot", "damascus_steel_ingot", "nethersteel_ingot")) {
             item(alloy, new Item(itemProps(alloy)));
@@ -165,6 +169,30 @@ public final class ModContent {
 
     private static void item(String name, Item item) {
         ITEMS.put(name, item);
+    }
+
+    private static void registerBundledParts() {
+        TinkerDataRegistry registry = TinkerDataRegistry.bundledDefinitions();
+        for (var part : registry.allParts()) {
+            for (var material : registry.allMaterials()) {
+                if (!GearStatCalculator.supportsPart(material, part)) {
+                    continue;
+                }
+                String path = "parts/" + ResourceLocation.parse(material.id()).getPath() + "/" + ResourceLocation.parse(part.id()).getPath();
+                PartInstance variant = new PartInstance(part.id(), material.id());
+                ModularPartItem item = new ModularPartItem(itemProps(path), variant);
+                item(path, item);
+                PART_ITEMS.put(variant, item);
+            }
+        }
+    }
+
+    public static ModularPartItem partVariant(PartInstance part) {
+        return PART_ITEMS.get(part);
+    }
+
+    public static Collection<ModularPartItem> partVariants() {
+        return List.copyOf(PART_ITEMS.values());
     }
 
     public static Item item(String name) {

@@ -1226,7 +1226,7 @@ public final class Tour {
         onServer(server, player -> {
             int parts = 0;
             for (ItemStack st : player.getInventory().getNonEquipmentItems()) {
-                if (st.is(ModContent.item("modular_part"))) {
+                if (TinkerStacks.readPart(st).isPresent()) {
                     parts += st.getCount();
                 }
             }

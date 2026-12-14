@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.6
+
+- Modular helmets, chestplates, leggings, and boots now have their equipment slots by default on Minecraft 26.x.
+- Bundled parts have material-specific item IDs on all supported Forge and NeoForge versions. Use IDs such as `barelytinkered:parts/iron/pickaxe_head` in recipes or press F3+H and hover over a part to find its ID.
+- Existing bundled parts convert when carried in a player's inventory.
+
 ## 2026.12.5
 
 - Recipe viewer pages (JEI, REI, BEI): the Assembly Table pages now draw the five part slots in the same ring as the table's screen, with the arrow and output level with it. Slots a gear type does not use show empty. The other categories keep their row.

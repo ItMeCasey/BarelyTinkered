@@ -27,6 +27,8 @@ sourceSets {
     }
 }
 
+apply from: '../version-1.21.1/generate-part-models.gradle'
+
 neoForge {
     version = neo_version
 
