@@ -3,7 +3,7 @@
 //   texture -> common/src/main/resources/assets/barelytinkered/textures/block/<name>.png (the atlas)
 //   source  -> art/stations/<name>.bbmodel
 (function () {
-    const root = 'C:/Users/casey/Desktop/Minecraft Projects/BarelyTinkered/';
+    const root = 'H:/Minecraft Projects/BarelyTinkered/';
     const assets = root + 'common/src/main/resources/assets/barelytinkered/';
     const name = globalThis.__STATION;
     const model = JSON.parse(Codecs.java_block.compile({ raw: false }));

@@ -2,7 +2,7 @@
 // The atlas texture must already be added to the project (create_texture with the PNG path). Set globalThis.__STATION first.
 (function () {
     const fs = require('fs');
-    const dir = 'C:/Users/casey/Desktop/Minecraft Projects/BarelyTinkered/art/stations/';
+    const dir = 'H:/Minecraft Projects/BarelyTinkered/art/stations/';
     const name = globalThis.__STATION;
     const spec = JSON.parse(fs.readFileSync(dir + name + '_spec.json', 'utf8'));
     Project.texture_width = spec.texture_size;
