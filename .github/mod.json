@@ -1,0 +1,12 @@
+{
+  "id": "barelytinkered",
+  "name": "Barely Tinkered",
+  "curseforge": {
+    "project_id": 1860727
+  },
+  "selftest": {
+    "task": "runServer",
+    "pass": "For help, type",
+    "timeout": 600
+  }
+}
