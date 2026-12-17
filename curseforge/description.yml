@@ -1,0 +1,57 @@
+folder: BarelyTinkered
+name: Barely Tinkered
+discord: https://discord.gg/MjJqA9mheX
+wiki: https://itmecasey.com/wiki/barelytinkered/
+summary: Build your tools, weapons and armor from parts, then socket augments into them.
+intro: Shape a head, carve a handle, sew a binding and put them together. The material of each part decides how the finished piece performs
+  and what it looks like.
+sections:
+- header: stations
+  title: Stations
+  text: '- **Forging Anvil:** heads, blades, tips and armor cores.
+
+    - **Smeltry:** melts ingots into alloys.
+
+    - **Sewing Machine:** bindings, bowstrings and armor linings.
+
+    - **Part Bench:** handles, shafts, crossguards and bow limbs.
+
+    - **Assembly Table:** builds, repairs, takes apart and augments your gear.'
+- header: gear
+  title: Gear
+  text: 16 kinds of tool, weapon and ammo plus four armor pieces, from pickaxes and scimitars to crossbows and the Trinity Tool. Stats
+    show before you take the piece, and Shift shows what each part contributes.
+- header: materials
+  title: Materials
+  text: 28 materials in five tiers, from wood and flint up to netherite and nethersteel. Metals from other mods appear when those mods
+    are present.
+- header: alloys
+  title: Alloys
+  text: Steel, bronze, brass, electrum, damascus steel and nethersteel, all smelted yourself.
+- header: augments
+  title: Augments
+  text: '22 augments, including:
+
+
+    - **Tools:** 3x3 to 9x9 mining, vein mining, fortune, silk touch, auto-smelting, magnet
+
+    - **Weapons:** bleeding, lifesteal, extra experience
+
+    - **Armor:** night vision, water breathing, fire resistance, speed, jump boost, creative flight'
+- header: modders
+  title: For pack makers
+  text: Materials, parts, augments and alloys are datapack JSON. ModJS and KubeJS scripts get events and can add or remove content.
+faq:
+- - Is there an in-game guide?
+  - Yes. Craft Tinker's Guide from a book and an iron ingot.
+- - Does it need another mod?
+  - No. Recipe viewers, ModJS and KubeJS are optional.
+- - Does it need to be on the server?
+  - Yes, on the server and on every client.
+- - Can I use it in my modpack?
+  - Yes.
+series: Barely
+related:
+- BarelyProspecting
+- BarelyBuildingWand
+- BarelyQuesting
