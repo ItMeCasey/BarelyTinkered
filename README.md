@@ -1,5 +1,7 @@
 # Barely Tinkered
 
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/MjJqA9mheX)
+
 Modular tools, weapons, ranged weapons, ammo and armor. Every piece is built from parts, and every part is made from a material. The material sets the stats and the color. Put the parts together at the Assembly Table and you get one finished piece of gear, then socket augments into it for extra abilities.
 
 ## What it adds
