@@ -1,5 +1,7 @@
 ![Barely Tinkered](https://raw.githubusercontent.com/ItMeCasey/BarelyTinkered/main/branding/banners/banner.png)
 
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/MjJqA9mheX) [![Wiki](https://img.shields.io/badge/Wiki-Read-2ea44f)](https://itmecasey.com/wiki/barelytinkered/)
+
 **Build tools, weapons, ranged weapons, ammo and armor from parts made of different materials, then socket augments for extra abilities.**
 
 Barely Tinkered turns every piece of gear into something you assemble yourself. Forge a head, carve a handle, sew a binding, then put the parts together at the Assembly Table. The material of each part sets how the finished piece performs and what color it is, so a steel head on a wooden handle with a leather binding is a different tool from a bronze head on a damascus handle. Finished gear takes socketed augments that add abilities: vein mining, fortune, lifesteal, night vision, and for the very patient, creative flight.
