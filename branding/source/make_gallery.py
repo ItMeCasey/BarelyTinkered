@@ -346,9 +346,9 @@ def guide():
     return im.convert("RGB")
 
 
-HEADERS = ["features", "stations", "gear", "materials", "augments", "armor", "alloys", "modders", "faq"]
+HEADERS = ["features", "stations", "gear", "materials", "augments", "armor", "alloys", "modders", "faq", "more"]
 LABELS = {"features": "Features", "stations": "Stations", "gear": "Gear", "materials": "Materials", "augments": "Augments",
-          "armor": "Armor", "alloys": "Alloys", "modders": "Modders", "faq": "FAQ"}
+          "armor": "Armor", "alloys": "Alloys", "modders": "Modders", "faq": "FAQ", "more": "More Barely mods"}
 
 
 def main():
