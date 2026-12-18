@@ -22,6 +22,8 @@ sourceSets {
     }
 }
 
+apply from: '../common/generate-part-items-26.gradle'
+
 minecraft {
     runs {
         configureEach {

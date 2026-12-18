@@ -27,6 +27,8 @@ sourceSets {
     }
 }
 
+apply from: '../common/generate-part-items-26.gradle'
+
 neoForge {
     version = neo_version
 

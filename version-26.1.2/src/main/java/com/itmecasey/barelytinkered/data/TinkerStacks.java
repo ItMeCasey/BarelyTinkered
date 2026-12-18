@@ -39,10 +39,14 @@ import net.minecraft.world.level.block.Block;
 public final class TinkerStacks {
     private static final Identifier REACH_MOD_ID = Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "telescopic_reach");
     private static final Identifier ENTITY_REACH_MOD_ID = Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "telescopic_entity_reach");
-    private static final Identifier ARMOR_MOD_ID = Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "modular_armor");
-    private static final Identifier TOUGH_MOD_ID = Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "modular_toughness");
-    private static final Identifier KB_MOD_ID = Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "modular_kb");
-    private static final Identifier SPEED_MOD_ID = Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "modular_speed");
+    private static final Identifier LEGACY_ARMOR_MOD_ID = Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "modular_armor");
+    private static final Identifier LEGACY_TOUGH_MOD_ID = Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "modular_toughness");
+    private static final Identifier LEGACY_KB_MOD_ID = Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "modular_kb");
+    private static final Identifier LEGACY_SPEED_MOD_ID = Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "modular_speed");
+
+    private static Identifier armorModId(String base, EquipmentSlot slot) {
+        return Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, base + "_" + slot.getName());
+    }
 
     private TinkerStacks() {}
 
@@ -77,6 +81,35 @@ public final class TinkerStacks {
         ItemStack upgraded = stack.transmuteCopy(variant);
         upgraded.remove(TinkerDataComponents.PART_DATA);
         return upgraded;
+    }
+
+    /** Rewrites saved modular armor stacks that still carry pre-fix shared attribute modifier IDs so worn pieces stack. */
+    public static boolean upgradeLegacyArmorAttributes(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        ItemAttributeModifiers mods = stack.get(DataComponents.ATTRIBUTE_MODIFIERS);
+        if (mods == null || mods.modifiers().isEmpty()) {
+            return false;
+        }
+        boolean legacy = false;
+        for (ItemAttributeModifiers.Entry entry : mods.modifiers()) {
+            var id = entry.modifier().id();
+            if (id.equals(LEGACY_ARMOR_MOD_ID) || id.equals(LEGACY_TOUGH_MOD_ID)
+                    || id.equals(LEGACY_KB_MOD_ID) || id.equals(LEGACY_SPEED_MOD_ID)) {
+                legacy = true;
+                break;
+            }
+        }
+        if (!legacy) {
+            return false;
+        }
+        GearInstanceData gear = readGear(stack).orElse(null);
+        if (gear == null || !gear.gearType().isArmor()) {
+            return false;
+        }
+        applyAttributesAndToolComponent(stack, gear);
+        return true;
     }
 
     /**
@@ -266,16 +299,16 @@ public final class TinkerStacks {
                 stack.set(DataComponents.DYED_COLOR, new DyedItemColor(armorDyeColor(gear)));
                 stack.set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.DYED_COLOR, true));
                 if (s.armor() > 0) {
-                    attrs.add(Attributes.ARMOR, new AttributeModifier(ARMOR_MOD_ID, s.armor(), AttributeModifier.Operation.ADD_VALUE), group);
+                    attrs.add(Attributes.ARMOR, new AttributeModifier(armorModId("modular_armor", slot), s.armor(), AttributeModifier.Operation.ADD_VALUE), group);
                 }
                 if (s.toughness() > 0) {
-                    attrs.add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(TOUGH_MOD_ID, s.toughness(), AttributeModifier.Operation.ADD_VALUE), group);
+                    attrs.add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(armorModId("modular_toughness", slot), s.toughness(), AttributeModifier.Operation.ADD_VALUE), group);
                 }
                 if (s.knockbackResistance() > 0) {
-                    attrs.add(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(KB_MOD_ID, s.knockbackResistance(), AttributeModifier.Operation.ADD_VALUE), group);
+                    attrs.add(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(armorModId("modular_kb", slot), s.knockbackResistance(), AttributeModifier.Operation.ADD_VALUE), group);
                 }
                 if (s.movementSpeed() != 0) {
-                    attrs.add(Attributes.MOVEMENT_SPEED, new AttributeModifier(SPEED_MOD_ID, s.movementSpeed(), AttributeModifier.Operation.ADD_MULTIPLIED_BASE), group);
+                    attrs.add(Attributes.MOVEMENT_SPEED, new AttributeModifier(armorModId("modular_speed", slot), s.movementSpeed(), AttributeModifier.Operation.ADD_MULTIPLIED_BASE), group);
                 }
             } else {
                 double dmg = Math.max(1.0, s.attackDamage());

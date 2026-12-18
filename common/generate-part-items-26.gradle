@@ -1,0 +1,20 @@
+def generator = file('../common/src/modelgen/java/GeneratePartItems26.java')
+def bundledResources = file('../common/src/main/resources')
+def partItems = layout.buildDirectory.dir('generated/resources/partItems')
+
+// 26.x looks up assets/<modid>/items/<path>.json by item ID; setId overwrites ITEM_MODEL defaults.
+def generatePartItems26 = tasks.register('generatePartItems26', JavaExec) {
+    dependsOn tasks.named('compileJava')
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    classpath = sourceSets.main.output.classesDirs + configurations.compileClasspath + files(bundledResources)
+    mainClass = generator.absolutePath
+    args partItems.get().asFile.absolutePath
+    inputs.file(generator)
+    inputs.dir(bundledResources)
+    outputs.dir(partItems)
+    doFirst {
+        project.delete(partItems)
+    }
+}
+
+sourceSets.main.resources.srcDir(generatePartItems26.map { partItems.get().asFile })

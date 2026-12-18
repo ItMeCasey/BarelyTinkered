@@ -143,6 +143,10 @@ public final class Tour {
             verifyTour(server);
             return;
         }
+        if ("armor_attrs".equals(System.getenv("BARELYTINKERED_TOUR"))) {
+            armorAttrsCheck(server);
+            return;
+        }
         if ("themes".equals(System.getenv("BARELYTINKERED_TOUR"))) {
             themesTour(server);
             return;
@@ -540,8 +544,181 @@ public final class Tour {
         });
         onClient(() -> mc.player.closeContainer());
         Thread.sleep(600);
+        armorAttrsCheck(server);
         bookTour();
         log("VERIFY done");
+    }
+
+    /** Equips a full modular armor set, removes one piece, and tests legacy modifier migration against real server attributes. */
+    private static void armorAttrsCheck(MinecraftServer server) throws Exception {
+        ItemStack helm = gear(List.of(p("helmet_core", "damascus_steel"), p("armor_plate", "damascus_steel"), p("armor_lining", "phantom_membrane")));
+        ItemStack chest = gear(List.of(p("chest_core", "damascus_steel"), p("armor_plate", "damascus_steel"), p("armor_lining", "phantom_membrane")));
+        ItemStack legs = gear(List.of(p("leggings_core", "damascus_steel"), p("armor_plate", "damascus_steel"), p("armor_lining", "phantom_membrane")));
+        ItemStack boots = gear(List.of(p("boots_core", "damascus_steel"), p("armor_plate", "damascus_steel"), p("armor_lining", "phantom_membrane")));
+        var hs = TinkerStacks.readGear(helm).orElseThrow().stats();
+        var cs = TinkerStacks.readGear(chest).orElseThrow().stats();
+        var ls = TinkerStacks.readGear(legs).orElseThrow().stats();
+        var bs = TinkerStacks.readGear(boots).orElseThrow().stats();
+        double expArmor4 = hs.armor() + cs.armor() + ls.armor() + bs.armor();
+        double expTough4 = hs.toughness() + cs.toughness() + ls.toughness() + bs.toughness();
+        double expKb4 = hs.knockbackResistance() + cs.knockbackResistance() + ls.knockbackResistance() + bs.knockbackResistance();
+        double expSpeed4 = hs.movementSpeed() + cs.movementSpeed() + ls.movementSpeed() + bs.movementSpeed();
+        double expArmor3 = cs.armor() + ls.armor() + bs.armor();
+        double expTough3 = cs.toughness() + ls.toughness() + bs.toughness();
+        double expKb3 = cs.knockbackResistance() + ls.knockbackResistance() + bs.knockbackResistance();
+        double expSpeed3 = cs.movementSpeed() + ls.movementSpeed() + bs.movementSpeed();
+
+        double[] baseSpeed = new double[1];
+        onServer(server, player -> {
+            player.removeAllEffects();
+            for (var eq : new net.minecraft.world.entity.EquipmentSlot[] {
+                    net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                    net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET }) {
+                player.setItemSlot(eq, ItemStack.EMPTY);
+            }
+            baseSpeed[0] = player.getAttributeBaseValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, helm.copy());
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest.copy());
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, legs.copy());
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, boots.copy());
+        });
+        Thread.sleep(1000);
+        onServer(server, player -> {
+            double armor = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+            double tough = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS);
+            double kb = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
+            double speed = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+            double expSpd = baseSpeed[0] * (1.0 + expSpeed4);
+            boolean ok = Math.abs(armor - expArmor4) < 0.05 && Math.abs(tough - expTough4) < 0.05
+                    && Math.abs(kb - expKb4) < 0.01 && Math.abs(speed - expSpd) < 0.001;
+            log("VERIFY armor full set: armor=" + armor + "/" + expArmor4 + " tough=" + tough + "/" + expTough4
+                    + " kb=" + kb + "/" + expKb4 + " speed=" + speed + "/" + expSpd + " " + verdict(ok));
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, ItemStack.EMPTY);
+        });
+        Thread.sleep(1000);
+        onServer(server, player -> {
+            double armor = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+            double tough = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS);
+            double kb = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
+            double speed = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+            double expSpd = baseSpeed[0] * (1.0 + expSpeed3);
+            boolean ok = Math.abs(armor - expArmor3) < 0.05 && Math.abs(tough - expTough3) < 0.05
+                    && Math.abs(kb - expKb3) < 0.01 && Math.abs(speed - expSpd) < 0.001;
+            log("VERIFY armor 3 pieces: armor=" + armor + "/" + expArmor3 + " tough=" + tough + "/" + expTough3
+                    + " kb=" + kb + "/" + expKb3 + " speed=" + speed + "/" + expSpd + " " + verdict(ok));
+
+            // Simulate pre-fix saved stacks carrying shared unsuffixed modifier IDs.
+            ItemStack[] pieces = { helm.copy(), chest.copy(), legs.copy(), boots.copy() };
+            net.minecraft.world.entity.EquipmentSlot[] slots = {
+                    net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                    net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET };
+            com.itmecasey.barelytinkered.core.GearInstanceData.ComputedGearStats[] stats = { hs, cs, ls, bs };
+            for (int i = 0; i < 4; i++) {
+                var builder = net.minecraft.world.item.component.ItemAttributeModifiers.builder();
+                var group = net.minecraft.world.entity.EquipmentSlotGroup.bySlot(slots[i]);
+                builder.add(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR,
+                        new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                                net.minecraft.resources.Identifier.fromNamespaceAndPath("barelytinkered", "modular_armor"),
+                                stats[i].armor(), net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE), group);
+                builder.add(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS,
+                        new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                                net.minecraft.resources.Identifier.fromNamespaceAndPath("barelytinkered", "modular_toughness"),
+                                stats[i].toughness(), net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE), group);
+                builder.add(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE,
+                        new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                                net.minecraft.resources.Identifier.fromNamespaceAndPath("barelytinkered", "modular_kb"),
+                                stats[i].knockbackResistance(), net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE), group);
+                builder.add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,
+                        new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                                net.minecraft.resources.Identifier.fromNamespaceAndPath("barelytinkered", "modular_speed"),
+                                stats[i].movementSpeed(), net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE), group);
+                pieces[i].set(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS, builder.build());
+                player.setItemSlot(slots[i], pieces[i]);
+            }
+        });
+        Thread.sleep(1500);
+        onServer(server, player -> {
+            boolean noLegacy = true;
+            for (var eq : new net.minecraft.world.entity.EquipmentSlot[] {
+                    net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                    net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET }) {
+                var mods = player.getItemBySlot(eq).get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS);
+                if (mods == null || mods.modifiers().isEmpty()) {
+                    noLegacy = false;
+                    break;
+                }
+                for (var e : mods.modifiers()) {
+                    String path = e.modifier().id().getPath();
+                    if (path.equals("modular_armor") || path.equals("modular_toughness") || path.equals("modular_kb") || path.equals("modular_speed")) {
+                        noLegacy = false;
+                    }
+                }
+            }
+            double armor = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+            double tough = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS);
+            double kb = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
+            double speed = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+            double expSpd = baseSpeed[0] * (1.0 + expSpeed4);
+            boolean ok = noLegacy && Math.abs(armor - expArmor4) < 0.05 && Math.abs(tough - expTough4) < 0.05
+                    && Math.abs(kb - expKb4) < 0.01 && Math.abs(speed - expSpd) < 0.001;
+            log("VERIFY armor legacy migration: noLegacy=" + noLegacy + " armor=" + armor + "/" + expArmor4
+                    + " tough=" + tough + "/" + expTough4 + " kb=" + kb + "/" + expKb4 + " speed=" + speed + "/" + expSpd + " " + verdict(ok));
+        });
+        // Check 4: Weapon & tool in mainhand/offhand alongside full worn armor
+        ItemStack sword = withAugments(gear(List.of(p("sword_blade", "damascus_steel"), p("sword_crossguard", "bronze"), p("tool_handle", "steel"))),
+                java.util.Map.of("barelytinkered:telescopic_shaft", 2));
+        ItemStack pick = gear(List.of(p("pickaxe_head", "steel"), p("tool_handle", "wood")));
+        var sws = TinkerStacks.readGear(sword).orElseThrow().stats();
+        double[] toolBase = new double[4];
+        onServer(server, player -> {
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+            toolBase[0] = player.getAttributeBaseValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED);
+            toolBase[1] = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
+            toolBase[2] = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE);
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, sword.copy());
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, pick.copy());
+        });
+        Thread.sleep(1000);
+        final boolean[] mainOk = new boolean[1];
+        onServer(server, player -> {
+            double dmg = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+            double aspd = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED);
+            double bre = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
+            double ere = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE);
+            double arm = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+            double expDmg = Math.max(1.0, sws.attackDamage());
+            double expAspd = toolBase[0] + sws.attackSpeed();
+            double expBre = toolBase[1] + 2.0;
+            double expEre = toolBase[2] + 1.5;
+            mainOk[0] = Math.abs(dmg - expDmg) < 0.05 && Math.abs(aspd - expAspd) < 0.05
+                    && Math.abs(bre - expBre) < 0.05 && Math.abs(ere - expEre) < 0.05 && Math.abs(arm - expArmor4) < 0.05;
+            log("VERIFY weapon/tool mainhand+offhand: dmg=" + dmg + "/" + expDmg + " aspd=" + aspd + "/" + expAspd
+                    + " reach=" + bre + "/" + expBre + " ereach=" + ere + "/" + expEre + " armor=" + arm + "/" + expArmor4 + " " + verdict(mainOk[0]));
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        });
+        Thread.sleep(1000);
+        onServer(server, player -> {
+            double dmg = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+            double aspd = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED);
+            double bre = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
+            double ere = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE);
+            double arm = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+            double expDmg = Math.max(1.0, sws.attackDamage());
+            double expAspd = toolBase[0] + sws.attackSpeed();
+            double expBre = toolBase[1] + 2.0;
+            double expEre = toolBase[2] + 1.5;
+            boolean ok = mainOk[0] && Math.abs(dmg - expDmg) < 0.05 && Math.abs(aspd - expAspd) < 0.05
+                    && Math.abs(bre - expBre) < 0.05 && Math.abs(ere - expEre) < 0.05 && Math.abs(arm - expArmor4) < 0.05;
+            log("VERIFY weapon/tool after offhand cleared: dmg=" + dmg + "/" + expDmg + " aspd=" + aspd + "/" + expAspd
+                    + " reach=" + bre + "/" + expBre + " ereach=" + ere + "/" + expEre + " armor=" + arm + "/" + expArmor4 + " " + verdict(ok));
+            for (var eq : new net.minecraft.world.entity.EquipmentSlot[] {
+                    net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.entity.EquipmentSlot.OFFHAND,
+                    net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                    net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET }) {
+                player.setItemSlot(eq, ItemStack.EMPTY);
+            }
+        });
     }
 
     /** Opens the guide book on the client and takes a screenshot of each chapter, plus one scrolled down. */

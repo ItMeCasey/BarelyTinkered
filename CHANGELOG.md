@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.7
+
+- Fixed worn modular armor pieces sharing the same attribute modifier IDs, which caused only one piece's armor, toughness, knockback resistance, and movement speed to apply and unequipping one piece to drop the rest. Each armor slot now uses its own modifier IDs so full sets stack properly.
+- Existing modular armor crafted in earlier versions automatically migrates its attribute modifier IDs when carried or worn.
+- Fixed missing item definitions for bundled modular parts (`barelytinkered:parts/<material>/<part>`) on Minecraft 26.1.2, 26.2, and 26.3 so they render with their part sprites instead of missing textures in inventories and recipe viewers.
+
 ## 2026.12.6
 
 - Modular helmets, chestplates, leggings, and boots now have their equipment slots by default on Minecraft 26.x.
