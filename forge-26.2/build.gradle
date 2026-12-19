@@ -88,11 +88,7 @@ repositories {
 }
 def devMods = (project.findProperty("devMods") ?: "").toString().split(",").collect { it.trim() }
 dependencies {
-    if (imcUser && imcPass) {
-        compileOnly "com.itmecasey:bei-api:26.2-forge-2026.11.7"
-    } else {
-        compileOnly files('libs/bei-api-26.2-forge-2026.11.7.jar')
-    }
+    compileOnly "com.itmecasey:bei-api:26.2-forge-2026.11.7"
     if (devMods.contains("bei") || devMods.contains("all")) {
         fileTree("devlibs").matching { include "*.jar" }.each { f -> if (f.name.startsWith("bei-")) runtimeOnly files(f) }
     }

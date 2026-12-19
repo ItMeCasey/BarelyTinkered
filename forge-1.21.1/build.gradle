@@ -102,11 +102,7 @@ repositories {
 }
 def devMods = (project.findProperty("devMods") ?: "").toString().split(",").collect { it.trim() }
 dependencies {
-    if (imcUser && imcPass) {
-        compileOnly "com.itmecasey:bei-api:1.21.1-forge-2026.11.7"
-    } else {
-        compileOnly files('libs/bei-api-1.21.1-forge-2026.11.7.jar')
-    }
+    compileOnly "com.itmecasey:bei-api:1.21.1-forge-2026.11.7"
     compileOnly fg.deobf("curse.maven:jei-238222:9393325")
     if (devMods.contains("jei") || devMods.contains("all")) runtimeOnly fg.deobf("curse.maven:jei-238222:9393325")
     if (devMods.contains("bei") || devMods.contains("all")) {
