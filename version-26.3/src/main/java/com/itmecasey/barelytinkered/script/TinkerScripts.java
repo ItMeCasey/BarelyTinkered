@@ -11,6 +11,7 @@ public final class TinkerScripts {
     }
 
     public static void install(Path gameDir) {
+        BarelyTinkeredApiBridge.install();
         ModJsBridge.install("BarelyTinkered", API);
         KubeJsBridge.install(gameDir);
     }

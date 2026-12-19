@@ -45,7 +45,11 @@ public final class ForgeBarelyTinkered {
         MinecraftForge.EVENT_BUS.addListener((BlockEvent.BreakEvent e) ->
                 TinkerEvents.onBlockBreak(e.getPlayer(), e.getPlayer().level(), e.getPos(), e.getState()));
         MinecraftForge.EVENT_BUS.addListener((LivingDeathEvent e) -> TinkerEvents.onLivingDeath(e.getEntity(), e.getSource()));
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.living.LivingDamageEvent e) ->
+                TinkerEvents.onLivingDamage(e.getEntity(), e.getSource(), e.getAmount()));
         MinecraftForge.EVENT_BUS.addListener((TickEvent.PlayerTickEvent.Post e) -> TinkerEvents.onPlayerTick(e.player));
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.player.PlayerContainerEvent.Open e) ->
+                TinkerEvents.onContainerOpen(e.getEntity(), e.getContainer()));
         MinecraftForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new TinkerDataReloadListener()));
 
         if (FMLEnvironment.dist.isClient()) {
@@ -56,7 +60,10 @@ public final class ForgeBarelyTinkered {
     private static void register(RegisterEvent event) {
         event.register(Registries.BLOCK, helper -> ModContent.registerBlocks((name, block) -> helper.register(ModContent.id(name), block)));
         event.register(Registries.ARMOR_MATERIAL, helper -> ModContent.registerArmorMaterials((name, material) -> helper.register(ModContent.id(name), material)));
-        event.register(Registries.ITEM, helper -> ModContent.registerItems((name, item) -> helper.register(ModContent.id(name), item)));
+        event.register(Registries.ITEM, helper -> {
+            ModContent.registerItems((name, item) -> helper.register(ModContent.id(name), item));
+            ModContent.registerLegacyGearShims((name, item) -> helper.register(ModContent.id(name), item));
+        });
         event.register(Registries.DATA_COMPONENT_TYPE, helper -> ModContent.registerDataComponents((name, type) -> helper.register(ModContent.id(name), type)));
         event.register(Registries.BLOCK_ENTITY_TYPE, helper -> ModContent.registerBlockEntities((name, type) -> helper.register(ModContent.id(name), type)));
         event.register(Registries.MENU, helper -> ModContent.registerMenus((name, type) -> helper.register(ModContent.id(name), type)));

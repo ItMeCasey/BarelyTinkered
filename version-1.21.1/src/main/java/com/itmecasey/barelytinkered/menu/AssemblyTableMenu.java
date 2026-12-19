@@ -110,8 +110,10 @@ public class AssemblyTableMenu extends BaseStationMenu {
                 };
                 String scriptAugment = "";
                 if (activeMode == MODE_SOCKET) {
-                    scriptAugment = stagingContainer.getItem(1).getItem() instanceof AugmentItem a ? a.augmentId()
-                            : pendingExtractedAugment.getItem() instanceof AugmentItem e ? e.augmentId() : "";
+                    scriptAugment = resolveAugmentId(stagingContainer.getItem(1), TinkerDataRegistry.instance());
+                    if (scriptAugment.isEmpty()) {
+                        scriptAugment = resolveAugmentId(pendingExtractedAugment, TinkerDataRegistry.instance());
+                    }
                     if (stagingContainer.getItem(1).isEmpty()) {
                         scriptMode = "extract";
                     }
@@ -152,12 +154,23 @@ public class AssemblyTableMenu extends BaseStationMenu {
         return false;
     }
 
+    private static String resolveAugmentId(ItemStack stack, TinkerDataRegistry reg) {
+        if (stack.isEmpty()) {
+            return "";
+        }
+        if (stack.getItem() instanceof AugmentItem a) {
+            return a.augmentId();
+        }
+        String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        return reg.findAugmentByItem(itemId).map(com.itmecasey.barelytinkered.core.AugmentDef::id).orElse("");
+    }
+
     private boolean isValidForSlot(int slotIdx, ItemStack stack) {
         return switch (activeMode) {
             case MODE_ASSEMBLE -> stack.getItem() instanceof ModularPartItem;
             case MODE_SOCKET -> switch (slotIdx) {
                 case 0 -> TinkerStacks.readGear(stack).isPresent();
-                case 1 -> stack.getItem() instanceof AugmentItem;
+                case 1 -> !resolveAugmentId(stack, TinkerDataRegistry.instance()).isEmpty();
                 case 2 -> stack.is(ModContent.item("extraction_catalyst"));
                 default -> false;
             };
@@ -212,8 +225,9 @@ public class AssemblyTableMenu extends BaseStationMenu {
                     outputContainer.setItem(0, ItemStack.EMPTY);
                     return;
                 }
-                if (!augStack.isEmpty() && augStack.getItem() instanceof AugmentItem augItem) {
-                    var res = StationServices.trySocketAugment(gearOpt.get(), augItem.augmentId(), reg);
+                String socketAugId = resolveAugmentId(augStack, reg);
+                if (!socketAugId.isEmpty()) {
+                    var res = StationServices.trySocketAugment(gearOpt.get(), socketAugId, reg);
                     outputContainer.setItem(0, res.map(g -> copyWithPreservedVanillaData(gearStack, g)).orElse(ItemStack.EMPTY));
                 } else if (augStack.isEmpty() && catStack.is(ModContent.item("extraction_catalyst"))) {
                     var res = StationServices.tryExtractAugment(gearOpt.get(), true, reg);

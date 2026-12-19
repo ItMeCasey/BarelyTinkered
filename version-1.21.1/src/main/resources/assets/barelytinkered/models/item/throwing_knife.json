@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "barelytinkered:item/gear/throwing_knife/0_dagger__blade"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "barelytinkered:item/gear_variants/throwing_knife_m1"
+    }
+  ]
+}

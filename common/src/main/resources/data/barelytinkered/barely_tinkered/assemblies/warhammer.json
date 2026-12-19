@@ -1,0 +1,19 @@
+{
+    "id":  "barelytinkered:warhammer",
+    "label":  "Warhammer",
+    "optional_parts":  [
+                           "barelytinkered:binding_collar"
+                       ],
+    "gear_type":  "warhammer",
+    "required_slots":  [
+                           [
+                               "barelytinkered:warhammer_head",
+                               "barelytinkered:warhammer_heavy_head"
+                           ],
+                           [
+                               "barelytinkered:tool_handle",
+                               "barelytinkered:long_shaft"
+                           ]
+                       ],
+    "group":  "Weapons"
+}

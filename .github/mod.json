@@ -1,8 +1,16 @@
 {
   "id": "barelytinkered",
   "name": "Barely Tinkered",
+  "tasks": [
+    "build",
+    "apiJar"
+  ],
   "curseforge": {
     "project_id": 1860727
+  },
+  "maven_api": {
+    "artifact": "barelytinkered-api",
+    "package": "com/itmecasey/barelytinkered/api/"
   },
   "selftest": {
     "task": "runServer",

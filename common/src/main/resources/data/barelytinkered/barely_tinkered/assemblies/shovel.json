@@ -1,0 +1,18 @@
+{
+    "id":  "barelytinkered:shovel",
+    "label":  "Shovel",
+    "optional_parts":  [
+                           "barelytinkered:binding_collar"
+                       ],
+    "gear_type":  "shovel",
+    "required_slots":  [
+                           [
+                               "barelytinkered:shovel_head"
+                           ],
+                           [
+                               "barelytinkered:tool_handle",
+                               "barelytinkered:long_shaft"
+                           ]
+                       ],
+    "group":  "Tools"
+}

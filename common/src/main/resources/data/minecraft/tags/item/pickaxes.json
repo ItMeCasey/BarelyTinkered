@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
-    "barelytinkered:modular_trinity_tool"
+    "barelytinkered:trinity_tool",
+    {
+      "id": "barelytinkered:modular_trinity_tool",
+      "required": false
+    }
   ]
 }

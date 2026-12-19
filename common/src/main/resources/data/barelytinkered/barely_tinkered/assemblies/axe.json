@@ -1,0 +1,18 @@
+{
+    "id":  "barelytinkered:axe",
+    "label":  "Axe",
+    "optional_parts":  [
+                           "barelytinkered:binding_collar"
+                       ],
+    "gear_type":  "axe",
+    "required_slots":  [
+                           [
+                               "barelytinkered:axe_blade"
+                           ],
+                           [
+                               "barelytinkered:tool_handle",
+                               "barelytinkered:long_shaft"
+                           ]
+                       ],
+    "group":  "Tools"
+}

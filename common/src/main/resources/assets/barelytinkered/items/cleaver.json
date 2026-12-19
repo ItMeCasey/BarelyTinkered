@@ -1,0 +1,105 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 0,
+        "cases": [
+          {
+            "when": [
+              "tool_handle",
+              "long_shaft",
+              "crossbow_stock",
+              "arrow_shaft",
+              "bolt_shaft"
+            ],
+            "model": {
+              "type": "minecraft:model",
+              "model": "barelytinkered:item/toollayer/cleaver_0_cleaver__handle",
+              "tints": [
+                {
+                  "type": "minecraft:custom_model_data",
+                  "index": 0,
+                  "default": 16777215
+                }
+              ]
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 3,
+        "cases": [
+          {
+            "when": [
+              "pickaxe_head",
+              "axe_blade",
+              "shovel_head",
+              "heavy_plate",
+              "warhammer_head",
+              "warhammer_heavy_head",
+              "spear_tip",
+              "javelin_head",
+              "sword_blade",
+              "scimitar_blade",
+              "cleaver_blade",
+              "throwing_blade",
+              "throwing_knife_head",
+              "bow_limb",
+              "crossbow_prod",
+              "arrow_tip",
+              "bolt_tip"
+            ],
+            "model": {
+              "type": "minecraft:model",
+              "model": "barelytinkered:item/toollayer/cleaver_1_cleaver__head",
+              "tints": [
+                {
+                  "type": "minecraft:custom_model_data",
+                  "index": 3,
+                  "default": 16777215
+                }
+              ]
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 1,
+        "cases": [
+          {
+            "when": [
+              "binding_collar"
+            ],
+            "model": {
+              "type": "minecraft:model",
+              "model": "barelytinkered:item/toollayer/cleaver_2_cleaver__guard",
+              "tints": [
+                {
+                  "type": "minecraft:custom_model_data",
+                  "index": 1,
+                  "default": 16777215
+                }
+              ]
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      }
+    ]
+  }
+}

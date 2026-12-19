@@ -41,7 +41,7 @@ public final class ScriptHooks {
         try {
             GearInstanceData g = TinkerStacks.readGear(result).orElse(null);
             ScriptEvents.fire(new ScriptEvents.Event(event, player, name(player), result, "assembly_table", "", "",
-                    augmentId, g == null ? "" : g.gearType().name().toLowerCase(java.util.Locale.ROOT)));
+                    augmentId, g == null ? "" : g.effectiveGearId()));
         } catch (RuntimeException ignored) {
             // script events must never affect the game
         }
@@ -55,7 +55,7 @@ public final class ScriptHooks {
         try {
             ScriptEvents.fire(new ScriptEvents.Event("gearBroken", holder instanceof Player ? holder : null,
                     holder == null ? "" : holder.getName().getString(), stack, "", "", "", "",
-                    gear.gearType().name().toLowerCase(java.util.Locale.ROOT)));
+                    gear.effectiveGearId()));
         } catch (RuntimeException ignored) {
             // script events must never affect the game
         }

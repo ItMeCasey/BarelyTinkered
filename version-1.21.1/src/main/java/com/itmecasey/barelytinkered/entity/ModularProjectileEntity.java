@@ -75,7 +75,7 @@ public class ModularProjectileEntity extends AbstractArrow {
         Entity target = result.getEntity();
         if (level() instanceof ServerLevel && target instanceof LivingEntity living && getOwner() instanceof LivingEntity attacker) {
             TinkerStacks.readGear(sourceStack).ifPresent(gear ->
-                    TinkerHooks.applyCombatAugments(gear, attacker, living, (float) cachedBaseDamage, true));
+                    TinkerHooks.applyCombatAugments(sourceStack, gear, attacker, living, (float) cachedBaseDamage, true));
         }
         if (returnToThrower && !level().isClientSide() && getOwner() != null) {
             playSound(SoundEvents.TRIDENT_RETURN, 0.8F, 1.1F);
@@ -84,6 +84,6 @@ public class ModularProjectileEntity extends AbstractArrow {
 
     @Override
     protected ItemStack getDefaultPickupItem() {
-        return sourceStack.isEmpty() ? new ItemStack(ModContent.item("modular_arrow")) : sourceStack.copyWithCount(1);
+        return sourceStack.isEmpty() ? new ItemStack(ModContent.item("arrow")) : sourceStack.copyWithCount(1);
     }
 }

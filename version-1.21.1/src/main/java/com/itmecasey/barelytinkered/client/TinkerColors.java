@@ -32,7 +32,8 @@ public final class TinkerColors {
                 ? opaque(TinkerStacks.readPart(stack).map(p -> TinkerStacks.tintColor(p.materialId())).orElse(0xFFFFFF))
                 : 0xFFFFFFFF;
         out.accept(partColor, ModContent.item("modular_part"));
-        ModContent.partVariants().forEach(item -> out.accept(partColor, item));
+        ModContent.partShapeItems().forEach(item -> out.accept(partColor, item));
+        ModContent.legacyPartVariants().forEach(item -> out.accept(partColor, item));
         for (GearType type : GearType.values()) {
             Item item = ModContent.item(type.itemId());
             if (item == null) {
@@ -47,6 +48,27 @@ public final class TinkerColors {
                     int role = GearLayers.layerRole(id, cmd == null ? 0 : cmd.value(), tint);
                     return role < 0 ? 0xFFFFFFFF : opaque(TinkerStacks.roleColors(stack)[role]);
                 }, item);
+            }
+        }
+        for (Item shim : ModContent.legacyGearShims()) {
+            Item canonical = ModContent.canonicalGearFor(shim);
+            GearType type = canonical instanceof com.itmecasey.barelytinkered.item.ModularArmorItem a ? a.gearType()
+                    : canonical instanceof com.itmecasey.barelytinkered.item.ModularGearItem g ? g.gearType()
+                    : canonical instanceof com.itmecasey.barelytinkered.item.ModularAmmoItem am ? am.gearType()
+                    : canonical instanceof com.itmecasey.barelytinkered.item.ModularBowItem ? GearType.BOW
+                    : canonical instanceof com.itmecasey.barelytinkered.item.ModularCrossbowItem ? GearType.CROSSBOW : null;
+            if (type == null) {
+                continue;
+            }
+            if (type.isArmor()) {
+                out.accept((stack, tint) -> tint == 0 ? opaque(TinkerStacks.roleColors(stack)[ROLE_HEAD]) : 0xFFFFFFFF, shim);
+            } else {
+                String id = type.itemId();
+                out.accept((stack, tint) -> {
+                    var cmd = stack.get(DataComponents.CUSTOM_MODEL_DATA);
+                    int role = GearLayers.layerRole(id, cmd == null ? 0 : cmd.value(), tint);
+                    return role < 0 ? 0xFFFFFFFF : opaque(TinkerStacks.roleColors(stack)[role]);
+                }, shim);
             }
         }
         for (int i = 0; i < INGOTS.length; i++) {

@@ -13,7 +13,8 @@ Modular tools, weapons, ranged weapons, ammo and armor. Every piece is built fro
 - **22 augments** socketed into gear: mining area and vein mining, silk touch, fortune, auto smelt, lifesteal, reach, magnet, night vision, water breathing, fire resistance, speed, jump boost, saturation, slower hunger, creative flight on a chestplate, a mining speed bonus, extra durability up to unbreakable, and a permanent slot-for-stats trade.
 - **Tinker's Guide:** an in-game book with chapters for Materials, Parts, Augments and Stations, built from the loaded data.
 - Armor takes armor trims and is dyed by its core material.
-- Everything is data: materials, parts, augments and alloy recipes are datapack JSON, so datapacks and KubeJS can add, change and remove them.
+- Everything is data: materials, parts, gear types, assembly recipes, augments and alloy recipes are datapack JSON, so datapacks, scripts and addon mods can add, change and remove them.
+- **Addon & Scripting APIs:** Java mods can compile against `com.itmecasey:barelytinkered-api` (`docs/api.md`), and ModJS/KubeJS packs can script everything via `BarelyTinkered` (`docs/scripting.md`).
 
 ## Layout
 
@@ -26,11 +27,17 @@ Modular tools, weapons, ranged weapons, ammo and armor. Every piece is built fro
 
 Builds exist for NeoForge and Forge on Minecraft 1.21.1, 26.1.2, 26.2 and 26.3. Progress is tracked in `PROJECT_STATUS.md`.
 
-## Part IDs for recipes
+## Item IDs and Data Components
 
-Each supported bundled material and part combination has an item ID of the form `barelytinkered:parts/<material>/<part>` on all supported Minecraft versions. Enable advanced tooltips with F3+H and hover over a part to see its ID. Use `barelytinkered:parts/iron/pickaxe_head` to require an iron pickaxe head. In a vanilla crafting recipe, the ingredient is `{"item": "barelytinkered:parts/iron/pickaxe_head"}` on 1.21.1 and `"barelytinkered:parts/iron/pickaxe_head"` on 26.x. To produce one, use `"result": {"id": "barelytinkered:parts/iron/pickaxe_head"}`. The result already has the correct part and material.
-
-Existing bundled parts convert when carried in a player's inventory. Material and part combinations added through datapacks or scripts use the generic `barelytinkered:modular_part` item with part data.
+- **Assembled gear:** unprefixed IDs such as `barelytinkered:pickaxe`, `barelytinkered:sword`, and `barelytinkered:helmet`. Parts and upgrades live in the `barelytinkered:gear_data` component (`gear_type` is optional and IDs accept shorthand without `barelytinkered:`). Stacks created via `/give`, loot tables, or quest rewards automatically hydrate their colors, durability, mining rules, and attributes.
+  ```mcfunction
+  /give @s barelytinkered:pickaxe[barelytinkered:gear_data={parts:[{part_id:"pickaxe_head",material_id:"damascus_steel"},{part_id:"tool_handle",material_id:"wood"},{part_id:"binding_collar",material_id:"leather"}],augments:{thermal_core:1}}]
+  ```
+- **Parts:** 31 shape-based item IDs such as `barelytinkered:pickaxe_head`, `barelytinkered:sword_blade`, `barelytinkered:tool_handle`, and `barelytinkered:helmet_core`. The material lives in the `barelytinkered:material` data component:
+  ```mcfunction
+  /give @s barelytinkered:pickaxe_head[barelytinkered:material="damascus_steel"]
+  ```
+- **Automatic migration:** Existing tools, weapons, armor, and loose parts saved in pre-2026.12.8 worlds migrate automatically on both NeoForge (registry aliases) and Forge (transmuted on player tick and container open), preserving custom names, enchantments, damage, augments, and stats. Custom script-added parts use `barelytinkered:modular_part`.
 
 ## Credits and licenses
 

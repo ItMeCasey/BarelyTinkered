@@ -101,10 +101,6 @@ public final class StationServices {
         if (parts == null || parts.size() < 2 || parts.size() > 5) {
             return Optional.empty();
         }
-        GearType matched = detectGearType(parts);
-        if (matched == null) {
-            return Optional.empty();
-        }
         // Validate every part has valid material definition
         for (PartInstance p : parts) {
             PartDef def = registry.getPart(p.partId()).orElse(null);
@@ -113,9 +109,44 @@ public final class StationServices {
                 return Optional.empty();
             }
         }
+        // Match data-driven assembly recipes first: custom (non-barelytinkered) recipes take priority over bundled ones.
+        var allAssemblies = registry.allAssemblies();
+        if (!allAssemblies.isEmpty()) {
+            AssemblyRecipeDef matchedRecipe = findMatchingAssembly(parts, allAssemblies);
+            if (matchedRecipe != null) {
+                GearTypeDef custom = registry.getGearType(matchedRecipe.gearType()).orElse(null);
+                GearType base = custom != null ? custom.baseType() : GearType.fromItemId(matchedRecipe.gearType());
+                String customId = custom != null ? custom.id() : "";
+                int outCount = matchedRecipe.outputCount() > 0
+                        ? matchedRecipe.outputCount()
+                        : (custom != null ? custom.outputCount() : base.outputCount());
+                ComputedGearStats stats = GearStatCalculator.compute(base, custom, parts, Map.of(), registry);
+                GearInstanceData gear = new GearInstanceData(base, parts, Map.of(), 0, 0, false, stats, customId);
+                return Optional.of(new AssemblyResult(gear, outCount));
+            }
+            return Optional.empty();
+        }
+        GearType matched = detectGearType(parts);
+        if (matched == null) {
+            return Optional.empty();
+        }
         ComputedGearStats stats = GearStatCalculator.compute(matched, parts, Map.of(), registry);
         GearInstanceData gear = new GearInstanceData(matched, parts, Map.of(), 0, 0, false, stats);
         return Optional.of(new AssemblyResult(gear, matched.outputCount()));
+    }
+
+    private static AssemblyRecipeDef findMatchingAssembly(List<PartInstance> parts, java.util.Collection<AssemblyRecipeDef> recipes) {
+        for (AssemblyRecipeDef recipe : recipes) {
+            if (!recipe.id().startsWith("barelytinkered:") && recipe.matches(parts)) {
+                return recipe;
+            }
+        }
+        for (AssemblyRecipeDef recipe : recipes) {
+            if (recipe.id().startsWith("barelytinkered:") && recipe.matches(parts)) {
+                return recipe;
+            }
+        }
+        return null;
     }
 
     public static GearType detectGearType(List<PartInstance> parts) {
@@ -223,7 +254,7 @@ public final class StationServices {
             return Optional.empty();
         }
         AugmentDef aug = registry.getAugment(augmentId).orElse(null);
-        if (aug == null || !gear.gearType().matchesAnyCategory(aug.applicableCategories())) {
+        if (aug == null || !gear.matchesAnyCategory(aug.applicableCategories(), registry)) {
             return Optional.empty();
         }
         for (String existing : gear.augments().keySet()) {
@@ -245,10 +276,11 @@ public final class StationServices {
         }
         Map<String, Integer> updated = new LinkedHashMap<>(gear.augments());
         updated.put(aug.id(), aug.randomLevel() ? 1 + random.nextInt(Math.max(1, aug.maxLevel())) : currentLevel + 1);
-        ComputedGearStats recomputed = GearStatCalculator.compute(gear.gearType(), gear.parts(), updated, registry);
+        GearTypeDef custom = registry.getGearType(gear.customGearId()).orElse(null);
+        ComputedGearStats recomputed = GearStatCalculator.compute(gear.gearType(), custom, gear.parts(), updated, registry);
         return Optional.of(new GearInstanceData(
                 gear.gearType(), gear.parts(), updated, gear.bonusSlots(),
-                Math.min(gear.damage(), recomputed.maxDurability()), gear.broken(), recomputed
+                Math.min(gear.damage(), recomputed.maxDurability()), gear.broken(), recomputed, gear.customGearId()
         ));
     }
 
@@ -278,10 +310,11 @@ public final class StationServices {
         } else {
             updated.put(lastKey, level - 1);
         }
-        ComputedGearStats recomputed = GearStatCalculator.compute(gear.gearType(), gear.parts(), updated, registry);
+        GearTypeDef custom = registry.getGearType(gear.customGearId()).orElse(null);
+        ComputedGearStats recomputed = GearStatCalculator.compute(gear.gearType(), custom, gear.parts(), updated, registry);
         GearInstanceData nextGear = new GearInstanceData(
                 gear.gearType(), gear.parts(), updated, gear.bonusSlots(),
-                Math.min(gear.damage(), recomputed.maxDurability()), gear.broken(), recomputed
+                Math.min(gear.damage(), recomputed.maxDurability()), gear.broken(), recomputed, gear.customGearId()
         );
         return Optional.of(new ExtractionResult(nextGear, lastKey));
     }
@@ -351,12 +384,13 @@ public final class StationServices {
         }
         List<PartInstance> nextParts = new ArrayList<>(gear.parts());
         nextParts.set(replaceIdx, replacement);
-        ComputedGearStats recomputed = GearStatCalculator.compute(gear.gearType(), nextParts, gear.augments(), registry);
+        GearTypeDef custom = registry.getGearType(gear.customGearId()).orElse(null);
+        ComputedGearStats recomputed = GearStatCalculator.compute(gear.gearType(), custom, nextParts, gear.augments(), registry);
         int clampedDamage = Math.min(gear.damage(), recomputed.maxDurability());
         boolean stillBroken = clampedDamage >= recomputed.maxDurability();
         return Optional.of(new GearInstanceData(
                 gear.gearType(), nextParts, gear.augments(), gear.bonusSlots(),
-                clampedDamage, stillBroken, recomputed
+                clampedDamage, stillBroken, recomputed, gear.customGearId()
         ));
     }
 }

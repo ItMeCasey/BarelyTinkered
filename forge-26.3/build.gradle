@@ -106,3 +106,11 @@ if (project.hasProperty('modjsJar')) {
 }
 
 // ForgeGradle's runServer launcher asks for a Java 8 toolchain; the CI workflow installs one.
+
+// The public API on its own, for addon mods to compile against. Holds only com.itmecasey.barelytinkered.api.
+tasks.register('apiJar', Jar) {
+    archiveClassifier = 'api'
+    from(sourceSets.main.output) {
+        include 'com/itmecasey/barelytinkered/api/**'
+    }
+}

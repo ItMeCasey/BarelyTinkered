@@ -1,0 +1,18 @@
+{
+    "id":  "barelytinkered:hammer",
+    "label":  "Hammer",
+    "optional_parts":  [
+                           "barelytinkered:binding_collar"
+                       ],
+    "gear_type":  "hammer",
+    "required_slots":  [
+                           [
+                               "barelytinkered:heavy_plate"
+                           ],
+                           [
+                               "barelytinkered:tool_handle",
+                               "barelytinkered:long_shaft"
+                           ]
+                       ],
+    "group":  "Tools"
+}

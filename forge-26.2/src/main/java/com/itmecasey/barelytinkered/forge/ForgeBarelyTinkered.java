@@ -42,7 +42,13 @@ public final class ForgeBarelyTinkered {
             TinkerEvents.onLivingDeath(e.getEntity(), e.getSource());
             return false;
         });
+        net.minecraftforge.event.entity.living.LivingDamageEvent.BUS.addListener((net.minecraftforge.event.entity.living.LivingDamageEvent e) -> {
+            TinkerEvents.onLivingDamage(e.getEntity(), e.getSource(), e.getAmount());
+            return false;
+        });
         TickEvent.PlayerTickEvent.Post.BUS.addListener((TickEvent.PlayerTickEvent.Post e) -> TinkerEvents.onPlayerTick(e.player()));
+        net.minecraftforge.event.entity.player.PlayerContainerEvent.Open.BUS.addListener(
+                (net.minecraftforge.event.entity.player.PlayerContainerEvent.Open e) -> TinkerEvents.onContainerOpen(e.getEntity(), e.getContainer()));
         AddReloadListenerEvent.BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new TinkerDataReloadListener()));
 
         if (FMLEnvironment.dist.isClient()) {
@@ -52,7 +58,10 @@ public final class ForgeBarelyTinkered {
 
     private static void register(RegisterEvent event) {
         event.register(Registries.BLOCK, helper -> ModContent.registerBlocks((name, block) -> helper.register(ModContent.id(name), block)));
-        event.register(Registries.ITEM, helper -> ModContent.registerItems((name, item) -> helper.register(ModContent.id(name), item)));
+        event.register(Registries.ITEM, helper -> {
+            ModContent.registerItems((name, item) -> helper.register(ModContent.id(name), item));
+            ModContent.registerLegacyGearShims((name, item) -> helper.register(ModContent.id(name), item));
+        });
         event.register(Registries.DATA_COMPONENT_TYPE, helper -> ModContent.registerDataComponents((name, type) -> helper.register(ModContent.id(name), type)));
         event.register(Registries.BLOCK_ENTITY_TYPE, helper -> ModContent.registerBlockEntities((name, type) -> helper.register(ModContent.id(name), type)));
         event.register(Registries.MENU, helper -> ModContent.registerMenus((name, type) -> helper.register(ModContent.id(name), type)));

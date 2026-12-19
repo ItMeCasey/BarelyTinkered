@@ -1,0 +1,19 @@
+{
+    "id":  "barelytinkered:throwing_knife",
+    "label":  "Throwing Knife",
+    "optional_parts":  [
+                           "barelytinkered:binding_collar"
+                       ],
+    "gear_type":  "throwing_knife",
+    "required_slots":  [
+                           [
+                               "barelytinkered:throwing_knife_head",
+                               "barelytinkered:throwing_blade"
+                           ],
+                           [
+                               "barelytinkered:tool_handle",
+                               "barelytinkered:long_shaft"
+                           ]
+                       ],
+    "group":  "Weapons"
+}

@@ -21,7 +21,9 @@ public final class ScriptContent {
     public static final String PARTS = "parts";
     public static final String AUGMENTS = "augments";
     public static final String ALLOYS = "alloys";
-    public static final List<String> GROUPS = List.of(MATERIALS, PARTS, AUGMENTS, ALLOYS);
+    public static final String GEAR_TYPES = "gear_types";
+    public static final String ASSEMBLIES = "assemblies";
+    public static final List<String> GROUPS = List.of(MATERIALS, PARTS, AUGMENTS, ALLOYS, GEAR_TYPES, ASSEMBLIES);
 
     private static final Gson GSON = new Gson();
     private static final Map<String, Map<String, JsonObject>> ADDED = new LinkedHashMap<>();
@@ -55,6 +57,8 @@ public final class ScriptContent {
                 case MATERIALS -> TinkerDataRegistry.parseMaterial(obj);
                 case PARTS -> TinkerDataRegistry.parsePart(obj);
                 case AUGMENTS -> TinkerDataRegistry.parseAugment(obj);
+                case GEAR_TYPES -> TinkerDataRegistry.parseGearType(obj);
+                case ASSEMBLIES -> TinkerDataRegistry.parseAssembly(obj);
                 default -> TinkerDataRegistry.parseAlloy(obj);
             }
             String id = obj.get("id").getAsString();

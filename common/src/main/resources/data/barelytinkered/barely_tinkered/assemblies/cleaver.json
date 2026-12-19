@@ -1,0 +1,18 @@
+{
+    "id":  "barelytinkered:cleaver",
+    "label":  "Cleaver",
+    "optional_parts":  [
+                           "barelytinkered:binding_collar"
+                       ],
+    "gear_type":  "cleaver",
+    "required_slots":  [
+                           [
+                               "barelytinkered:cleaver_blade"
+                           ],
+                           [
+                               "barelytinkered:tool_handle",
+                               "barelytinkered:long_shaft"
+                           ]
+                       ],
+    "group":  "Weapons"
+}

@@ -20,6 +20,7 @@ public final class GearView {
     }
 
     public final String gearType;
+    public final String baseType;
     public final List<PartRef> parts = new ArrayList<>();
     /** Augment id to level. */
     public final Map<String, Integer> augments;
@@ -36,7 +37,8 @@ public final class GearView {
     public final Map<String, Integer> traits;
 
     public GearView(GearInstanceData g) {
-        this.gearType = g.gearType().name().toLowerCase(java.util.Locale.ROOT);
+        this.gearType = g.effectiveGearId();
+        this.baseType = g.gearType().itemId();
         g.parts().forEach(p -> parts.add(new PartRef(p.partId(), p.materialId())));
         this.augments = new LinkedHashMap<>(g.augments());
         this.damage = g.damage();

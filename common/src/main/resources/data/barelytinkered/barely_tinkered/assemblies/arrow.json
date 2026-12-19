@@ -1,0 +1,20 @@
+{
+    "id":  "barelytinkered:arrow",
+    "label":  "Arrows",
+    "optional_parts":  [
+
+                       ],
+    "gear_type":  "arrow",
+    "required_slots":  [
+                           [
+                               "barelytinkered:arrow_tip"
+                           ],
+                           [
+                               "barelytinkered:arrow_shaft"
+                           ],
+                           [
+                               "barelytinkered:armor_lining"
+                           ]
+                       ],
+    "group":  "Ranged"
+}

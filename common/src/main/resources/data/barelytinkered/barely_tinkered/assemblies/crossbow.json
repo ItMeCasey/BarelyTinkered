@@ -1,0 +1,20 @@
+{
+    "id":  "barelytinkered:crossbow",
+    "label":  "Crossbow",
+    "optional_parts":  [
+                           "barelytinkered:binding_collar"
+                       ],
+    "gear_type":  "crossbow",
+    "required_slots":  [
+                           [
+                               "barelytinkered:crossbow_stock"
+                           ],
+                           [
+                               "barelytinkered:crossbow_prod"
+                           ],
+                           [
+                               "barelytinkered:bowstring"
+                           ]
+                       ],
+    "group":  "Ranged"
+}

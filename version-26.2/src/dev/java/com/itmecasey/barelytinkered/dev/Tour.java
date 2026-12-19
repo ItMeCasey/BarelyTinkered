@@ -159,6 +159,10 @@ public final class Tour {
             armorAttrsCheck(server);
             return;
         }
+        if ("migration".equals(System.getenv("BARELYTINKERED_TOUR"))) {
+            migrationTour(server);
+            return;
+        }
         if ("showcase".equals(System.getenv("BARELYTINKERED_TOUR"))) {
             showcaseTour(server);
             return;
@@ -336,7 +340,7 @@ public final class Tour {
                 "verify_ring", false);
         onClient(() -> {
             var out = mc.player.containerMenu.slots.get(5).getItem();
-            log("VERIFY ring: output slot holds " + out.getItem() + " " + verdict(out.getItem() == ModContent.item("modular_trinity_tool")));
+            log("VERIFY ring: output slot holds " + out.getItem() + " " + verdict(out.getItem() == ModContent.item("trinity_tool")));
         });
         onClient(() -> mc.player.closeContainer());
         Thread.sleep(600);
@@ -567,6 +571,179 @@ public final class Tour {
         armorAttrsCheck(server);
         bookTour();
         log("VERIFY done");
+    }
+
+    /** Verifies Option A canonical IDs and automatic zero-loss migration of legacy gear and parts. */
+    private static void migrationTour(MinecraftServer server) throws Exception {
+        // 1. Canonical IDs
+        ItemStack pick = gear(List.of(p("pickaxe_head", "steel"), p("tool_handle", "wood")));
+        ItemStack partStack = TinkerStacks.createPartStack("barelytinkered:pickaxe_head", "barelytinkered:damascus_steel");
+        String pickId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(pick.getItem()).toString();
+        String partId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(partStack.getItem()).toString();
+        String partMat = partStack.get(com.itmecasey.barelytinkered.data.TinkerDataComponents.MATERIAL);
+        log("VERIFY migration canonical ids: pick=" + pickId + " part=" + partId + " mat=" + partMat + " "
+                + verdict(pickId.equals("barelytinkered:pickaxe") && partId.equals("barelytinkered:pickaxe_head") && "barelytinkered:damascus_steel".equals(partMat)));
+
+        boolean hasForgeShims = !ModContent.legacyGearShims().isEmpty();
+        BlockPos[] chestPos = new BlockPos[1];
+        onServer(server, player -> {
+            player.removeAllEffects();
+            player.getInventory().clearContent();
+            for (var eq : new net.minecraft.world.entity.EquipmentSlot[] {
+                    net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                    net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET,
+                    net.minecraft.world.entity.EquipmentSlot.OFFHAND }) {
+                player.setItemSlot(eq, ItemStack.EMPTY);
+            }
+
+            if (!hasForgeShims) {
+                boolean aliasOk = true;
+                for (var gt : com.itmecasey.barelytinkered.core.GearType.values()) {
+                    var resolved = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(ModContent.id(gt.legacyItemId()));
+                    if (resolved != ModContent.item(gt.itemId())) {
+                        aliasOk = false;
+                        log("VERIFY alias mismatch: " + gt.legacyItemId() + " -> " + resolved);
+                    }
+                }
+                log("VERIFY migration neoforge aliases: " + verdict(aliasOk));
+            }
+
+            // Legacy armor stack (Forge shim if available, otherwise canonical item with legacy gear_data + legacy armor modifiers)
+            ItemStack chestTemplate = gear(List.of(p("chest_core", "damascus_steel"), p("armor_plate", "damascus_steel"), p("armor_lining", "phantom_membrane")));
+            var cData = chestTemplate.get(com.itmecasey.barelytinkered.data.TinkerDataComponents.GEAR_DATA);
+            ItemStack legacyChest = hasForgeShims
+                    ? new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(ModContent.id("modular_chestplate")))
+                    : chestTemplate.copy();
+            legacyChest.set(com.itmecasey.barelytinkered.data.TinkerDataComponents.GEAR_DATA,
+                    new com.itmecasey.barelytinkered.data.TinkerDataComponents.GearComponentData("modular_chestplate", cData.parts(), cData.augments(), cData.bonusSlots(), false));
+            legacyChest.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Old Chestplate"));
+            legacyChest.set(net.minecraft.core.component.DataComponents.DAMAGE, 7);
+            var cs = TinkerStacks.readGear(legacyChest).orElseThrow().stats();
+            var builder = net.minecraft.world.item.component.ItemAttributeModifiers.builder();
+            var grp = net.minecraft.world.entity.EquipmentSlotGroup.bySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+            builder.add(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR,
+                    new net.minecraft.world.entity.ai.attributes.AttributeModifier(ModContent.id("modular_armor"), cs.armor(),
+                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE), grp);
+            legacyChest.set(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS, builder.build());
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, legacyChest);
+
+            // Legacy modular_part in inventory slot 0
+            ItemStack legacyGenericPart = new ItemStack(ModContent.item("modular_part"), 2);
+            legacyGenericPart.set(com.itmecasey.barelytinkered.data.TinkerDataComponents.PART_DATA,
+                    new com.itmecasey.barelytinkered.data.TinkerDataComponents.PartEntry("barelytinkered:sword_blade", "barelytinkered:damascus_steel"));
+            player.getInventory().setItem(0, legacyGenericPart);
+
+            // Shorthand /give-style part in inventory slot 1 (no CMD tint)
+            ItemStack givePart = new ItemStack(ModContent.item("pickaxe_head"));
+            givePart.set(com.itmecasey.barelytinkered.data.TinkerDataComponents.MATERIAL, "damascus_steel");
+            givePart.remove(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+            player.getInventory().setItem(1, givePart);
+
+            // Real /give shorthand gear command (no gear_type, unprefixed ids, no derived components)
+            player.getInventory().setItem(2, ItemStack.EMPTY);
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
+                    "give " + player.getScoreboardName()
+                            + " barelytinkered:pickaxe[barelytinkered:gear_data={parts:[{part_id:\"pickaxe_head\",material_id:\"damascus_steel\"},{part_id:\"tool_handle\",material_id:\"wood\"},{part_id:\"binding_collar\",material_id:\"leather\"}],augments:{thermal_core:1}}]");
+
+            // Chest containing legacy parts/<mat>/<part> and (on Forge) legacy modular_sword shim
+            chestPos[0] = player.blockPosition().offset(2, 0, 0);
+            player.level().setBlock(chestPos[0], Blocks.CHEST.defaultBlockState(), 3);
+            var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity) player.level().getBlockEntity(chestPos[0]);
+            var legacyVariantItem = ModContent.partVariant(new PartInstance("barelytinkered:sword_blade", "barelytinkered:damascus_steel"));
+            chest.setItem(0, new ItemStack(legacyVariantItem));
+            ItemStack swordTemplate = withAugments(gear(List.of(p("sword_blade", "damascus_steel"), p("sword_crossguard", "bronze"), p("tool_handle", "wood"))),
+                    java.util.Map.of("barelytinkered:thermal_core", 1));
+            var sData = swordTemplate.get(com.itmecasey.barelytinkered.data.TinkerDataComponents.GEAR_DATA);
+            ItemStack legacySword = hasForgeShims
+                    ? new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(ModContent.id("modular_sword")))
+                    : swordTemplate.copy();
+            legacySword.set(com.itmecasey.barelytinkered.data.TinkerDataComponents.GEAR_DATA,
+                    new com.itmecasey.barelytinkered.data.TinkerDataComponents.GearComponentData("modular_sword", sData.parts(), sData.augments(), sData.bonusSlots(), false));
+            legacySword.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Old Sword"));
+            legacySword.set(net.minecraft.core.component.DataComponents.DAMAGE, 5);
+            chest.setItem(1, legacySword);
+            chest.setChanged();
+        });
+        Thread.sleep(1500);
+        onServer(server, player -> {
+            // Check worn armor migration
+            ItemStack worn = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+            var wData = worn.get(com.itmecasey.barelytinkered.data.TinkerDataComponents.GEAR_DATA);
+            String wId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(worn.getItem()).toString();
+            String wName = worn.getHoverName().getString();
+            int wDmg = worn.getOrDefault(net.minecraft.core.component.DataComponents.DAMAGE, 0);
+            var wMods = worn.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS);
+            boolean wNoLegacyAttr = wMods != null && wMods.modifiers().stream().noneMatch(e -> e.modifier().id().getPath().equals("modular_armor"));
+            log("VERIFY migration worn chestplate: id=" + wId + " gearType=" + (wData == null ? "null" : wData.gearType())
+                    + " name=" + wName + " dmg=" + wDmg + " noLegacyAttr=" + wNoLegacyAttr + " "
+                    + verdict(wId.equals("barelytinkered:chestplate") && wData != null && wData.gearType().equals("chestplate")
+                    && wName.equals("Old Chestplate") && wDmg == 7 && wNoLegacyAttr));
+
+            // Check inventory legacy modular_part migration
+            ItemStack invPart = player.getInventory().getItem(0);
+            String ipId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(invPart.getItem()).toString();
+            String ipMat = invPart.get(com.itmecasey.barelytinkered.data.TinkerDataComponents.MATERIAL);
+            log("VERIFY migration inv modular_part: id=" + ipId + " count=" + invPart.getCount() + " mat=" + ipMat + " "
+                    + verdict(ipId.equals("barelytinkered:sword_blade") && invPart.getCount() == 2 && "barelytinkered:damascus_steel".equals(ipMat)));
+
+            // Check shorthand /give part normalization + tint sync
+            ItemStack giveOut = player.getInventory().getItem(1);
+            String gMat = giveOut.get(com.itmecasey.barelytinkered.data.TinkerDataComponents.MATERIAL);
+            var gCmd = giveOut.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+            int wantTint = TinkerStacks.tintColor("barelytinkered:damascus_steel");
+            boolean tintOk = gCmd != null && !gCmd.colors().isEmpty() && gCmd.colors().get(0) == wantTint;
+            log("VERIFY migration shorthand material: mat=" + gMat + " tintOk=" + tintOk + " "
+                    + verdict("barelytinkered:damascus_steel".equals(gMat) && tintOk));
+
+            // Check shorthand /give gear normalization + derived component hydration
+            ItemStack givenPick = player.getInventory().getItem(2);
+            if (!givenPick.is(ModContent.item("pickaxe"))) {
+                for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                    ItemStack st = player.getInventory().getItem(i);
+                    if (st.is(ModContent.item("pickaxe"))) {
+                        givenPick = st;
+                        break;
+                    }
+                }
+            }
+            var gpData = givenPick.get(com.itmecasey.barelytinkered.data.TinkerDataComponents.GEAR_DATA);
+            var gpCmd = givenPick.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+            boolean gpCmdOk = gpCmd != null && gpCmd.colors().size() >= 4 && gpCmd.colors().get(3) == wantTint;
+            boolean gpToolOk = givenPick.get(net.minecraft.core.component.DataComponents.TOOL) != null;
+            var gpAttrs = givenPick.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS);
+            boolean gpAttrsOk = gpAttrs != null && !gpAttrs.modifiers().isEmpty();
+            int gpMaxDmg = givenPick.getMaxDamage();
+            boolean gpOk = gpData != null
+                    && "pickaxe".equals(gpData.gearType())
+                    && gpData.parts().size() == 3
+                    && "barelytinkered:pickaxe_head".equals(gpData.parts().get(0).partId())
+                    && "barelytinkered:damascus_steel".equals(gpData.parts().get(0).materialId())
+                    && Integer.valueOf(1).equals(gpData.augments().get("barelytinkered:thermal_core"))
+                    && gpCmdOk && gpToolOk && gpAttrsOk && gpMaxDmg > 250;
+            log("VERIFY migration shorthand give gear: type=" + (gpData == null ? "null" : gpData.gearType())
+                    + " parts=" + (gpData == null ? 0 : gpData.parts().size())
+                    + " thermal=" + (gpData == null ? 0 : gpData.augments().getOrDefault("barelytinkered:thermal_core", 0))
+                    + " cmdTint=" + gpCmdOk + " tool=" + gpToolOk + " attrs=" + gpAttrsOk + " maxDmg=" + gpMaxDmg + " "
+                    + verdict(gpOk));
+
+            // Open chest to trigger PlayerContainerEvent.Open migration
+            var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity) player.level().getBlockEntity(chestPos[0]);
+            player.openMenu(chest);
+            ItemStack cp0 = chest.getItem(0);
+            ItemStack cp1 = chest.getItem(1);
+            String cp0Id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(cp0.getItem()).toString();
+            String cp0Mat = cp0.get(com.itmecasey.barelytinkered.data.TinkerDataComponents.MATERIAL);
+            String cp1Id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(cp1.getItem()).toString();
+            var cp1Data = cp1.get(com.itmecasey.barelytinkered.data.TinkerDataComponents.GEAR_DATA);
+            String cp1Name = cp1.getHoverName().getString();
+            int cp1Dmg = cp1.getOrDefault(net.minecraft.core.component.DataComponents.DAMAGE, 0);
+            log("VERIFY migration chest part: id=" + cp0Id + " mat=" + cp0Mat + " "
+                    + verdict(cp0Id.equals("barelytinkered:sword_blade") && "barelytinkered:damascus_steel".equals(cp0Mat)));
+            log("VERIFY migration chest sword: id=" + cp1Id + " gearType=" + (cp1Data == null ? "null" : cp1Data.gearType())
+                    + " name=" + cp1Name + " dmg=" + cp1Dmg + " thermal=" + (cp1Data == null ? 0 : cp1Data.augments().getOrDefault("barelytinkered:thermal_core", 0)) + " "
+                    + verdict(cp1Id.equals("barelytinkered:sword") && cp1Data != null && cp1Data.gearType().equals("sword")
+                    && cp1Name.equals("Old Sword") && cp1Dmg == 5 && cp1Data.augments().getOrDefault("barelytinkered:thermal_core", 0) == 1));
+        });
     }
 
     /** Equips a full modular armor set, removes one piece, and tests legacy modifier migration against real server attributes. */
@@ -1273,6 +1450,109 @@ public final class Tour {
             com.itmecasey.barelytinkered.hook.TinkerHooks.damageGear(pick, 100000, player);
             log("SCRIPTS pickaxe broken=" + TinkerStacks.readGear(pick).map(g -> g.broken()).orElse(false));
         });
+        onServer(server, player -> {
+            // Verify public Java API (com.itmecasey.barelytinkered.api) end-to-end
+            boolean apiOk = com.itmecasey.barelytinkered.api.BarelyTinkeredApi.isAvailable()
+                    && com.itmecasey.barelytinkered.api.TinkerStackApi.isAvailable();
+            String e1 = com.itmecasey.barelytinkered.api.BarelyTinkeredApi.registerMaterial(
+                    com.itmecasey.barelytinkered.api.MaterialBuilder.create("myaddon:mythril")
+                            .tier(4).palette("#1a3b5c", "#3a84b8", "#9be2ff").ingredientItem("minecraft:diamond")
+                            .head(900, 10.0, 4, 5.0, 0.2).handle(1.2, 1.1, 1).armorCore(500, 6.0, 3.0, 0.15));
+            String e2 = com.itmecasey.barelytinkered.api.BarelyTinkeredApi.registerPart(
+                    com.itmecasey.barelytinkered.api.PartBuilder.create("myaddon:halberd_head")
+                            .station(com.itmecasey.barelytinkered.api.Station.FORGING_ANVIL).category("head")
+                            .materialCost(3).modelTemplate("spear_tip").statWeights(1.2, 0.8, 1.35, 0.85, 1.0, 1.0));
+            String e3 = com.itmecasey.barelytinkered.api.BarelyTinkeredApi.registerGearType(
+                    com.itmecasey.barelytinkered.api.GearTypeBuilder.create("myaddon:halberd")
+                            .displayName("Halberd").baseType(com.itmecasey.barelytinkered.api.BaseGearType.SPEAR)
+                            .categories("barelytinkered:melee_weapons", "myaddon:halberd").damageBonus(4.0).bonusUpgradeSlots(1));
+            String e4 = com.itmecasey.barelytinkered.api.BarelyTinkeredApi.registerGearType(
+                    com.itmecasey.barelytinkered.api.GearTypeBuilder.create("myaddon:paladin_helm")
+                            .displayName("Paladin Helm").baseType(com.itmecasey.barelytinkered.api.BaseGearType.HELMET)
+                            .categories("barelytinkered:armor", "myaddon:paladin_armor").armorBonus(2.0).toughnessBonus(1.5));
+            ItemStack apiPart = com.itmecasey.barelytinkered.api.TinkerStackApi.createPart("myaddon:halberd_head", "myaddon:mythril");
+            ItemStack apiWeapon = com.itmecasey.barelytinkered.api.TinkerStackApi.createGear("myaddon:halberd",
+                    List.of(new com.itmecasey.barelytinkered.api.PartSnapshot("myaddon:halberd_head", "myaddon:mythril"),
+                            new com.itmecasey.barelytinkered.api.PartSnapshot("barelytinkered:long_shaft", "barelytinkered:wood")));
+            ItemStack apiHelm = com.itmecasey.barelytinkered.api.TinkerStackApi.createGear("myaddon:paladin_helm",
+                    List.of(new com.itmecasey.barelytinkered.api.PartSnapshot("barelytinkered:helmet_core", "myaddon:mythril"),
+                            new com.itmecasey.barelytinkered.api.PartSnapshot("barelytinkered:armor_plate", "barelytinkered:steel"),
+                            new com.itmecasey.barelytinkered.api.PartSnapshot("barelytinkered:armor_lining", "barelytinkered:leather")));
+            var wSnap = com.itmecasey.barelytinkered.api.TinkerStackApi.readGear(apiWeapon).orElse(null);
+            var hSnap = com.itmecasey.barelytinkered.api.TinkerStackApi.readGear(apiHelm).orElse(null);
+            boolean partOk = com.itmecasey.barelytinkered.api.TinkerStackApi.readPart(apiPart)
+                    .map(p -> "myaddon:halberd_head".equals(p.partId()) && "myaddon:mythril".equals(p.materialId())).orElse(false);
+            boolean ok = apiOk && (e1 + e2 + e3 + e4).isEmpty() && partOk
+                    && wSnap != null && "myaddon:halberd".equals(wSnap.gearType()) && "Mythril Halberd".equals(apiWeapon.getHoverName().getString())
+                    && hSnap != null && "myaddon:paladin_helm".equals(hSnap.gearType()) && "Mythril Paladin Helm".equals(apiHelm.getHoverName().getString());
+            log("VERIFY java api: avail=" + apiOk + " part=" + partOk
+                    + " weapon=" + (wSnap == null ? "null" : wSnap.gearType())
+                    + " helm=" + (hSnap == null ? "null" : hSnap.gearType()) + " " + verdict(ok));
+            com.itmecasey.barelytinkered.api.BarelyTinkeredApi.removeGearType("myaddon:halberd");
+            com.itmecasey.barelytinkered.api.BarelyTinkeredApi.removeGearType("myaddon:paladin_helm");
+            com.itmecasey.barelytinkered.api.BarelyTinkeredApi.removePart("myaddon:halberd_head");
+            com.itmecasey.barelytinkered.api.BarelyTinkeredApi.removeMaterial("myaddon:mythril");
+        });
+        if (TinkerDataRegistry.instance().getGearType("mypack:scythe").isPresent()) {
+            onServer(server, player -> {
+                var api = com.itmecasey.barelytinkered.script.TinkerScripts.API;
+                var reg = TinkerDataRegistry.instance();
+
+                ItemStack blade = api.makePart("mypack:scythe_blade", "mypack:ruby");
+                var readBlade = TinkerStacks.readPart(blade).orElse(null);
+                log("VERIFY modjs makePart: " + verdict(readBlade != null
+                        && "mypack:scythe_blade".equals(readBlade.partId())
+                        && "mypack:ruby".equals(readBlade.materialId())));
+
+                ItemStack augItem = api.makeAugment("mypack:frost_edge");
+                log("VERIFY modjs makeAugment: " + verdict(augItem.is(Items.BLUE_ICE)));
+
+                ItemStack scythe = api.makeGear("mypack:scythe",
+                        List.of(
+                                java.util.Map.of("part_id", "mypack:scythe_blade", "material_id", "mypack:ruby"),
+                                java.util.Map.of("part_id", "barelytinkered:long_shaft", "material_id", "barelytinkered:wood")
+                        ));
+                var sGear = TinkerStacks.readGear(scythe).orElse(null);
+                String sName = scythe.getHoverName().getString();
+                log("VERIFY modjs makeGear: name=" + sName + " id=" + (sGear == null ? "null" : sGear.effectiveGearId())
+                        + " aoeW=" + (sGear == null ? 0 : sGear.stats().nativeAoeWidth()) + " "
+                        + verdict(sGear != null && "mypack:scythe".equals(sGear.effectiveGearId())
+                        && "Ruby Scythe".equals(sName) && sGear.stats().nativeAoeWidth() == 3));
+
+                var asmParts = List.of(
+                        new PartInstance("mypack:scythe_blade", "mypack:ruby"),
+                        new PartInstance("barelytinkered:long_shaft", "barelytinkered:wood")
+                );
+                var asm = StationServices.tryAssemble(asmParts, reg).orElse(null);
+                var sock = asm == null ? null : StationServices.trySocketAugment(asm.gear(), "mypack:frost_edge", reg).orElse(null);
+                log("VERIFY modjs assemble+socket: " + verdict(asm != null && sock != null
+                        && "mypack:scythe".equals(asm.gear().effectiveGearId())
+                        && Integer.valueOf(1).equals(sock.augments().get("mypack:frost_edge"))));
+
+                if (sock != null) {
+                    ItemStack frosted = TinkerStacks.createGearStack(sock, 1);
+                    var level = player.level();
+                    var target = net.minecraft.world.entity.EntityTypes.PIG.spawn(level, player.blockPosition().offset(2, 0, 0), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                    if (target != null) {
+                        float hpBefore = target.getHealth();
+                        com.itmecasey.barelytinkered.hook.TinkerHooks.applyCombatAugments(frosted, sock, player, target, 8.0F, false);
+                        boolean hasSlow = target.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS);
+                        float hpAfter = target.getHealth();
+                        target.discard();
+                        log("VERIFY modjs onAugment attack: slow=" + hasSlow + " hp=" + hpBefore + "->" + hpAfter + " "
+                                + verdict(hasSlow && hpAfter < hpBefore));
+                    } else {
+                        log("VERIFY modjs onAugment attack: FAIL (no target)");
+                    }
+                }
+
+                com.itmecasey.barelytinkered.compat.ViewerData.reset();
+                var pages = com.itmecasey.barelytinkered.compat.ViewerData.all();
+                boolean hasAsmPage = pages.stream().anyMatch(p -> p.kind() == com.itmecasey.barelytinkered.compat.ViewerData.Kind.ASSEMBLY && p.id().equals("scythe"));
+                boolean hasAugPage = pages.stream().anyMatch(p -> p.kind() == com.itmecasey.barelytinkered.compat.ViewerData.Kind.AUGMENT && p.id().equals("frost_edge"));
+                log("VERIFY modjs viewer pages: asm=" + hasAsmPage + " aug=" + hasAugPage + " " + verdict(hasAsmPage && hasAugPage));
+            });
+        }
         Thread.sleep(1000);
         log("SCRIPTS DONE");
     }
@@ -1630,7 +1910,7 @@ public final class Tour {
         onServer(server, player -> {
             int gear = 0;
             for (ItemStack st : player.getInventory().getNonEquipmentItems()) {
-                if (st.is(ModContent.item("modular_pickaxe"))) {
+                if (st.is(ModContent.item("pickaxe"))) {
                     gear += st.getCount();
                 }
             }

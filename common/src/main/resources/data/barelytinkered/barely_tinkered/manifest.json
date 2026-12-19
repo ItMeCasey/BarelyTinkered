@@ -93,5 +93,28 @@
     "electrum_ingot",
     "damascus_steel_ingot",
     "nethersteel_ingot"
+  ],
+  "gear_types": [],
+  "assemblies": [
+    "pickaxe",
+    "axe",
+    "shovel",
+    "hammer",
+    "trinity_tool",
+    "sword",
+    "scimitar",
+    "cleaver",
+    "spear",
+    "warhammer",
+    "javelin",
+    "throwing_knife",
+    "bow",
+    "crossbow",
+    "arrow",
+    "bolt",
+    "helmet",
+    "chestplate",
+    "leggings",
+    "boots"
   ]
 }

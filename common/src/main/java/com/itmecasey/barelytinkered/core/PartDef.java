@@ -10,8 +10,26 @@ public record PartDef(
         int renderLayer,
         int baseUpgradeSlots,
         StatWeights statWeights,
-        InnateProperties innateProperties
+        InnateProperties innateProperties,
+        String modelTemplate
 ) {
+    public PartDef {
+        modelTemplate = modelTemplate == null ? "" : modelTemplate;
+    }
+
+    public PartDef(
+            String id,
+            StationType station,
+            String category,
+            String armorSlot,
+            int materialCost,
+            int renderLayer,
+            int baseUpgradeSlots,
+            StatWeights statWeights,
+            InnateProperties innateProperties
+    ) {
+        this(id, station, category, armorSlot, materialCost, renderLayer, baseUpgradeSlots, statWeights, innateProperties, "");
+    }
     public record StatWeights(
             double durability,
             double miningSpeed,

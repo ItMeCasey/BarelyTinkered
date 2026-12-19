@@ -120,7 +120,7 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
         }
         var s = gear.stats();
         String material = gear.parts().isEmpty() ? "" : TinkerStacks.prettyId(gear.parts().get(0).materialId()) + " ";
-        y = drawLine(g, material + TinkerStacks.prettyId(gear.gearType().itemId().replace("modular_", "")), x, y, ThemeButton.theme().title);
+        y = drawLine(g, material + gear.displayLabel(TinkerDataRegistry.instance()), x, y, ThemeButton.theme().title);
         y = drawLine(g, "Durability " + (s.maxDurability() - gear.damage()) + "/" + s.maxDurability(), x, y, ThemeButton.theme().text);
         if (gear.gearType().isArmor()) {
             y = stat(g, "Armor", s.armor(), x, y);

@@ -1,0 +1,20 @@
+{
+    "id":  "barelytinkered:sword",
+    "label":  "Sword",
+    "optional_parts":  [
+                           "barelytinkered:binding_collar"
+                       ],
+    "gear_type":  "sword",
+    "required_slots":  [
+                           [
+                               "barelytinkered:sword_blade"
+                           ],
+                           [
+                               "barelytinkered:sword_crossguard"
+                           ],
+                           [
+                               "barelytinkered:tool_handle"
+                           ]
+                       ],
+    "group":  "Weapons"
+}

@@ -1,0 +1,17 @@
+{
+    "id":  "barelytinkered:spear",
+    "label":  "Spear",
+    "optional_parts":  [
+                           "barelytinkered:binding_collar"
+                       ],
+    "gear_type":  "spear",
+    "required_slots":  [
+                           [
+                               "barelytinkered:spear_tip"
+                           ],
+                           [
+                               "barelytinkered:long_shaft"
+                           ]
+                       ],
+    "group":  "Weapons"
+}

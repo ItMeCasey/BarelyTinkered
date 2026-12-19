@@ -54,10 +54,15 @@ public final class GearLayers {
         return out;
     }
 
+    private static Gear gearOf(String gearItemId) {
+        Gear g = gears.get(gearItemId);
+        return g != null ? g : gears.get("modular_" + gearItemId);
+    }
+
     /** The custom_model_data number of a gear stack whose parts fill the roles in roleBits (bit n is role n). */
     public static int mask(String gearItemId, int roleBits) {
         load();
-        Gear g = gears.get(gearItemId);
+        Gear g = gearOf(gearItemId);
         if (g == null) {
             return 0;
         }
@@ -73,7 +78,7 @@ public final class GearLayers {
     /** The role that tints the tintIndex-th drawn layer of a gear stack with this custom_model_data number, or -1. */
     public static int layerRole(String gearItemId, int mask, int tintIndex) {
         load();
-        Gear g = gears.get(gearItemId);
+        Gear g = gearOf(gearItemId);
         if (g == null) {
             return -1;
         }

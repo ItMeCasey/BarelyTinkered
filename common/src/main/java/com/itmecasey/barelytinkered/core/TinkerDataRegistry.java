@@ -31,6 +31,8 @@ public final class TinkerDataRegistry {
     private volatile Map<String, PartDef> parts = Map.of();
     private volatile Map<String, AugmentDef> augments = Map.of();
     private volatile Map<String, AlloyRecipeDef> alloys = Map.of();
+    private volatile Map<String, GearTypeDef> gearTypes = Map.of();
+    private volatile Map<String, AssemblyRecipeDef> assemblies = Map.of();
 
     public TinkerDataRegistry() {
         this(true);
@@ -70,7 +72,10 @@ public final class TinkerDataRegistry {
             Map<String, JsonObject> partJsons = readGroup(cl, manifest.getAsJsonArray("parts"), "parts");
             Map<String, JsonObject> augJsons = readGroup(cl, manifest.getAsJsonArray("augments"), "augments");
             Map<String, JsonObject> alloyJsons = readGroup(cl, manifest.getAsJsonArray("alloy_recipes"), "alloy_recipes");
-            reloadFromJsonObjects(matJsons.values(), partJsons.values(), augJsons.values(), alloyJsons.values());
+            Map<String, JsonObject> gearTypeJsons = readGroup(cl, manifest.getAsJsonArray("gear_types"), "gear_types");
+            Map<String, JsonObject> assemblyJsons = readGroup(cl, manifest.getAsJsonArray("assemblies"), "assemblies");
+            reloadFromJsonObjects(matJsons.values(), partJsons.values(), augJsons.values(), alloyJsons.values(),
+                    gearTypeJsons.values(), assemblyJsons.values());
         } catch (Exception e) {
             BarelyTinkered.LOGGER.error("Failed loading bundled Barely Tinkered data", e);
         }
@@ -96,9 +101,9 @@ public final class TinkerDataRegistry {
     }
 
     /** The definitions as loaded (datapacks), before script changes are laid over them. */
-    private volatile List<List<JsonObject>> loadedJson = List.of(List.of(), List.of(), List.of(), List.of());
+    private volatile List<List<JsonObject>> loadedJson = List.of(List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
     /** The definitions the registry was built from, script changes included; what multiplayer clients receive. */
-    private volatile List<List<JsonObject>> effectiveJson = List.of(List.of(), List.of(), List.of(), List.of());
+    private volatile List<List<JsonObject>> effectiveJson = List.of(List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
 
     /** Rebuilds the registry from the last loaded definitions, so changed script content takes effect. */
     public synchronized void refresh() {
@@ -107,10 +112,10 @@ public final class TinkerDataRegistry {
             reloadFromClasspath();      // nothing has been loaded yet (a startup script ran first): load the bundled data with the script changes on top
             return;
         }
-        reloadFromJsonObjects(l.get(0), l.get(1), l.get(2), l.get(3));
+        reloadFromJsonObjects(l.get(0), l.get(1), l.get(2), l.get(3), l.get(4), l.get(5));
     }
 
-    /** Materials, parts, augments and alloys as JSON after script changes: the lists clients are sent. */
+    /** Materials, parts, augments, alloys, gear types and assemblies as JSON after script changes: the lists clients are sent. */
     public List<List<JsonObject>> effectiveJson() {
         return effectiveJson;
     }
@@ -121,11 +126,31 @@ public final class TinkerDataRegistry {
             Collection<JsonObject> loadedAugments,
             Collection<JsonObject> loadedAlloys
     ) {
-        this.loadedJson = List.of(List.copyOf(loadedMaterials), List.copyOf(loadedParts), List.copyOf(loadedAugments), List.copyOf(loadedAlloys));
+        reloadFromJsonObjects(loadedMaterials, loadedParts, loadedAugments, loadedAlloys, List.of(), List.of());
+    }
+
+    public synchronized void reloadFromJsonObjects(
+            Collection<JsonObject> loadedMaterials,
+            Collection<JsonObject> loadedParts,
+            Collection<JsonObject> loadedAugments,
+            Collection<JsonObject> loadedAlloys,
+            Collection<JsonObject> loadedGearTypes,
+            Collection<JsonObject> loadedAssemblies
+    ) {
+        this.loadedJson = List.of(
+                List.copyOf(loadedMaterials),
+                List.copyOf(loadedParts),
+                List.copyOf(loadedAugments),
+                List.copyOf(loadedAlloys),
+                List.copyOf(loadedGearTypes),
+                List.copyOf(loadedAssemblies)
+        );
         List<JsonObject> materialObjs = applyScriptChanges(ScriptContent.MATERIALS, loadedMaterials);
         List<JsonObject> partObjs = applyScriptChanges(ScriptContent.PARTS, loadedParts);
         List<JsonObject> augmentObjs = applyScriptChanges(ScriptContent.AUGMENTS, loadedAugments);
         List<JsonObject> alloyObjs = applyScriptChanges(ScriptContent.ALLOYS, loadedAlloys);
+        List<JsonObject> gearTypeObjs = applyScriptChanges(ScriptContent.GEAR_TYPES, loadedGearTypes);
+        List<JsonObject> assemblyObjs = applyScriptChanges(ScriptContent.ASSEMBLIES, loadedAssemblies);
         Map<String, MaterialDef> newMats = new LinkedHashMap<>();
         for (JsonObject obj : materialObjs) {
             MaterialDef m = parseMaterial(obj);
@@ -146,11 +171,23 @@ public final class TinkerDataRegistry {
             AlloyRecipeDef r = parseAlloy(obj);
             newAlloys.put(r.id(), r);
         }
+        Map<String, GearTypeDef> newGearTypes = new LinkedHashMap<>();
+        for (JsonObject obj : gearTypeObjs) {
+            GearTypeDef g = parseGearType(obj);
+            newGearTypes.put(g.id(), g);
+        }
+        Map<String, AssemblyRecipeDef> newAssemblies = new LinkedHashMap<>();
+        for (JsonObject obj : assemblyObjs) {
+            AssemblyRecipeDef a = parseAssembly(obj);
+            newAssemblies.put(a.id(), a);
+        }
         this.materials = Collections.unmodifiableMap(newMats);
         this.parts = Collections.unmodifiableMap(newParts);
         this.augments = Collections.unmodifiableMap(newAugs);
         this.alloys = Collections.unmodifiableMap(newAlloys);
-        this.effectiveJson = List.of(materialObjs, partObjs, augmentObjs, alloyObjs);
+        this.gearTypes = Collections.unmodifiableMap(newGearTypes);
+        this.assemblies = Collections.unmodifiableMap(newAssemblies);
+        this.effectiveJson = List.of(materialObjs, partObjs, augmentObjs, alloyObjs, gearTypeObjs, assemblyObjs);
     }
 
     private List<JsonObject> applyScriptChanges(String group, Collection<JsonObject> definitions) {
@@ -171,6 +208,41 @@ public final class TinkerDataRegistry {
 
     public Optional<AlloyRecipeDef> getAlloy(String id) {
         return Optional.ofNullable(alloys.get(id));
+    }
+
+    public Optional<GearTypeDef> getGearType(String id) {
+        if (id == null || id.isEmpty()) {
+            return Optional.empty();
+        }
+        GearTypeDef direct = gearTypes.get(id);
+        if (direct != null) {
+            return Optional.of(direct);
+        }
+        return id.contains(":") ? Optional.empty() : Optional.ofNullable(gearTypes.get(BarelyTinkered.MODID + ":" + id));
+    }
+
+    public Optional<AssemblyRecipeDef> getAssembly(String id) {
+        return Optional.ofNullable(assemblies.get(id));
+    }
+
+    public Collection<GearTypeDef> allGearTypes() {
+        return gearTypes.values();
+    }
+
+    public Collection<AssemblyRecipeDef> allAssemblies() {
+        return assemblies.values();
+    }
+
+    public Optional<AugmentDef> findAugmentByItem(String itemId) {
+        if (itemId == null || itemId.isBlank()) {
+            return Optional.empty();
+        }
+        for (AugmentDef a : augments.values()) {
+            if (itemId.equals(a.displayItem())) {
+                return Optional.of(a);
+            }
+        }
+        return Optional.empty();
     }
 
     public Collection<MaterialDef> allMaterials() {
@@ -335,7 +407,9 @@ public final class TinkerDataRegistry {
                     getInt(p, "batch_size", 1)
             );
         }
-        return new PartDef(id, station, category, armorSlot, materialCost, renderLayer, baseSlots, weights, innate);
+        String modelTemplate = obj.has("model_template") && !obj.get("model_template").isJsonNull()
+                ? obj.get("model_template").getAsString() : "";
+        return new PartDef(id, station, category, armorSlot, materialCost, renderLayer, baseSlots, weights, innate, modelTemplate);
     }
 
     public static AugmentDef parseAugment(JsonObject obj) {
@@ -385,6 +459,67 @@ public final class TinkerDataRegistry {
             ));
         }
         return new AlloyRecipeDef(id, resultItem, resultCount, resultMaterial, List.copyOf(inputs), requiresFlux, duration);
+    }
+
+    public static GearTypeDef parseGearType(JsonObject obj) {
+        String id = obj.get("id").getAsString();
+        String baseStr = obj.has("base_type") && !obj.get("base_type").isJsonNull()
+                ? obj.get("base_type").getAsString() : "sword";
+        GearType base = GearType.fromItemId(baseStr);
+        String displayName = obj.has("display_name") && !obj.get("display_name").isJsonNull()
+                ? obj.get("display_name").getAsString() : "";
+        Set<String> cats = obj.has("categories") && obj.get("categories").isJsonArray()
+                ? Set.copyOf(stringList(obj.getAsJsonArray("categories")))
+                : base.categories();
+        int outputCount = getInt(obj, "output_count", base.outputCount());
+        double damageBonus = getDouble(obj, "damage_bonus", 0.0);
+        double attackSpeedBonus = getDouble(obj, "attack_speed_bonus", 0.0);
+        double durabilityMult = getDouble(obj, "durability_multiplier", 1.0);
+        double miningSpeedMult = getDouble(obj, "mining_speed_multiplier", 1.0);
+        double armorBonus = getDouble(obj, "armor_bonus", 0.0);
+        double toughnessBonus = getDouble(obj, "toughness_bonus", 0.0);
+        int aoeW = getInt(obj, "aoe_width", 1);
+        int aoeH = getInt(obj, "aoe_height", 1);
+        int aoeD = getInt(obj, "aoe_depth", 1);
+        int bonusSlots = getInt(obj, "bonus_upgrade_slots", 0);
+        String group = obj.has("group") && !obj.get("group").isJsonNull()
+                ? obj.get("group").getAsString() : GearTypeDef.defaultGroup(base);
+        return new GearTypeDef(id, displayName, base, cats, outputCount, damageBonus, attackSpeedBonus,
+                durabilityMult, miningSpeedMult, armorBonus, toughnessBonus, aoeW, aoeH, aoeD, bonusSlots, group);
+    }
+
+    public static AssemblyRecipeDef parseAssembly(JsonObject obj) {
+        String id = obj.get("id").getAsString();
+        String gearType = obj.get("gear_type").getAsString();
+        String label = obj.has("label") && !obj.get("label").isJsonNull() ? obj.get("label").getAsString() : "";
+        String group = obj.has("group") && !obj.get("group").isJsonNull() ? obj.get("group").getAsString() : "";
+        List<List<String>> required = new ArrayList<>();
+        if (obj.has("required_slots") && obj.get("required_slots").isJsonArray()) {
+            for (JsonElement el : obj.getAsJsonArray("required_slots")) {
+                if (el.isJsonArray()) {
+                    List<String> slot = new ArrayList<>();
+                    for (JsonElement alt : el.getAsJsonArray()) {
+                        slot.add(AssemblyRecipeDef.normalizePartId(alt.getAsString()));
+                    }
+                    if (!slot.isEmpty()) {
+                        required.add(List.copyOf(slot));
+                    }
+                } else if (el.isJsonPrimitive()) {
+                    required.add(List.of(AssemblyRecipeDef.normalizePartId(el.getAsString())));
+                }
+            }
+        }
+        List<String> optional = new ArrayList<>();
+        if (obj.has("optional_parts") && obj.get("optional_parts").isJsonArray()) {
+            for (JsonElement el : obj.getAsJsonArray("optional_parts")) {
+                optional.add(AssemblyRecipeDef.normalizePartId(el.getAsString()));
+            }
+        }
+        if (required.isEmpty()) {
+            throw new IllegalArgumentException("assembly recipe " + id + " needs at least one required_slots entry");
+        }
+        int outputCount = getInt(obj, "output_count", 0);
+        return new AssemblyRecipeDef(id, gearType, label, group, List.copyOf(required), List.copyOf(optional), outputCount);
     }
 
     private static List<String> stringList(JsonArray arr) {

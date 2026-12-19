@@ -36,6 +36,11 @@ public class TinkerJeiPlugin implements IModPlugin {
     @Override
     public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime jeiRuntime) {
         runtime = jeiRuntime;
+        var legacy = com.itmecasey.barelytinkered.ModContent.legacyItems().stream()
+                .map(net.minecraft.world.item.ItemStack::new).toList();
+        if (!legacy.isEmpty()) {
+            jeiRuntime.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, legacy);
+        }
     }
 
     @Override
@@ -46,13 +51,16 @@ public class TinkerJeiPlugin implements IModPlugin {
     /** A part item is one item for every part and material; telling them apart makes a click on one part show only that part's recipe. */
     @Override
     public void registerItemSubtypes(mezz.jei.api.registration.ISubtypeRegistration registration) {
-        registration.registerSubtypeInterpreter(com.itmecasey.barelytinkered.ModContent.item("modular_part"),
-                new mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter<net.minecraft.world.item.ItemStack>() {
-                    @Override
-                    public Object getSubtypeData(net.minecraft.world.item.ItemStack stack, mezz.jei.api.ingredients.subtypes.UidContext context) {
-                        return com.itmecasey.barelytinkered.data.TinkerStacks.readPart(stack).map(p -> p.partId() + "|" + p.materialId()).orElse(null);
-                    }
-                });
+        var interpreter = new mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter<net.minecraft.world.item.ItemStack>() {
+            @Override
+            public Object getSubtypeData(net.minecraft.world.item.ItemStack stack, mezz.jei.api.ingredients.subtypes.UidContext context) {
+                return com.itmecasey.barelytinkered.data.TinkerStacks.readPart(stack).map(p -> p.partId() + "|" + p.materialId()).orElse(null);
+            }
+        };
+        registration.registerSubtypeInterpreter(com.itmecasey.barelytinkered.ModContent.item("modular_part"), interpreter);
+        for (var shape : com.itmecasey.barelytinkered.ModContent.partShapeItems()) {
+            registration.registerSubtypeInterpreter(shape, interpreter);
+        }
     }
 
     /** Dev tour hook: how many of this mod's recipe pages JEI finds for a clicked stack (what the player sees after a click). -1 when JEI is not ready. */

@@ -34,6 +34,139 @@ import net.minecraft.world.phys.Vec3;
 /** Gameplay event hooks for broken-state durability, AOE/Vein mining, virtual enchants, combat, and armor ticks. */
 public final class TinkerHooks {
     private static final ThreadLocal<Boolean> MINING_GUARD = ThreadLocal.withInitial(() -> Boolean.FALSE);
+    private static final ThreadLocal<Boolean> SCRIPT_HOOK_GUARD = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
+    private static com.itmecasey.barelytinkered.script.ScriptGameplayHooks.Actions actionsFor(
+            Level level, Player player, LivingEntity attacker, LivingEntity target, BlockPos pos) {
+        return new com.itmecasey.barelytinkered.script.ScriptGameplayHooks.Actions() {
+            @Override
+            public void addDamage(double amount) {
+                if (target != null && amount > 0 && !SCRIPT_HOOK_GUARD.get()) {
+                    SCRIPT_HOOK_GUARD.set(Boolean.TRUE);
+                    try {
+                        var src = attacker != null ? attacker.damageSources().magic() : target.damageSources().magic();
+                        target.hurt(src, (float) amount);
+                    } finally {
+                        SCRIPT_HOOK_GUARD.set(Boolean.FALSE);
+                    }
+                }
+            }
+
+            @Override
+            public void igniteTarget(int seconds) {
+                if (target != null && seconds > 0) {
+                    target.igniteForSeconds(seconds);
+                }
+            }
+
+            @Override
+            public void healAttacker(double amount) {
+                if (attacker != null && amount > 0) {
+                    attacker.heal((float) amount);
+                }
+            }
+
+            @Override
+            public void healPlayer(double amount) {
+                if (player != null && amount > 0) {
+                    player.heal((float) amount);
+                }
+            }
+
+            @Override
+            public void feedPlayer(int nutrition, double saturation) {
+                if (player != null) {
+                    player.getFoodData().eat(nutrition, (float) saturation);
+                }
+            }
+
+            @Override
+            public void applyEffect(String who, String effectId, int durationTicks, int amplifier) {
+                LivingEntity recipient = switch (who == null ? "" : who.toLowerCase(java.util.Locale.ROOT)) {
+                    case "target" -> target;
+                    case "attacker" -> attacker;
+                    default -> player != null ? player : attacker;
+                };
+                if (recipient == null || effectId == null || effectId.isBlank()) {
+                    return;
+                }
+                var key = net.minecraft.resources.Identifier.tryParse(
+                        com.itmecasey.barelytinkered.script.ScriptGameplayHooks.normalizeId(effectId));
+                if (key == null) {
+                    return;
+                }
+                net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.get(key).ifPresent(holder ->
+                        recipient.addEffect(new MobEffectInstance(holder, Math.max(1, durationTicks), Math.max(0, amplifier))));
+            }
+
+            @Override
+            public void addXp(int amount) {
+                if (amount <= 0) return;
+                if (player != null) {
+                    player.giveExperiencePoints(amount);
+                } else if (level instanceof ServerLevel sl && target != null) {
+                    sl.addFreshEntity(new ExperienceOrb(sl, target.getX(), target.getY() + 0.5, target.getZ(), amount));
+                }
+            }
+
+            @Override
+            public void dropItem(String itemId, int count) {
+                if (!(level instanceof ServerLevel sl) || count <= 0 || itemId == null || itemId.isBlank()) return;
+                var key = net.minecraft.resources.Identifier.tryParse(itemId);
+                if (key == null) return;
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(key).ifPresent(item -> {
+                    if (item == net.minecraft.world.item.Items.AIR) return;
+                    double x = pos != null ? pos.getX() + 0.5 : (target != null ? target.getX() : (player != null ? player.getX() : 0));
+                    double y = pos != null ? pos.getY() + 0.5 : (target != null ? target.getY() + 0.5 : (player != null ? player.getY() + 0.5 : 0));
+                    double z = pos != null ? pos.getZ() + 0.5 : (target != null ? target.getZ() : (player != null ? player.getZ() : 0));
+                    ItemEntity drop = new ItemEntity(sl, x, y, z, new ItemStack(item, count));
+                    drop.setDefaultPickUpDelay();
+                    sl.addFreshEntity(drop);
+                });
+            }
+
+            @Override
+            public void giveItem(String itemId, int count) {
+                if (player == null || count <= 0 || itemId == null || itemId.isBlank()) return;
+                var key = net.minecraft.resources.Identifier.tryParse(itemId);
+                if (key == null) return;
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(key).ifPresent(item -> {
+                    if (item != net.minecraft.world.item.Items.AIR) {
+                        player.getInventory().placeItemBackInInventory(new ItemStack(item, count), net.minecraft.util.Prediction.SERVER_ONLY);
+                    }
+                });
+            }
+        };
+    }
+
+    private static void fireScriptHooks(String hook, GearInstanceData gear, ItemStack stack,
+                                        Level level, Player player, LivingEntity attacker, LivingEntity target,
+                                        BlockPos pos, String blockId, String slot, double damage, boolean isProjectile) {
+        if (gear == null || gear.broken() || level == null || level.isClientSide()
+                || !com.itmecasey.barelytinkered.script.ScriptGameplayHooks.hasAny(hook)) {
+            return;
+        }
+        var actions = actionsFor(level, player, attacker, target, pos);
+        var view = new com.itmecasey.barelytinkered.script.GearView(gear);
+        var base = new com.itmecasey.barelytinkered.script.ScriptGameplayHooks.Context(
+                "", hook, 0, player, attacker, target, level, pos, blockId, slot, stack, view, damage, isProjectile, actions);
+        for (Map.Entry<String, Integer> tr : gear.stats().traits().entrySet()) {
+            if (com.itmecasey.barelytinkered.script.ScriptGameplayHooks.hasListeners(
+                    com.itmecasey.barelytinkered.script.ScriptGameplayHooks.KIND_TRAIT, tr.getKey(), hook)) {
+                com.itmecasey.barelytinkered.script.ScriptGameplayHooks.fire(
+                        com.itmecasey.barelytinkered.script.ScriptGameplayHooks.KIND_TRAIT,
+                        tr.getKey(), hook, base.withBinding(tr.getKey(), tr.getValue()));
+            }
+        }
+        for (Map.Entry<String, Integer> aug : gear.augments().entrySet()) {
+            if (com.itmecasey.barelytinkered.script.ScriptGameplayHooks.hasListeners(
+                    com.itmecasey.barelytinkered.script.ScriptGameplayHooks.KIND_AUGMENT, aug.getKey(), hook)) {
+                com.itmecasey.barelytinkered.script.ScriptGameplayHooks.fire(
+                        com.itmecasey.barelytinkered.script.ScriptGameplayHooks.KIND_AUGMENT,
+                        aug.getKey(), hook, base.withBinding(aug.getKey(), aug.getValue()));
+            }
+        }
+    }
 
     private TinkerHooks() {}
 
@@ -118,6 +251,10 @@ public final class TinkerHooks {
             }
         } finally {
             MINING_GUARD.set(Boolean.FALSE);
+        }
+        if (com.itmecasey.barelytinkered.script.ScriptGameplayHooks.hasAny("mine")) {
+            String blockId = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(originState.getBlock()).toString();
+            fireScriptHooks("mine", gear, held, level, player, player, null, origin, blockId, "mainhand", 0.0, false);
         }
     }
 
@@ -228,6 +365,10 @@ public final class TinkerHooks {
 
     /** Applies melee & projectile augment effects on hit (Thermal fire, Siphoning Fang lifesteal, Serrated bleed, Kinetic boost, Soul Snare). */
     public static void applyCombatAugments(GearInstanceData gear, LivingEntity attacker, LivingEntity target, float baseDamage, boolean isProjectile) {
+        applyCombatAugments(ItemStack.EMPTY, gear, attacker, target, baseDamage, isProjectile);
+    }
+
+    public static void applyCombatAugments(ItemStack stack, GearInstanceData gear, LivingEntity attacker, LivingEntity target, float baseDamage, boolean isProjectile) {
         if (gear == null || gear.broken()) {
             return;
         }
@@ -247,6 +388,8 @@ public final class TinkerHooks {
         if (kinetic > 0 && attacker.getDeltaMovement().horizontalDistanceSqr() > 0.02) {
             target.hurt(attacker.damageSources().generic(), 1.5F * kinetic);
         }
+        fireScriptHooks("attack", gear, stack, attacker.level(), attacker instanceof Player p ? p : null,
+                attacker, target, target.blockPosition(), "", "mainhand", baseDamage, isProjectile);
     }
 
     /** Applies Looting bonus drops / XP orbs when a target is slain with Soul Snare. */
@@ -259,6 +402,28 @@ public final class TinkerHooks {
         int soul = gear.augments().getOrDefault("barelytinkered:soul_snare", 0);
         if (soul > 0) {
             level.addFreshEntity(new ExperienceOrb(level, victim.getX(), victim.getY() + 0.5, victim.getZ(), 3 * soul));
+        }
+        fireScriptHooks("kill", gear, held, level, killer instanceof Player p ? p : null,
+                killer, victim, victim.blockPosition(), "", "mainhand", 0.0, false);
+    }
+
+    /** Fires script {@code hurt} hooks for worn modular armor when a player takes damage. */
+    public static void onLivingDamage(LivingEntity victim, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        if (victim.level().isClientSide() || SCRIPT_HOOK_GUARD.get()
+                || !com.itmecasey.barelytinkered.script.ScriptGameplayHooks.hasAny("hurt")) {
+            return;
+        }
+        Player player = victim instanceof Player p ? p : null;
+        if (player == null) {
+            return;
+        }
+        LivingEntity attacker = source != null && source.getEntity() instanceof LivingEntity le ? le : null;
+        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            ItemStack stack = player.getItemBySlot(slot);
+            GearInstanceData g = TinkerStacks.readGear(stack).orElse(null);
+            if (g != null && !g.broken()) {
+                fireScriptHooks("hurt", g, stack, player.level(), player, attacker, player, player.blockPosition(), "", slot.getName(), amount, false);
+            }
         }
     }
 
@@ -346,6 +511,16 @@ public final class TinkerHooks {
             for (ExperienceOrb orb : level.getEntitiesOfClass(ExperienceOrb.class, box)) {
                 Vec3 pull = center.subtract(orb.position()).normalize().scale(0.32);
                 orb.setDeltaMovement(pull);
+            }
+        }
+        // Script trait/augment tick hooks (every 20 ticks across armor + mainhand)
+        if (level.getGameTime() % 20L == 0L && com.itmecasey.barelytinkered.script.ScriptGameplayHooks.hasAny("tick")) {
+            for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND}) {
+                ItemStack stack = player.getItemBySlot(slot);
+                GearInstanceData g = TinkerStacks.readGear(stack).orElse(null);
+                if (g != null && !g.broken()) {
+                    fireScriptHooks("tick", g, stack, level, player, player, null, player.blockPosition(), "", slot.getName(), 0.0, false);
+                }
             }
         }
     }

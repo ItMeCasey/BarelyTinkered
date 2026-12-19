@@ -38,7 +38,7 @@ public class ModularArmorItem extends ArmorItem {
         return TinkerStacks.readGear(stack)
                 .map(gear -> {
                     String prefix = gear.parts().isEmpty() ? "" : TinkerStacks.prettyId(gear.parts().get(0).materialId()) + " ";
-                    return (Component) Component.literal(prefix + TinkerStacks.prettyId(gear.gearType().itemId()));
+                    return (Component) Component.literal(prefix + gear.displayLabel(com.itmecasey.barelytinkered.core.TinkerDataRegistry.instance()));
                 })
                 .orElseGet(() -> super.getName(stack));
     }

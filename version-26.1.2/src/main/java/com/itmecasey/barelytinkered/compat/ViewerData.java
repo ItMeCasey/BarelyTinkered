@@ -181,23 +181,41 @@ public final class ViewerData {
     }
 
     private static void addAssembly(TinkerDataRegistry registry, List<Page> pages) {
-        for (Map.Entry<GearType, List<String>> e : ASSEMBLY.entrySet()) {
-            List<PartInstance> parts = representativeParts(registry, e.getValue());
+        var assemblies = registry.allAssemblies();
+        if (assemblies.isEmpty()) {
+            for (Map.Entry<GearType, List<String>> e : ASSEMBLY.entrySet()) {
+                List<PartInstance> parts = representativeParts(registry, e.getValue());
+                if (parts == null) continue;
+                var result = StationServices.tryAssemble(parts, registry);
+                if (result.isEmpty() || result.get().gear().gearType() != e.getKey()) continue;
+                List<List<ItemStack>> inputs = new ArrayList<>();
+                for (PartInstance p : parts) inputs.add(List.of(TinkerStacks.createPartStack(p.partId(), p.materialId())));
+                pages.add(new Page(Kind.ASSEMBLY, e.getKey().itemId(), inputs,
+                        List.of(TinkerStacks.createGearStack(result.get().gear(), result.get().outputCount())),
+                        Component.translatable("item.barelytinkered." + e.getKey().itemId())));
+            }
+            return;
+        }
+        for (com.itmecasey.barelytinkered.core.AssemblyRecipeDef recipe : assemblies) {
+            List<PartInstance> parts = representativeParts(registry, recipe.representativeRequiredParts());
             if (parts == null) {
                 continue;
             }
             var result = StationServices.tryAssemble(parts, registry);
-            if (result.isEmpty() || result.get().gear().gearType() != e.getKey()) {
-                BarelyTinkered.LOGGER.warn("Viewer page for {} skipped: the Assembly Table does not build it from {}", e.getKey(), parts);
+            if (result.isEmpty()) {
+                BarelyTinkered.LOGGER.warn("Viewer page for {} skipped: the Assembly Table does not build it from {}", recipe.id(), parts);
                 continue;
             }
+            GearInstanceData built = result.get().gear();
             List<List<ItemStack>> inputs = new ArrayList<>();
             for (PartInstance p : parts) {
                 inputs.add(List.of(TinkerStacks.createPartStack(p.partId(), p.materialId())));
             }
-            pages.add(new Page(Kind.ASSEMBLY, e.getKey().itemId(), inputs,
-                    List.of(TinkerStacks.createGearStack(result.get().gear(), result.get().outputCount())),
-                    Component.translatable("item.barelytinkered." + e.getKey().itemId())));
+            Component title = built.customGearId().isEmpty()
+                    ? Component.translatable("item.barelytinkered." + built.gearType().itemId())
+                    : Component.literal(built.displayLabel(registry));
+            pages.add(new Page(Kind.ASSEMBLY, shortId(recipe.id()), inputs,
+                    List.of(TinkerStacks.createGearStack(built, result.get().outputCount())), title));
         }
     }
 
@@ -241,21 +259,37 @@ public final class ViewerData {
         for (AugmentDef augment : registry.allAugments()) {
             List<ItemStack> gearOptions = new ArrayList<>();
             List<ItemStack> sockets = new ArrayList<>();
-            for (Map.Entry<GearType, List<String>> e : ASSEMBLY.entrySet()) {
-                if (e.getKey().isAmmo() || !e.getKey().matchesAnyCategory(augment.applicableCategories())) {
-                    continue;
+            var assemblies = registry.allAssemblies();
+            if (!assemblies.isEmpty()) {
+                for (com.itmecasey.barelytinkered.core.AssemblyRecipeDef recipe : assemblies) {
+                    List<PartInstance> parts = representativeParts(registry, recipe.representativeRequiredParts());
+                    if (parts == null) continue;
+                    var built = StationServices.tryAssemble(parts, registry);
+                    if (built.isEmpty() || built.get().gear().gearType().isAmmo()
+                            || !built.get().gear().matchesAnyCategory(augment.applicableCategories(), registry)) {
+                        continue;
+                    }
+                    var socketed = StationServices.trySocketAugment(built.get().gear(), augment.id(), registry, LOWEST_ROLL);
+                    gearOptions.add(TinkerStacks.createGearStack(built.get().gear(), 1));
+                    sockets.add(TinkerStacks.createGearStack(socketed.orElse(built.get().gear()), 1));
                 }
-                List<PartInstance> parts = representativeParts(registry, e.getValue());
-                if (parts == null) {
-                    continue;
+            } else {
+                for (Map.Entry<GearType, List<String>> e : ASSEMBLY.entrySet()) {
+                    if (e.getKey().isAmmo() || !e.getKey().matchesAnyCategory(augment.applicableCategories())) {
+                        continue;
+                    }
+                    List<PartInstance> parts = representativeParts(registry, e.getValue());
+                    if (parts == null) {
+                        continue;
+                    }
+                    var built = StationServices.tryAssemble(parts, registry);
+                    if (built.isEmpty()) {
+                        continue;
+                    }
+                    var socketed = StationServices.trySocketAugment(built.get().gear(), augment.id(), registry, LOWEST_ROLL);
+                    gearOptions.add(TinkerStacks.createGearStack(built.get().gear(), 1));
+                    sockets.add(TinkerStacks.createGearStack(socketed.orElse(built.get().gear()), 1));
                 }
-                var built = StationServices.tryAssemble(parts, registry);
-                if (built.isEmpty()) {
-                    continue;
-                }
-                var socketed = StationServices.trySocketAugment(built.get().gear(), augment.id(), registry, LOWEST_ROLL);
-                gearOptions.add(TinkerStacks.createGearStack(built.get().gear(), 1));
-                sockets.add(TinkerStacks.createGearStack(socketed.orElse(built.get().gear()), 1));
             }
             List<ItemStack> item = new ArrayList<>();
             itemStack(augment.displayItem(), 1, item);
@@ -274,10 +308,11 @@ public final class ViewerData {
     }
 
     /** One material per part, preferring the common ones, that the part accepts; null when a part has none. */
-    static List<PartInstance> representativeParts(TinkerDataRegistry registry, List<String> shortIds) {
+    static List<PartInstance> representativeParts(TinkerDataRegistry registry, List<String> partIds) {
         List<PartInstance> out = new ArrayList<>();
-        for (String shortId : shortIds) {
-            PartDef part = registry.getPart("barelytinkered:" + shortId).orElse(null);
+        for (String rawId : partIds) {
+            String fullId = rawId.contains(":") ? rawId : "barelytinkered:" + rawId;
+            PartDef part = registry.getPart(fullId).orElse(null);
             if (part == null) {
                 return null;
             }

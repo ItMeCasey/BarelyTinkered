@@ -21,6 +21,17 @@ class BarelyTinkeredCoreTest {
     }
 
     @Test
+    void gearTypesUseUnprefixedIdsAndAcceptLegacyModularIds() {
+        for (GearType gt : GearType.values()) {
+            assertFalse(gt.itemId().startsWith("modular_"), gt.name());
+            assertEquals("modular_" + gt.itemId(), gt.legacyItemId());
+            assertEquals(gt, GearType.fromItemId(gt.itemId()));
+            assertEquals(gt, GearType.fromItemId(gt.legacyItemId()));
+            assertEquals(gt, GearType.fromItemId("barelytinkered:" + gt.legacyItemId()));
+        }
+    }
+
+    @Test
     void bundledRegistryLoadsAllExpectedDefinitions() {
         assertEquals(28, registry.allMaterials().size());
         assertEquals(31, registry.allParts().size());

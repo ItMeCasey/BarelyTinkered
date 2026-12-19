@@ -46,7 +46,7 @@ public class ModularGearItem extends Item {
         return TinkerStacks.readGear(stack)
                 .map(gear -> {
                     String prefix = gear.parts().isEmpty() ? "" : TinkerStacks.prettyId(gear.parts().get(0).materialId()) + " ";
-                    String label = TinkerStacks.prettyId(gear.gearType().itemId());
+                    String label = gear.displayLabel(com.itmecasey.barelytinkered.core.TinkerDataRegistry.instance());
                     return (Component) Component.literal(prefix + label);
                 })
                 .orElseGet(() -> super.getName(stack));
@@ -73,7 +73,7 @@ public class ModularGearItem extends Item {
     public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         TinkerStacks.readGear(stack).ifPresent(gear -> {
             if (!gear.broken()) {
-                TinkerHooks.applyCombatAugments(gear, attacker, target, (float) gear.stats().attackDamage(), false);
+                TinkerHooks.applyCombatAugments(stack, gear, attacker, target, (float) gear.stats().attackDamage(), false);
             }
         });
         TinkerHooks.damageGear(stack, 1, attacker);

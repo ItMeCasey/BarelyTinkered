@@ -59,7 +59,11 @@ public final class ModContent {
 
     private static final Map<String, Block> BLOCKS = new LinkedHashMap<>();
     private static final Map<String, Item> ITEMS = new LinkedHashMap<>();
-    private static final Map<PartInstance, ModularPartItem> PART_ITEMS = new LinkedHashMap<>();
+    private static final Map<String, ModularPartItem> PART_SHAPE_ITEMS = new LinkedHashMap<>();
+    private static final Map<PartInstance, ModularPartItem> LEGACY_PART_VARIANTS = new LinkedHashMap<>();
+    private static final Map<String, Item> LEGACY_GEAR_SHIMS = new LinkedHashMap<>();
+    private static final Map<Item, Item> LEGACY_TO_CANONICAL_GEAR = new LinkedHashMap<>();
+    private static final String[] DEFAULT_MATERIALS = {"iron", "wood", "leather", "string", "flint", "wool"};
 
     public static final Block FORGING_ANVIL;
     public static final Block SMELTRY;
@@ -161,23 +165,107 @@ public final class ModContent {
     private static void registerBundledParts() {
         TinkerDataRegistry registry = TinkerDataRegistry.bundledDefinitions();
         for (var part : registry.allParts()) {
+            String partPath = Identifier.parse(part.id()).getPath();
+            String defaultMat = defaultMaterialId(part, registry);
+            int defaultRgb = registry.getMaterial(defaultMat).map(m -> m.palette().highlightRgb()).orElse(0xFFFFFF);
+            ModularPartItem shapeItem = new ModularPartItem(itemProps(partPath)
+                    .component(TinkerDataComponents.MATERIAL, defaultMat)
+                    .component(DataComponents.CUSTOM_MODEL_DATA, TinkerStacks.partModelData(new PartInstance(part.id(), defaultMat), defaultRgb)),
+                    part.id(), defaultMat);
+            item(partPath, shapeItem);
+            PART_SHAPE_ITEMS.put(part.id(), shapeItem);
             for (var material : registry.allMaterials()) {
                 if (!GearStatCalculator.supportsPart(material, part)) {
                     continue;
                 }
-                String path = "parts/" + Identifier.parse(material.id()).getPath() + "/" + Identifier.parse(part.id()).getPath();
+                String path = "parts/" + Identifier.parse(material.id()).getPath() + "/" + partPath;
                 PartInstance variant = new PartInstance(part.id(), material.id());
                 ModularPartItem item = new ModularPartItem(itemProps(path)
-                        .component(DataComponents.ITEM_MODEL, id("modular_part"))
                         .component(DataComponents.CUSTOM_MODEL_DATA, TinkerStacks.partModelData(variant, material.palette().highlightRgb())), variant);
                 item(path, item);
-                PART_ITEMS.put(variant, item);
+                LEGACY_PART_VARIANTS.put(variant, item);
             }
         }
     }
 
+    private static String defaultMaterialId(com.itmecasey.barelytinkered.core.PartDef part, TinkerDataRegistry registry) {
+        for (String name : DEFAULT_MATERIALS) {
+            var mat = registry.getMaterial(MODID + ":" + name).orElse(null);
+            if (mat != null && GearStatCalculator.supportsPart(mat, part)) {
+                return mat.id();
+            }
+        }
+        for (var mat : registry.allMaterials()) {
+            if (GearStatCalculator.supportsPart(mat, part)) {
+                return mat.id();
+            }
+        }
+        return MODID + ":iron";
+    }
+
+    public static ModularPartItem partItem(String partId) {
+        if (partId == null) {
+            return null;
+        }
+        String full = partId.contains(":") ? partId : MODID + ":" + partId;
+        return PART_SHAPE_ITEMS.get(full);
+    }
+
+    public static java.util.Collection<ModularPartItem> partShapeItems() {
+        return List.copyOf(PART_SHAPE_ITEMS.values());
+    }
+
     public static ModularPartItem partVariant(PartInstance part) {
-        return PART_ITEMS.get(part);
+        return LEGACY_PART_VARIANTS.get(part);
+    }
+
+    public static java.util.Collection<ModularPartItem> legacyPartVariants() {
+        return List.copyOf(LEGACY_PART_VARIANTS.values());
+    }
+
+    public static java.util.Collection<Item> legacyGearShims() {
+        return List.copyOf(LEGACY_GEAR_SHIMS.values());
+    }
+
+    public static Item canonicalGearFor(Item item) {
+        return LEGACY_TO_CANONICAL_GEAR.get(item);
+    }
+
+    public static List<Item> legacyItems() {
+        List<Item> out = new java.util.ArrayList<>(1 + LEGACY_PART_VARIANTS.size() + LEGACY_GEAR_SHIMS.size());
+        Item fallback = ITEMS.get("modular_part");
+        if (fallback != null) {
+            out.add(fallback);
+        }
+        out.addAll(LEGACY_PART_VARIANTS.values());
+        out.addAll(LEGACY_GEAR_SHIMS.values());
+        return out;
+    }
+
+    /** NeoForge registry aliases: redirects saved modular_* gear IDs to their clean unprefixed IDs on load. */
+    public static void registerItemAliases(BiConsumer<Identifier, Identifier> out) {
+        for (GearType gt : GearType.values()) {
+            out.accept(id(gt.legacyItemId()), id(gt.itemId()));
+        }
+    }
+
+    /** Forge legacy gear shims: keeps old modular_* IDs loadable until TinkerEvents transmutes them cleanly. */
+    public static void registerLegacyGearShims(BiConsumer<String, Item> out) {
+        if (LEGACY_GEAR_SHIMS.isEmpty()) {
+            for (GearType gt : GearType.values()) {
+                String legacyId = gt.legacyItemId();
+                Item shim = switch (gt) {
+                    case BOW -> new ModularBowItem(itemProps(legacyId));
+                    case CROSSBOW -> new ModularCrossbowItem(itemProps(legacyId));
+                    case ARROW, BOLT -> new ModularAmmoItem(gt, itemProps(legacyId));
+                    case HELMET, CHESTPLATE, LEGGINGS, BOOTS -> new ModularArmorItem(gt, itemProps(legacyId));
+                    default -> new ModularGearItem(gt, itemProps(legacyId));
+                };
+                LEGACY_GEAR_SHIMS.put(legacyId, shim);
+                LEGACY_TO_CANONICAL_GEAR.put(shim, ITEMS.get(gt.itemId()));
+            }
+        }
+        LEGACY_GEAR_SHIMS.forEach(out);
     }
 
     public static Item item(String name) {
@@ -232,13 +320,9 @@ public final class ModContent {
                         Item augItem = ITEMS.get("augment_" + aug.id().split(":")[1]);
                         if (augItem != null) output.accept(augItem);
                     }
-                    // Every part in every material it can be made of, so creative mode and the item viewers list them.
-                    for (var part : reg.allParts()) {
-                        for (var material : reg.allMaterials()) {
-                            if (com.itmecasey.barelytinkered.core.GearStatCalculator.supportsPart(material, part)) {
-                                output.accept(TinkerStacks.createPartStack(part.id(), material.id()));
-                            }
-                        }
+                    // One representative stack per part shape (material is stored as a data component).
+                    for (ModularPartItem partItem : PART_SHAPE_ITEMS.values()) {
+                        output.accept(partItem.getDefaultInstance());
                     }
                     // One assembled sample of every gear type, so the item viewers list real gear instead of blank defaults.
                     for (ItemStack sample : com.itmecasey.barelytinkered.data.TinkerSamples.allGear()) {

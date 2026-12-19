@@ -10,17 +10,52 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 
-/** Represents any crafted modular component (tool head, handle, armor plate, bow limb, etc.). */
+/**
+ * Represents a modular component (tool head, handle, armor plate, bow limb, etc.).
+ * Canonical part-shape items carry {@code partId} + {@code defaultMaterialId} with material in a data component.
+ * Legacy {@code parts/<material>/<part>} shims carry {@code legacyVariant} and auto-migrate on tick/container open.
+ */
 public class ModularPartItem extends Item {
-    private final PartInstance variant;
+    private final String partId;
+    private final String defaultMaterialId;
+    private final PartInstance legacyVariant;
 
-    public ModularPartItem(Properties properties, PartInstance variant) {
+    public ModularPartItem(Properties properties, PartInstance legacyVariant) {
         super(properties.stacksTo(1));
-        this.variant = variant;
+        this.partId = null;
+        this.defaultMaterialId = null;
+        this.legacyVariant = legacyVariant;
     }
 
-    public PartInstance variant() {
-        return variant;
+    public ModularPartItem(Properties properties, String partId, String defaultMaterialId) {
+        super(properties.stacksTo(1));
+        this.partId = partId;
+        this.defaultMaterialId = defaultMaterialId;
+        this.legacyVariant = null;
+    }
+
+    public String partId() {
+        return partId;
+    }
+
+    public String defaultMaterialId() {
+        return defaultMaterialId;
+    }
+
+    public PartInstance legacyVariant() {
+        return legacyVariant;
+    }
+
+    public boolean isLegacy() {
+        return partId == null;
+    }
+
+    @Override
+    public ItemStack getDefaultInstance() {
+        if (partId != null && defaultMaterialId != null) {
+            return TinkerStacks.createPartStack(partId, defaultMaterialId);
+        }
+        return super.getDefaultInstance();
     }
 
     @Override
@@ -42,5 +77,4 @@ public class ModularPartItem extends Item {
             }
         });
     }
-
 }

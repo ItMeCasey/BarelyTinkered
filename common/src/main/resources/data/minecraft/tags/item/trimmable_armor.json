@@ -1,9 +1,25 @@
 {
   "replace": false,
   "values": [
-    "barelytinkered:modular_helmet",
-    "barelytinkered:modular_chestplate",
-    "barelytinkered:modular_leggings",
-    "barelytinkered:modular_boots"
+    "barelytinkered:helmet",
+    "barelytinkered:chestplate",
+    "barelytinkered:leggings",
+    "barelytinkered:boots",
+    {
+      "id": "barelytinkered:modular_helmet",
+      "required": false
+    },
+    {
+      "id": "barelytinkered:modular_chestplate",
+      "required": false
+    },
+    {
+      "id": "barelytinkered:modular_leggings",
+      "required": false
+    },
+    {
+      "id": "barelytinkered:modular_boots",
+      "required": false
+    }
   ]
 }

@@ -34,15 +34,24 @@ public final class TinkerSync {
     /** Packs what the registry is now built from (datapacks plus script changes) for clients. */
     public static void rememberCurrent() {
         List<List<JsonObject>> j = TinkerDataRegistry.instance().effectiveJson();
-        remember(j.get(0), j.get(1), j.get(2), j.get(3));
+        remember(j.get(0), j.get(1), j.get(2), j.get(3),
+                j.size() > 4 ? j.get(4) : List.of(),
+                j.size() > 5 ? j.get(5) : List.of());
     }
 
     static void remember(List<JsonObject> materials, List<JsonObject> parts, List<JsonObject> augments, List<JsonObject> alloys) {
+        remember(materials, parts, augments, alloys, List.of(), List.of());
+    }
+
+    static void remember(List<JsonObject> materials, List<JsonObject> parts, List<JsonObject> augments, List<JsonObject> alloys,
+                         List<JsonObject> gearTypes, List<JsonObject> assemblies) {
         JsonObject root = new JsonObject();
         root.add("materials", array(materials));
         root.add("parts", array(parts));
         root.add("augments", array(augments));
         root.add("alloys", array(alloys));
+        root.add("gear_types", array(gearTypes));
+        root.add("assemblies", array(assemblies));
         try (ByteArrayOutputStream bytes = new ByteArrayOutputStream(); GZIPOutputStream gz = new GZIPOutputStream(bytes)) {
             gz.write(GSON.toJson(root).getBytes(StandardCharsets.UTF_8));
             gz.finish();
@@ -72,7 +81,9 @@ public final class TinkerSync {
              InputStreamReader reader = new InputStreamReader(gz, StandardCharsets.UTF_8)) {
             JsonObject root = GSON.fromJson(reader, JsonObject.class);
             TinkerDataRegistry.instance().reloadFromJsonObjects(objects(root, "materials"), objects(root, "parts"),
-                    objects(root, "augments"), objects(root, "alloys"));
+                    objects(root, "augments"), objects(root, "alloys"),
+                    objects(root, "gear_types"), objects(root, "assemblies"));
+            com.itmecasey.barelytinkered.compat.ViewerData.reset();
             BarelyTinkered.LOGGER.info("Using the server's Barely Tinkered definitions");
         } catch (IOException | RuntimeException e) {
             BarelyTinkered.LOGGER.error("The server's Barely Tinkered definitions are invalid; keeping the current ones", e);
@@ -81,7 +92,10 @@ public final class TinkerSync {
 
     private static List<JsonObject> objects(JsonObject root, String key) {
         List<JsonObject> out = new ArrayList<>();
-        root.getAsJsonArray(key).forEach(e -> out.add(e.getAsJsonObject()));
+        JsonArray arr = root.getAsJsonArray(key);
+        if (arr != null) {
+            arr.forEach(e -> out.add(e.getAsJsonObject()));
+        }
         return out;
     }
 }

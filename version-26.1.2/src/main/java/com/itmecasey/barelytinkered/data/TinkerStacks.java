@@ -12,7 +12,9 @@ import com.itmecasey.barelytinkered.data.TinkerDataComponents.GearComponentData;
 import com.itmecasey.barelytinkered.data.TinkerDataComponents.PartEntry;
 import com.itmecasey.barelytinkered.item.ModularPartItem;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -51,36 +53,174 @@ public final class TinkerStacks {
     private TinkerStacks() {}
 
     public static ItemStack createPartStack(String partId, String materialId) {
-        PartInstance part = new PartInstance(partId, materialId);
-        ModularPartItem variant = ModContent.partVariant(part);
-        ItemStack stack = new ItemStack(variant != null ? variant : ModContent.item("modular_part"));
-        if (variant == null) {
-            stack.set(TinkerDataComponents.PART_DATA, new PartEntry(partId, materialId));
+        String normalizedPart = normalizeId(partId);
+        String normalizedMat = normalizeMaterialId(materialId);
+        PartInstance part = new PartInstance(normalizedPart, normalizedMat);
+        ModularPartItem shape = ModContent.partItem(normalizedPart);
+        if (shape != null) {
+            ItemStack stack = new ItemStack(shape);
+            stack.set(TinkerDataComponents.MATERIAL, normalizedMat);
+            stack.set(DataComponents.CUSTOM_MODEL_DATA, partModelData(part));
+            return stack;
         }
+        ItemStack stack = new ItemStack(ModContent.item("modular_part"));
+        stack.set(TinkerDataComponents.PART_DATA, new PartEntry(normalizedPart, normalizedMat));
         stack.set(DataComponents.CUSTOM_MODEL_DATA, partModelData(part));
         return stack;
     }
 
+    public static String partModelId(PartInstance part) {
+        TinkerDataRegistry reg = TinkerDataRegistry.instance();
+        reg.ensureLoadedFromClasspath();
+        var def = reg.getPart(part.partId()).orElse(null);
+        if (def != null && !def.modelTemplate().isBlank()) {
+            return shortId(def.modelTemplate());
+        }
+        return shortId(part.partId());
+    }
+
+    public static String normalizeMaterialId(String materialId) {
+        if (materialId == null || materialId.isBlank()) {
+            return BarelyTinkered.MODID + ":iron";
+        }
+        return materialId.contains(":") ? materialId : BarelyTinkered.MODID + ":" + materialId;
+    }
+
+    public static String normalizeId(String id) {
+        if (id == null || id.isBlank()) {
+            return "";
+        }
+        return id.contains(":") ? id : BarelyTinkered.MODID + ":" + id;
+    }
+
+    private static GearType resolveGearType(ItemStack stack, String rawGearType) {
+        if (rawGearType != null && !rawGearType.isBlank()) {
+            return GearType.fromItemId(rawGearType);
+        }
+        return GearType.fromItemId(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath());
+    }
+
+    private static boolean needsGearHydration(ItemStack stack, GearComponentData data) {
+        if (data.parts().isEmpty()) {
+            return false;
+        }
+        TinkerDataRegistry reg = TinkerDataRegistry.instance();
+        String rawType = data.gearType();
+        if (rawType == null || rawType.isBlank() || rawType.startsWith("modular_")) {
+            return true;
+        }
+        var customDef = reg.getGearType(rawType).orElse(null);
+        if (rawType.contains(":") && customDef == null) {
+            return true;
+        }
+        for (PartEntry p : data.parts()) {
+            if (!p.partId().contains(":") || !p.materialId().contains(":")) {
+                return true;
+            }
+        }
+        for (String k : data.augments().keySet()) {
+            if (!k.contains(":")) {
+                return true;
+            }
+        }
+        if (stack.get(DataComponents.CUSTOM_MODEL_DATA) == null) {
+            return true;
+        }
+        GearType type = customDef != null ? customDef.baseType() : resolveGearType(stack, rawType);
+        if (type.isHarvestTool() && stack.get(DataComponents.TOOL) == null) {
+            return true;
+        }
+        if (type.isArmor() && !data.broken() && stack.get(DataComponents.DYED_COLOR) == null) {
+            return true;
+        }
+        return false;
+    }
+
     private static CustomModelData partModelData(PartInstance part) {
-        return new CustomModelData(List.of(), List.of(), List.of(shortId(part.partId())), List.of(tintColor(part.materialId())));
+        return new CustomModelData(List.of(), List.of(), List.of(partModelId(part)), List.of(tintColor(part.materialId())));
     }
 
     public static CustomModelData partModelData(PartInstance part, int highlightRgb) {
-        return new CustomModelData(List.of(), List.of(), List.of(shortId(part.partId())), List.of(brightenTint(highlightRgb)));
+        return new CustomModelData(List.of(), List.of(), List.of(partModelId(part)), List.of(brightenTint(highlightRgb)));
     }
 
     /** Upgrades a saved generic part in a player's inventory while keeping its stack components. */
     public static ItemStack upgradeLegacyPart(ItemStack stack) {
-        if (!stack.is(ModContent.item("modular_part"))) {
+        return upgradeLegacyStack(stack);
+    }
+
+    /**
+     * Migrates pre-Option-A stacks in place: legacy parts ({@code modular_part}, {@code parts/*}),
+     * Forge legacy gear shims ({@code modular_*}), unnormalized {@code gear_data.gear_type} or
+     * shorthand {@code material} components (keeping {@code custom_model_data} tint in sync), and
+     * pre-2026.12.7 shared armor modifier IDs.
+     */
+    public static ItemStack upgradeLegacyStack(ItemStack stack) {
+        if (stack.isEmpty()) {
             return stack;
         }
-        ModularPartItem variant = readPart(stack).map(ModContent::partVariant).orElse(null);
-        if (variant == null) {
+        // 1. Legacy part items (modular_part or parts/<material>/<part>) -> canonical part-shape item + material component
+        if (stack.is(ModContent.item("modular_part"))
+                || (stack.getItem() instanceof ModularPartItem mp && mp.legacyVariant() != null)) {
+            PartInstance part = readPart(stack).orElse(null);
+            if (part == null) {
+                return stack;
+            }
+            ModularPartItem shape = ModContent.partItem(part.partId());
+            if (shape == null) {
+                return stack;
+            }
+            String mat = normalizeMaterialId(part.materialId());
+            ItemStack upgraded = stack.transmuteCopy(shape);
+            upgraded.remove(TinkerDataComponents.PART_DATA);
+            upgraded.set(TinkerDataComponents.MATERIAL, mat);
+            upgraded.set(DataComponents.CUSTOM_MODEL_DATA, partModelData(new PartInstance(part.partId(), mat)));
+            return upgraded;
+        }
+        // 2. Canonical part-shape item: normalize shorthand material id and sync tint color
+        if (stack.getItem() instanceof ModularPartItem mp && mp.partId() != null) {
+            String rawMat = stack.get(TinkerDataComponents.MATERIAL);
+            String mat;
+            boolean changed = false;
+            if (rawMat == null || rawMat.isBlank()) {
+                PartEntry legacy = stack.get(TinkerDataComponents.PART_DATA);
+                mat = legacy != null ? normalizeMaterialId(legacy.materialId()) : mp.defaultMaterialId();
+                stack.set(TinkerDataComponents.MATERIAL, mat);
+                if (legacy != null) {
+                    stack.remove(TinkerDataComponents.PART_DATA);
+                }
+                changed = true;
+            } else {
+                mat = normalizeMaterialId(rawMat);
+                if (!mat.equals(rawMat)) {
+                    stack.set(TinkerDataComponents.MATERIAL, mat);
+                    changed = true;
+                }
+            }
+            int wantTint = tintColor(mat);
+            CustomModelData cmd = stack.get(DataComponents.CUSTOM_MODEL_DATA);
+            if (changed || cmd == null || cmd.colors().isEmpty() || cmd.colors().get(0) != wantTint) {
+                stack.set(DataComponents.CUSTOM_MODEL_DATA, partModelData(new PartInstance(mp.partId(), mat)));
+            }
             return stack;
         }
-        ItemStack upgraded = stack.transmuteCopy(variant);
-        upgraded.remove(TinkerDataComponents.PART_DATA);
-        return upgraded;
+        // 3. Forge legacy modular_* gear shim -> canonical unprefixed gear item (preserving all components)
+        Item canonical = ModContent.canonicalGearFor(stack.getItem());
+        ItemStack target = stack;
+        if (canonical != null) {
+            target = stack.transmuteCopy(canonical);
+        }
+        // 4. Normalize gear_data (legacy "modular_*" or shorthand /give IDs) and auto-hydrate derived components
+        GearComponentData data = target.get(TinkerDataComponents.GEAR_DATA);
+        if (data != null && needsGearHydration(target, data)) {
+            GearInstanceData gear = readGear(target).orElse(null);
+            if (gear != null) {
+                writeGear(target, gear);
+            }
+        } else {
+            upgradeLegacyArmorAttributes(target);
+        }
+        return target;
     }
 
     /** Rewrites saved modular armor stacks that still carry pre-fix shared attribute modifier IDs so worn pieces stack. */
@@ -206,7 +346,7 @@ public final class TinkerStacks {
                 role = roleOf(gear.gearType(), def.category());
             }
             if (role >= 0 && ids[role].isEmpty()) {
-                ids[role] = shortId(p.partId());
+                ids[role] = partModelId(p);
                 colors[role] = tintColor(p.materialId());
             }
         }
@@ -221,14 +361,27 @@ public final class TinkerStacks {
         if (stack.isEmpty()) {
             return Optional.empty();
         }
-        if (stack.getItem() instanceof ModularPartItem item && item.variant() != null) {
-            return Optional.of(item.variant());
+        if (stack.getItem() instanceof ModularPartItem item) {
+            if (item.legacyVariant() != null) {
+                return Optional.of(item.legacyVariant());
+            }
+            if (item.partId() != null) {
+                String mat = stack.get(TinkerDataComponents.MATERIAL);
+                if (mat != null && !mat.isBlank()) {
+                    return Optional.of(new PartInstance(item.partId(), normalizeMaterialId(mat)));
+                }
+                PartEntry legacy = stack.get(TinkerDataComponents.PART_DATA);
+                if (legacy != null) {
+                    return Optional.of(new PartInstance(item.partId(), normalizeMaterialId(legacy.materialId())));
+                }
+                return Optional.of(new PartInstance(item.partId(), item.defaultMaterialId()));
+            }
         }
         PartEntry entry = stack.get(TinkerDataComponents.PART_DATA);
         if (entry == null) {
             return Optional.empty();
         }
-        return Optional.of(new PartInstance(entry.partId(), entry.materialId()));
+        return Optional.of(new PartInstance(entry.partId(), normalizeMaterialId(entry.materialId())));
     }
 
     public static ItemStack createGearStack(GearInstanceData gear, int count) {
@@ -251,14 +404,29 @@ public final class TinkerStacks {
         }
         TinkerDataRegistry registry = TinkerDataRegistry.instance();
         registry.ensureLoadedFromClasspath();
-        GearType type = GearType.fromItemId(data.gearType());
+        com.itmecasey.barelytinkered.core.GearTypeDef custom = registry.getGearType(data.gearType()).orElse(null);
+        GearType type = custom != null ? custom.baseType() : resolveGearType(stack, data.gearType());
+        String customGearId = custom != null ? custom.id() : "";
         List<PartInstance> parts = data.parts().stream()
-                .map(p -> new PartInstance(p.partId(), p.materialId()))
+                .map(p -> new PartInstance(normalizeId(p.partId()), normalizeMaterialId(p.materialId())))
                 .toList();
-        ComputedGearStats stats = GearStatCalculator.compute(type, parts, data.augments(), registry);
+        Map<String, Integer> augments = data.augments();
+        boolean needsAugNorm = false;
+        for (String key : augments.keySet()) {
+            if (!key.contains(":")) {
+                needsAugNorm = true;
+                break;
+            }
+        }
+        if (needsAugNorm) {
+            Map<String, Integer> norm = new LinkedHashMap<>();
+            augments.forEach((k, v) -> norm.put(normalizeId(k), v));
+            augments = norm;
+        }
+        ComputedGearStats stats = GearStatCalculator.compute(type, custom, parts, augments, registry);
         int dmg = stack.getOrDefault(DataComponents.DAMAGE, 0);
         boolean broken = data.broken() || (!type.isAmmo() && dmg >= stats.maxDurability());
-        return Optional.of(new GearInstanceData(type, parts, data.augments(), data.bonusSlots(), dmg, broken, stats));
+        return Optional.of(new GearInstanceData(type, parts, augments, data.bonusSlots(), dmg, broken, stats, customGearId));
     }
 
     public static void writeGear(ItemStack stack, GearInstanceData gear) {
@@ -266,7 +434,7 @@ public final class TinkerStacks {
                 .map(p -> new PartEntry(p.partId(), p.materialId()))
                 .toList();
         stack.set(TinkerDataComponents.GEAR_DATA, new GearComponentData(
-                gear.gearType().itemId(), entries, gear.augments(), gear.bonusSlots(), gear.broken()
+                gear.effectiveGearId(), entries, gear.augments(), gear.bonusSlots(), gear.broken()
         ));
 
         GearType type = gear.gearType();

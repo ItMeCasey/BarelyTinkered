@@ -27,15 +27,18 @@ public final class TinkerDataReloadListener implements ResourceManagerReloadList
         List<JsonObject> parts = read(manager, "parts");
         List<JsonObject> augments = read(manager, "augments");
         List<JsonObject> alloys = read(manager, "alloy_recipes");
+        List<JsonObject> gearTypes = read(manager, "gear_types");
+        List<JsonObject> assemblies = read(manager, "assemblies");
         if (materials.isEmpty() && parts.isEmpty()) {
             BarelyTinkered.LOGGER.warn("No Barely Tinkered data found in datapacks; keeping the current definitions");
             return;
         }
         try {
-            TinkerDataRegistry.instance().reloadFromJsonObjects(materials, parts, augments, alloys);
+            TinkerDataRegistry.instance().reloadFromJsonObjects(materials, parts, augments, alloys, gearTypes, assemblies);
             TinkerSync.rememberCurrent();
-            BarelyTinkered.LOGGER.info("Loaded {} materials, {} parts, {} augments, {} alloys",
-                    materials.size(), parts.size(), augments.size(), alloys.size());
+            com.itmecasey.barelytinkered.compat.ViewerData.reset();
+            BarelyTinkered.LOGGER.info("Loaded {} materials, {} parts, {} augments, {} alloys, {} gear types, {} assemblies",
+                    materials.size(), parts.size(), augments.size(), alloys.size(), gearTypes.size(), assemblies.size());
         } catch (RuntimeException e) {
             BarelyTinkered.LOGGER.error("Barely Tinkered data is invalid; keeping the previous definitions", e);
         }

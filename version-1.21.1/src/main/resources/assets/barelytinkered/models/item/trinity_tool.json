@@ -1,0 +1,194 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "barelytinkered:item/gear/trinity_tool/0_pickaxe__handle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 5
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 6
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 8
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m8"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 9
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m9"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m10"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 11
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m11"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 12
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m12"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 13
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m13"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 14
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m14"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 15
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m15"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 16
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m16"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 17
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m17"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 18
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m18"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 19
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m19"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m20"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 21
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m21"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 22
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m22"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 23
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m23"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 24
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m24"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 25
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m25"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 26
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m26"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 27
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m27"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 28
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m28"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 29
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m29"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 30
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m30"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 31
+      },
+      "model": "barelytinkered:item/gear_variants/trinity_tool_m31"
+    }
+  ]
+}

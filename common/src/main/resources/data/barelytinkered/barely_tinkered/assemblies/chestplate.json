@@ -1,0 +1,20 @@
+{
+    "id":  "barelytinkered:chestplate",
+    "label":  "Chestplate",
+    "optional_parts":  [
+                           "barelytinkered:binding_collar"
+                       ],
+    "gear_type":  "chestplate",
+    "required_slots":  [
+                           [
+                               "barelytinkered:chest_core"
+                           ],
+                           [
+                               "barelytinkered:armor_plate"
+                           ],
+                           [
+                               "barelytinkered:armor_lining"
+                           ]
+                       ],
+    "group":  "Armor"
+}

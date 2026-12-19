@@ -1,0 +1,20 @@
+{
+    "id":  "barelytinkered:boots",
+    "label":  "Boots",
+    "optional_parts":  [
+                           "barelytinkered:binding_collar"
+                       ],
+    "gear_type":  "boots",
+    "required_slots":  [
+                           [
+                               "barelytinkered:boots_core"
+                           ],
+                           [
+                               "barelytinkered:armor_plate"
+                           ],
+                           [
+                               "barelytinkered:armor_lining"
+                           ]
+                       ],
+    "group":  "Armor"
+}

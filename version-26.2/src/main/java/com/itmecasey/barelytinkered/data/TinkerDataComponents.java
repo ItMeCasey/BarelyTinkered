@@ -36,10 +36,10 @@ public final class TinkerDataComponents {
             int bonusSlots,
             boolean broken
     ) {
-        public static final GearComponentData EMPTY = new GearComponentData("modular_pickaxe", List.of(), Map.of(), 0, false);
+        public static final GearComponentData EMPTY = new GearComponentData("pickaxe", List.of(), Map.of(), 0, false);
 
         public static final Codec<GearComponentData> CODEC = RecordCodecBuilder.create(inst -> inst.group(
-                Codec.STRING.fieldOf("gear_type").forGetter(GearComponentData::gearType),
+                Codec.STRING.optionalFieldOf("gear_type", "").forGetter(GearComponentData::gearType),
                 PartEntry.CODEC.listOf().fieldOf("parts").forGetter(GearComponentData::parts),
                 Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("augments", Map.of()).forGetter(GearComponentData::augments),
                 Codec.INT.optionalFieldOf("bonus_slots", 0).forGetter(GearComponentData::bonusSlots),
@@ -66,9 +66,15 @@ public final class TinkerDataComponents {
             .networkSynchronized(GearComponentData.STREAM_CODEC)
             .build();
 
+    public static final DataComponentType<String> MATERIAL = DataComponentType.<String>builder()
+            .persistent(Codec.STRING)
+            .networkSynchronized(ByteBufCodecs.STRING_UTF8)
+            .build();
+
     public static void register(BiConsumer<String, DataComponentType<?>> out) {
         out.accept("part_data", PART_DATA);
         out.accept("gear_data", GEAR_DATA);
+        out.accept("material", MATERIAL);
         BarelyTinkered.LOGGER.debug("Registered Barely Tinkered data components");
     }
 }

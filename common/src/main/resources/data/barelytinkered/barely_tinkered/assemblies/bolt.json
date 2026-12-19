@@ -1,0 +1,20 @@
+{
+    "id":  "barelytinkered:bolt",
+    "label":  "Bolts",
+    "optional_parts":  [
+
+                       ],
+    "gear_type":  "bolt",
+    "required_slots":  [
+                           [
+                               "barelytinkered:bolt_tip"
+                           ],
+                           [
+                               "barelytinkered:bolt_shaft"
+                           ],
+                           [
+                               "barelytinkered:armor_lining"
+                           ]
+                       ],
+    "group":  "Ranged"
+}

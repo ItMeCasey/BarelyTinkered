@@ -1,0 +1,23 @@
+{
+    "id":  "barelytinkered:trinity_tool",
+    "label":  "Trinity Tool",
+    "optional_parts":  [
+                           "barelytinkered:binding_collar"
+                       ],
+    "gear_type":  "trinity_tool",
+    "required_slots":  [
+                           [
+                               "barelytinkered:pickaxe_head"
+                           ],
+                           [
+                               "barelytinkered:axe_blade"
+                           ],
+                           [
+                               "barelytinkered:shovel_head"
+                           ],
+                           [
+                               "barelytinkered:tool_handle"
+                           ]
+                       ],
+    "group":  "Tools"
+}

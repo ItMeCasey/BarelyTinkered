@@ -1,0 +1,23 @@
+{
+    "id":  "barelytinkered:bow",
+    "label":  "Bow",
+    "optional_parts":  [
+                           "barelytinkered:binding_collar"
+                       ],
+    "gear_type":  "bow",
+    "required_slots":  [
+                           [
+                               "barelytinkered:bow_limb"
+                           ],
+                           [
+                               "barelytinkered:bow_limb"
+                           ],
+                           [
+                               "barelytinkered:bowstring"
+                           ],
+                           [
+                               "barelytinkered:tool_handle"
+                           ]
+                       ],
+    "group":  "Ranged"
+}

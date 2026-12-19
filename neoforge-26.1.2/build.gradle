@@ -133,3 +133,11 @@ if (project.hasProperty('modjsJar')) {
         localRuntime files(project.property('modjsJar'))
     }
 }
+
+// The public API on its own, for addon mods to compile against. Holds only com.itmecasey.barelytinkered.api.
+tasks.register('apiJar', Jar) {
+    archiveClassifier = 'api'
+    from(sourceSets.main.output) {
+        include 'com/itmecasey/barelytinkered/api/**'
+    }
+}

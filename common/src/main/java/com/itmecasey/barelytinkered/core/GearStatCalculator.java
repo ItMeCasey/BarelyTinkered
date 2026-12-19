@@ -16,6 +16,16 @@ public final class GearStatCalculator {
             Map<String, Integer> augments,
             TinkerDataRegistry registry
     ) {
+        return compute(gearType, null, parts, augments, registry);
+    }
+
+    public static ComputedGearStats compute(
+            GearType gearType,
+            GearTypeDef customType,
+            List<PartInstance> parts,
+            Map<String, Integer> augments,
+            TinkerDataRegistry registry
+    ) {
         double baseDurability = 0;
         double durMult = 1.0;
         int durFlat = 0;
@@ -150,7 +160,21 @@ public final class GearStatCalculator {
             default -> {}
         }
 
-        // Augment stat adjustments (e.g., Blasting Charge mining speed penalty, Serrated Edge damage)
+        // Apply custom GearTypeDef bonuses when assembling a script/datapack-defined gear type
+        if (customType != null) {
+            attackDamage += customType.damageBonus();
+            attackSpeed += customType.attackSpeedBonus();
+            durMult *= customType.durabilityMultiplier();
+            speedMult *= customType.miningSpeedMultiplier();
+            armor += customType.armorBonus();
+            toughness += customType.toughnessBonus();
+            aoeW = Math.max(aoeW, customType.aoeWidth());
+            aoeH = Math.max(aoeH, customType.aoeHeight());
+            aoeD = Math.max(aoeD, customType.aoeDepth());
+            upgradeSlots += customType.bonusUpgradeSlots();
+        }
+
+        // Augment stat adjustments (e.g., Blasting Charge mining speed penalty, Serrated Edge damage, and generic data-driven bonuses)
         double basePenalty = 1.0;
         double augmentDurability = 1.0;
         if (augments != null) {
@@ -164,11 +188,32 @@ public final class GearStatCalculator {
                 if (params.containsKey("durability_multiplier")) {
                     augmentDurability *= params.get("durability_multiplier");
                 }
+                if (params.containsKey("durability_flat")) {
+                    durFlat += (int) Math.round(params.get("durability_flat"));
+                }
                 if (params.containsKey("base_stat_multiplier")) {
                     basePenalty *= params.get("base_stat_multiplier");
                 }
                 if (params.containsKey("mining_speed_multiplier")) {
                     speedMult *= params.get("mining_speed_multiplier");
+                }
+                if (params.containsKey("mining_speed_bonus")) {
+                    miningSpeed += params.get("mining_speed_bonus");
+                }
+                if (params.containsKey("attack_damage_bonus")) {
+                    attackDamage += params.get("attack_damage_bonus");
+                }
+                if (params.containsKey("attack_speed_bonus")) {
+                    attackSpeed += params.get("attack_speed_bonus");
+                }
+                if (params.containsKey("armor_bonus")) {
+                    armor += params.get("armor_bonus");
+                }
+                if (params.containsKey("toughness_bonus")) {
+                    toughness += params.get("toughness_bonus");
+                }
+                if (params.containsKey("movement_speed_bonus")) {
+                    moveSpeed += params.get("movement_speed_bonus");
                 }
                 if ("barelytinkered:serrated_edge".equals(aug.id())) {
                     attackDamage += 1.25 * entry.getValue();

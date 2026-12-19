@@ -1,0 +1,50 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "barelytinkered:item/gear/axe/0_pickaxe__handle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "barelytinkered:item/gear_variants/axe_m1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "barelytinkered:item/gear_variants/axe_m2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "barelytinkered:item/gear_variants/axe_m3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4
+      },
+      "model": "barelytinkered:item/gear_variants/axe_m4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 5
+      },
+      "model": "barelytinkered:item/gear_variants/axe_m5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 6
+      },
+      "model": "barelytinkered:item/gear_variants/axe_m6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7
+      },
+      "model": "barelytinkered:item/gear_variants/axe_m7"
+    }
+  ]
+}

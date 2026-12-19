@@ -1,0 +1,20 @@
+{
+    "id":  "barelytinkered:scimitar",
+    "label":  "Scimitar",
+    "optional_parts":  [
+                           "barelytinkered:binding_collar"
+                       ],
+    "gear_type":  "scimitar",
+    "required_slots":  [
+                           [
+                               "barelytinkered:scimitar_blade"
+                           ],
+                           [
+                               "barelytinkered:sword_crossguard"
+                           ],
+                           [
+                               "barelytinkered:tool_handle"
+                           ]
+                       ],
+    "group":  "Weapons"
+}

@@ -1,0 +1,20 @@
+{
+    "id":  "barelytinkered:helmet",
+    "label":  "Helmet",
+    "optional_parts":  [
+                           "barelytinkered:binding_collar"
+                       ],
+    "gear_type":  "helmet",
+    "required_slots":  [
+                           [
+                               "barelytinkered:helmet_core"
+                           ],
+                           [
+                               "barelytinkered:armor_plate"
+                           ],
+                           [
+                               "barelytinkered:armor_lining"
+                           ]
+                       ],
+    "group":  "Armor"
+}

@@ -42,9 +42,13 @@ public class TinkerReiPlugin implements REIClientPlugin {
     /** A part item is one item for every part and material; telling them apart makes a click on one part show only that part's recipe. */
     @Override
     public void registerItemComparators(me.shedaniel.rei.api.common.entry.comparison.ItemComparatorRegistry registry) {
-        registry.register((context, stack) -> com.itmecasey.barelytinkered.data.TinkerStacks.readPart(stack)
-                .map(p -> (long) (p.partId() + "|" + p.materialId()).hashCode()).orElse(0L),
-                com.itmecasey.barelytinkered.ModContent.item("modular_part"));
+        me.shedaniel.rei.api.common.entry.comparison.EntryComparator<net.minecraft.world.item.ItemStack> comparator =
+                (context, stack) -> com.itmecasey.barelytinkered.data.TinkerStacks.readPart(stack)
+                        .map(p -> (long) (p.partId() + "|" + p.materialId()).hashCode()).orElse(0L);
+        registry.register(comparator, com.itmecasey.barelytinkered.ModContent.item("modular_part"));
+        for (var shape : com.itmecasey.barelytinkered.ModContent.partShapeItems()) {
+            registry.register(comparator, shape);
+        }
     }
 
     @Override

@@ -26,6 +26,7 @@ class ScriptBridgeTest {
         ScriptContent.clear();
         registry.reloadFromClasspath();
         ScriptEvents.clear();
+        ScriptGameplayHooks.clear();
     }
 
     @Test
@@ -118,5 +119,69 @@ class ScriptBridgeTest {
         Files.writeString(file, "// mine");
         assertTrue(KubeJsBridge.writeHelper(dir));
         assertEquals("// mine", Files.readString(file));
+    }
+
+    @Test
+    void fullCustomMaterialPartGearTypeAssemblyAndAugmentFlow() {
+        String mat = "{\"id\":\"mypack:ruby\",\"tier\":3,\"color_palette\":{\"shadow\":\"#5a0a14\",\"primary\":\"#c0182c\",\"highlight\":\"#ff6a78\"},"
+                + "\"ingredients\":[{\"item\":\"minecraft:amethyst_shard\"}],\"craftable\":true,"
+                + "\"parts\":{\"head\":{\"durability\":600,\"mining_speed\":7.5,\"mining_level\":3,\"attack_damage\":4.0,\"attack_speed\":0.0},"
+                + "\"handle\":{\"durability_multiplier\":1.2}}}";
+        String part = "{\"id\":\"mypack:scythe_blade\",\"station\":\"forging_anvil\",\"category\":\"head\",\"material_cost\":2,"
+                + "\"model_template\":\"axe_blade\",\"stat_weights\":{\"durability\":1.0,\"mining_speed\":1.0,\"attack_damage\":1.1,\"attack_speed\":1.0,\"armor\":1.0,\"toughness\":1.0}}";
+        String gearType = "{\"id\":\"mypack:scythe\",\"display_name\":\"Scythe\",\"base_type\":\"axe\",\"group\":\"Weapons\","
+                + "\"categories\":[\"barelytinkered:melee_weapons\",\"mypack:scythe\"],\"damage_bonus\":4.0,\"aoe_width\":3,\"bonus_upgrade_slots\":1}";
+        String assembly = "{\"id\":\"mypack:scythe\",\"gear_type\":\"mypack:scythe\",\"label\":\"Scythe\",\"group\":\"Weapons\","
+                + "\"required_slots\":[[\"mypack:scythe_blade\"],[\"barelytinkered:long_shaft\",\"barelytinkered:tool_handle\"]],"
+                + "\"optional_parts\":[\"barelytinkered:binding_collar\"]}";
+        String aug = "{\"id\":\"mypack:frost_edge\",\"display_item\":\"minecraft:blue_ice\",\"max_level\":2,\"slot_cost_per_level\":1,"
+                + "\"applicable_categories\":[\"mypack:scythe\"],\"incompatible_with\":[],"
+                + "\"effect\":{\"type\":\"mypack:frost\",\"levels\":[{\"attack_damage_bonus\":2.5},{\"attack_damage_bonus\":5.0}]}}";
+
+        assertEquals("", ScriptContent.add(ScriptContent.MATERIALS, mat));
+        assertEquals("", ScriptContent.add(ScriptContent.PARTS, part));
+        assertEquals("", ScriptContent.add(ScriptContent.GEAR_TYPES, gearType));
+        assertEquals("", ScriptContent.add(ScriptContent.ASSEMBLIES, assembly));
+        assertEquals("", ScriptContent.add(ScriptContent.AUGMENTS, aug));
+        registry.refresh();
+
+        assertEquals("axe_blade", registry.getPart("mypack:scythe_blade").orElseThrow().modelTemplate());
+        assertEquals("mypack:frost_edge", registry.findAugmentByItem("minecraft:blue_ice").orElseThrow().id());
+
+        var parts = java.util.List.of(
+                new com.itmecasey.barelytinkered.core.GearInstanceData.PartInstance("mypack:scythe_blade", "mypack:ruby"),
+                new com.itmecasey.barelytinkered.core.GearInstanceData.PartInstance("barelytinkered:long_shaft", "barelytinkered:wood")
+        );
+        var built = com.itmecasey.barelytinkered.core.StationServices.tryAssemble(parts, registry).orElseThrow();
+        assertEquals("mypack:scythe", built.gear().effectiveGearId());
+        assertEquals("Scythe", built.gear().displayLabel(registry));
+        assertEquals(3, built.gear().stats().nativeAoeWidth());
+        assertEquals(4, built.gear().totalUpgradeSlots());
+        double baseDmg = built.gear().stats().attackDamage();
+
+        var socketed = com.itmecasey.barelytinkered.core.StationServices.trySocketAugment(built.gear(), "mypack:frost_edge", registry).orElseThrow();
+        assertEquals(baseDmg + 2.5, socketed.stats().attackDamage(), 0.01);
+        assertEquals("mypack:scythe", socketed.effectiveGearId());
+
+        assertTrue(com.itmecasey.barelytinkered.core.GearBlueprints.rows().stream().anyMatch(r -> r.label().equals("Scythe")));
+
+        assertTrue(ScriptContent.remove(ScriptContent.ASSEMBLIES, "mypack:scythe"));
+        registry.refresh();
+        assertTrue(com.itmecasey.barelytinkered.core.StationServices.tryAssemble(parts, registry).isEmpty());
+    }
+
+    @Test
+    void gameplayHooksNormalizeIdsAndIsolateFailures() {
+        AtomicInteger hits = new AtomicInteger();
+        ScriptGameplayHooks.onAugment("frost_edge", "attack", ctx -> {
+            throw new IllegalStateException("boom");
+        });
+        ScriptGameplayHooks.onAugment("barelytinkered:frost_edge", "attack", ctx -> hits.addAndGet(ctx.level));
+        assertTrue(ScriptGameplayHooks.hasAny("attack"));
+        assertFalse(ScriptGameplayHooks.hasAny("hurt"));
+        var ctx = new ScriptGameplayHooks.Context("barelytinkered:frost_edge", "attack", 3,
+                null, null, null, null, null, "", "mainhand", null, null, 5.0, false, null);
+        ScriptGameplayHooks.fire(ScriptGameplayHooks.KIND_AUGMENT, "barelytinkered:frost_edge", "attack", ctx);
+        assertEquals(3, hits.get());
     }
 }

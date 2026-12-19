@@ -1,0 +1,19 @@
+{
+    "id":  "barelytinkered:javelin",
+    "label":  "Javelin",
+    "optional_parts":  [
+                           "barelytinkered:binding_collar"
+                       ],
+    "gear_type":  "javelin",
+    "required_slots":  [
+                           [
+                               "barelytinkered:javelin_head",
+                               "barelytinkered:spear_tip"
+                           ],
+                           [
+                               "barelytinkered:tool_handle",
+                               "barelytinkered:long_shaft"
+                           ]
+                       ],
+    "group":  "Weapons"
+}

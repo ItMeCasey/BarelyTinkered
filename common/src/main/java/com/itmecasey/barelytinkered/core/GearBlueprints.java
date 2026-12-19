@@ -18,12 +18,59 @@ public final class GearBlueprints {
         }
     }
 
-    private static final List<Row> ROWS = build();
+    private static final List<Row> FALLBACK_ROWS = build();
 
     private GearBlueprints() {}
 
     public static List<Row> rows() {
-        return ROWS;
+        TinkerDataRegistry reg = TinkerDataRegistry.instance();
+        reg.ensureLoadedFromClasspath();
+        var assemblies = reg.allAssemblies();
+        if (assemblies.isEmpty()) {
+            return FALLBACK_ROWS;
+        }
+        java.util.Map<String, List<Row>> grouped = new java.util.LinkedHashMap<>();
+        for (String h : new String[] { "Tools", "Weapons", "Ranged", "Armor" }) {
+            grouped.put(h, new ArrayList<>());
+        }
+        for (AssemblyRecipeDef recipe : assemblies) {
+            GearTypeDef custom = reg.getGearType(recipe.gearType()).orElse(null);
+            GearType base = custom != null ? custom.baseType() : GearType.fromItemId(recipe.gearType());
+            String group = !recipe.group().isBlank() ? recipe.group()
+                    : (custom != null ? custom.group() : GearTypeDef.defaultGroup(base));
+            String label = !recipe.label().isBlank() ? recipe.label()
+                    : (custom != null && !custom.displayName().isBlank() ? custom.displayName() : titleCase(recipe.gearType()));
+            List<PartSlot> slots = new ArrayList<>();
+            for (List<String> req : recipe.requiredSlots()) {
+                if (!req.isEmpty()) {
+                    slots.add(new PartSlot(req.get(0), false));
+                }
+            }
+            for (String optPart : recipe.optionalParts()) {
+                slots.add(new PartSlot(optPart, true));
+            }
+            grouped.computeIfAbsent(group, k -> new ArrayList<>()).add(new Row(label, base, List.copyOf(slots)));
+        }
+        List<Row> out = new ArrayList<>();
+        for (var e : grouped.entrySet()) {
+            if (!e.getValue().isEmpty()) {
+                out.add(heading(e.getKey()));
+                out.addAll(e.getValue());
+            }
+        }
+        return List.copyOf(out);
+    }
+
+    private static String titleCase(String id) {
+        String raw = id.contains(":") ? id.substring(id.indexOf(':') + 1) : id;
+        String[] segs = raw.split("_");
+        StringBuilder sb = new StringBuilder();
+        for (String s : segs) {
+            if (s.isEmpty()) continue;
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(Character.toUpperCase(s.charAt(0))).append(s.substring(1));
+        }
+        return sb.toString();
     }
 
     private static PartSlot req(String part) {

@@ -12,6 +12,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -65,28 +67,60 @@ public final class TinkerEvents {
         return TinkerHooks.transformBlockDrops(level, gear, drops, state);
     }
 
-    /** Something died; credits Soul Snare XP to a killer holding modular gear. */
+    /** Something died; credits Soul Snare XP and script kill hooks to a killer holding modular gear. */
     public static void onLivingDeath(LivingEntity victim, DamageSource source) {
         if (victim.level() instanceof ServerLevel level && source.getEntity() instanceof LivingEntity killer) {
             TinkerHooks.onEntityKilled(level, killer, victim);
         }
     }
 
-    /** End of a player tick: Night Optics and Magnet Coil. */
+    /** A living entity took damage; fires script hurt hooks for worn modular armor. */
+    public static void onLivingDamage(LivingEntity victim, DamageSource source, float amount) {
+        TinkerHooks.onLivingDamage(victim, source, amount);
+    }
+
+    /** Upgrades legacy modular items inside any opened container (chests, barrels, shulkers, ender chests, stations). */
+    public static void onContainerOpen(Player player, AbstractContainerMenu menu) {
+        if (!(player instanceof ServerPlayer) || menu == null) {
+            return;
+        }
+        for (Slot slot : menu.slots) {
+            if (slot.container == null) {
+                continue;
+            }
+            int idx = slot.getContainerSlot();
+            if (idx < 0 || idx >= slot.container.getContainerSize()) {
+                continue;
+            }
+            ItemStack stack = slot.container.getItem(idx);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            ItemStack upgraded = TinkerStacks.upgradeLegacyStack(stack);
+            if (upgraded != stack) {
+                slot.container.setItem(idx, upgraded);
+                slot.setChanged();
+            }
+        }
+    }
+
+    /** End of a player tick: Night Optics, Magnet Coil, and automatic migration of legacy stacks. */
     public static void onPlayerTick(Player player) {
         if (player instanceof ServerPlayer && player.level().getGameTime() % 10L == 0L) {
             var inventory = player.getInventory();
             for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
                 ItemStack stack = inventory.getItem(slot);
-                ItemStack upgraded = TinkerStacks.upgradeLegacyPart(stack);
+                ItemStack upgraded = TinkerStacks.upgradeLegacyStack(stack);
                 if (upgraded != stack) {
                     inventory.setItem(slot, upgraded);
-                } else {
-                    TinkerStacks.upgradeLegacyArmorAttributes(stack);
                 }
             }
-            for (EquipmentSlot eq : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
-                TinkerStacks.upgradeLegacyArmorAttributes(player.getItemBySlot(eq));
+            for (EquipmentSlot eq : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.OFFHAND}) {
+                ItemStack worn = player.getItemBySlot(eq);
+                ItemStack upgraded = TinkerStacks.upgradeLegacyStack(worn);
+                if (upgraded != worn) {
+                    player.setItemSlot(eq, upgraded);
+                }
             }
         }
         TinkerHooks.onPlayerTick(player);

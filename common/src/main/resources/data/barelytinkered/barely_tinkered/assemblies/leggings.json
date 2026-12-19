@@ -1,0 +1,20 @@
+{
+    "id":  "barelytinkered:leggings",
+    "label":  "Leggings",
+    "optional_parts":  [
+                           "barelytinkered:binding_collar"
+                       ],
+    "gear_type":  "leggings",
+    "required_slots":  [
+                           [
+                               "barelytinkered:leggings_core"
+                           ],
+                           [
+                               "barelytinkered:armor_plate"
+                           ],
+                           [
+                               "barelytinkered:armor_lining"
+                           ]
+                       ],
+    "group":  "Armor"
+}

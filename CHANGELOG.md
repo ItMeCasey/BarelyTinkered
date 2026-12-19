@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026.12.8
+
+- **Clean item IDs (Tinkers' layout):** Dropped the `modular_` prefix on all 20 gear items (`barelytinkered:pickaxe`, `barelytinkered:sword`, `barelytinkered:helmet`, etc.) and switched to 31 part-shape items (`barelytinkered:pickaxe_head`, `barelytinkered:sword_blade`, `barelytinkered:tool_handle`, etc.) with the material stored in the `barelytinkered:material` data component.
+- **Automatic zero-loss migration:** All existing tools, weapons, armor, and loose parts from earlier versions (`2026.12.1`–`2026.12.7`) migrate automatically across both NeoForge (via registry aliases) and Forge (via hidden legacy shims transmuted on player tick and container open). Custom names, enchantments, durability, augments, stats, and pre-2026.12.7 armor attribute fixes are all preserved.
+- **Clean Creative Tab & recipe viewers:** The creative tab and BEI/JEI/REI now show the clean unprefixed gear and one representative entry per part shape (~89 items instead of 751). Legacy shim items are tagged in `#barelytinkered:legacy_items` and hidden from BEI and JEI.
+- **Shorthand `barelytinkered:gear_data` & auto-hydration:** `gear_type` is now optional (inferred from the item ID), and `part_id`, `material_id`, and `augment` keys accept unprefixed shorthand. Gear spawned via `/give`, loot tables, datapack recipes, or quest rewards automatically hydrates its textures/colors, durability, mining rules, and attribute modifiers.
+- **Full ModJS & KubeJS extensibility:** Added `addGearType` (custom weapons, tools, ranged gear, and armor backed by any base gear shell), data-driven Assembly Table recipes (`addAssembly`, with all 20 built-in recipes moved to `data/barelytinkered/barely_tinkered/assemblies/`), `model_template` for custom parts, any-item `display_item` augments with generic stat bonus keys, trait/augment gameplay hooks (`onTrait`/`onAugment` for `attack`, `mine`, `kill`, `tick`, and `hurt`), and stack builders (`makePart`, `makeAugment`, `makeGear`, `makeGearFromJson`). All 6 definition groups sync to multiplayer clients and update recipe viewer caches automatically.
+- **Public Java Modder API (`com.itmecasey:barelytinkered-api`):** Added a self-contained API jar (`com.itmecasey.barelytinkered.api`) across all 8 builds with fluent builders (`MaterialBuilder`, `PartBuilder`, `GearTypeBuilder`, `AssemblyBuilder`, `AugmentBuilder`, `AlloyBuilder`), load-order safe registration, `ServiceLoader` plugin discovery (`BarelyTinkeredPlugin`), typed `ItemStack` helpers (`TinkerStackApi`), and `docs/api.md`.
+
 ## 2026.12.7
 
 - Fixed worn modular armor pieces sharing the same attribute modifier IDs, which caused only one piece's armor, toughness, knockback resistance, and movement speed to apply and unequipping one piece to drop the rest. Each armor slot now uses its own modifier IDs so full sets stack properly.

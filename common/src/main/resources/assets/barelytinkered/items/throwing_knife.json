@@ -1,0 +1,91 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 3,
+        "cases": [
+          {
+            "when": [
+              "pickaxe_head",
+              "axe_blade",
+              "shovel_head",
+              "heavy_plate",
+              "warhammer_head",
+              "warhammer_heavy_head",
+              "spear_tip",
+              "javelin_head",
+              "sword_blade",
+              "scimitar_blade",
+              "cleaver_blade",
+              "throwing_blade",
+              "throwing_knife_head",
+              "bow_limb",
+              "crossbow_prod",
+              "arrow_tip",
+              "bolt_tip"
+            ],
+            "model": {
+              "type": "minecraft:model",
+              "model": "barelytinkered:item/toollayer/throwing_knife_0_dagger__blade",
+              "tints": [
+                {
+                  "type": "minecraft:custom_model_data",
+                  "index": 3,
+                  "default": 16777215
+                }
+              ]
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 3,
+        "cases": [
+          {
+            "when": [
+              "pickaxe_head",
+              "axe_blade",
+              "shovel_head",
+              "heavy_plate",
+              "warhammer_head",
+              "warhammer_heavy_head",
+              "spear_tip",
+              "javelin_head",
+              "sword_blade",
+              "scimitar_blade",
+              "cleaver_blade",
+              "throwing_blade",
+              "throwing_knife_head",
+              "bow_limb",
+              "crossbow_prod",
+              "arrow_tip",
+              "bolt_tip"
+            ],
+            "model": {
+              "type": "minecraft:model",
+              "model": "barelytinkered:item/toollayer/throwing_knife_1_dagger__crossguard",
+              "tints": [
+                {
+                  "type": "minecraft:custom_model_data",
+                  "index": 3,
+                  "default": 16777215
+                }
+              ]
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      }
+    ]
+  }
+}
