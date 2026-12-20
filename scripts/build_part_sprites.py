@@ -500,6 +500,7 @@ PART_IDS = [
 HANDHELD = {"pickaxe", "axe", "shovel", "hammer", "warhammer", "spear", "javelin", "sword", "scimitar", "cleaver", "throwing_knife"}
 ARMOR_GEARS = ("helmet", "chestplate", "leggings", "boots")   # the tools, weapons and ammo are built by build_gear_art.py
 ROLE_INDEX = {"handle": 0, "binding": 1, "guard": 2, "head": 3, "string": 4, "fletching": 5}   # custom_model_data string and color index per role
+DEFAULT_TINT = {"handle": 15251576, "binding": 12089942, "guard": 15779970, "head": 13688560, "string": 15461345, "fletching": 15790320}
 ASSETS = ROOT / "common" / "src" / "main" / "resources" / "assets" / "barelytinkered"
 
 
@@ -574,10 +575,14 @@ def write_all():
                                {"parent": f"minecraft:item/{parent}", "textures": {"layer0": texture_ref(sprite)}})
                     made.add((sprite, parent))
                 sel_cases.append({"when": part, "model": {"type": "minecraft:model", "model": mid,
-                                  "tints": [{"type": "minecraft:custom_model_data", "index": idx, "default": 16777215}]}})
+                                  "tints": [{"type": "minecraft:custom_model_data", "index": idx, "default": DEFAULT_TINT[role]}]}})
+            fallback_model = sel_cases[0]["model"]
+            sel_cases.append({"when": "", "model": {"type": "minecraft:empty"}})
             composite.append({"type": "minecraft:select", "property": "minecraft:custom_model_data", "index": idx,
-                              "cases": sel_cases, "fallback": {"type": "minecraft:empty"}})
-        write_json(ASSETS / "items" / f"modular_{gear}.json", {"model": {"type": "minecraft:composite", "models": composite}})
+                              "cases": sel_cases, "fallback": fallback_model})
+        item_def = {"model": {"type": "minecraft:composite", "models": composite}}
+        write_json(ASSETS / "items" / f"{gear}.json", item_def)
+        write_json(ASSETS / "items" / f"modular_{gear}.json", item_def)
     print(f"wrote {len(PART_IDS)} part sprites and {len(ARMOR_GEARS)} armor definitions")
 
 

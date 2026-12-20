@@ -22,14 +22,28 @@
                 {
                   "type": "minecraft:custom_model_data",
                   "index": 0,
-                  "default": 16777215
+                  "default": 15251576
                 }
               ]
+            }
+          },
+          {
+            "when": "",
+            "model": {
+              "type": "minecraft:empty"
             }
           }
         ],
         "fallback": {
-          "type": "minecraft:empty"
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/toollayer/warhammer_0_vein_hammer__handle",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 15251576
+            }
+          ]
         }
       },
       {
@@ -64,14 +78,28 @@
                 {
                   "type": "minecraft:custom_model_data",
                   "index": 3,
-                  "default": 16777215
+                  "default": 13688560
                 }
               ]
+            }
+          },
+          {
+            "when": "",
+            "model": {
+              "type": "minecraft:empty"
             }
           }
         ],
         "fallback": {
-          "type": "minecraft:empty"
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/toollayer/warhammer_1_vein_hammer__head",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 3,
+              "default": 13688560
+            }
+          ]
         }
       },
       {
@@ -106,14 +134,28 @@
                 {
                   "type": "minecraft:custom_model_data",
                   "index": 3,
-                  "default": 16777215
+                  "default": 13688560
                 }
               ]
+            }
+          },
+          {
+            "when": "",
+            "model": {
+              "type": "minecraft:empty"
             }
           }
         ],
         "fallback": {
-          "type": "minecraft:empty"
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/toollayer/warhammer_2_vein_hammer__front",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 3,
+              "default": 13688560
+            }
+          ]
         }
       },
       {
@@ -132,14 +174,28 @@
                 {
                   "type": "minecraft:custom_model_data",
                   "index": 1,
-                  "default": 16777215
+                  "default": 12089942
                 }
               ]
+            }
+          },
+          {
+            "when": "",
+            "model": {
+              "type": "minecraft:empty"
             }
           }
         ],
         "fallback": {
-          "type": "minecraft:empty"
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/toollayer/warhammer_3_vein_hammer__grip",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 1,
+              "default": 12089942
+            }
+          ]
         }
       }
     ]

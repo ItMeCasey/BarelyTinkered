@@ -1,7 +1,9 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "barelytinkered:item/gear/sword/0_sword__handle"
+    "layer0": "barelytinkered:item/gear/sword/0_sword__handle",
+    "layer1": "barelytinkered:item/gear/sword/1_sword__blade",
+    "layer2": "barelytinkered:item/gear/sword/2_sword__guard"
   },
   "overrides": [
     {

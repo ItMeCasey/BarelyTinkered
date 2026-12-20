@@ -454,4 +454,45 @@ class BarelyTinkeredCoreTest {
         assertEquals("handle", resolved.partLayers().get(0).partId());
         assertEquals(2, resolved.augmentOverlays().size());
     }
+
+    @Test
+    void gearItemDefinitionsHaveVisibleFallbackAndHideEmptyRoles() throws java.io.IOException {
+        com.google.gson.Gson gson = new com.google.gson.Gson();
+        for (GearType gt : GearType.values()) {
+            for (String itemId : List.of(gt.itemId(), gt.legacyItemId())) {
+                String path = "/assets/barelytinkered/items/" + itemId + ".json";
+                try (var in = getClass().getResourceAsStream(path)) {
+                    assertNotNull(in, "missing " + path);
+                    var root = gson.fromJson(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8),
+                            com.google.gson.JsonObject.class);
+                    var model = root.getAsJsonObject("model");
+                    assertEquals("minecraft:composite", model.get("type").getAsString(), path);
+                    var layers = model.getAsJsonArray("models");
+                    assertTrue(layers.size() > 0, path + " has no layers");
+                    for (int i = 0; i < layers.size(); i++) {
+                        var layer = layers.get(i).getAsJsonObject();
+                        String ctx = path + " layer " + i;
+                        assertEquals("minecraft:select", layer.get("type").getAsString(), ctx);
+                        var fallback = layer.getAsJsonObject("fallback");
+                        assertEquals("minecraft:model", fallback.get("type").getAsString(), ctx + " fallback must be a visible model");
+                        var tints = fallback.getAsJsonArray("tints");
+                        assertNotNull(tints, ctx + " fallback tints");
+                        assertTrue(tints.size() > 0, ctx + " fallback tints empty");
+                        int def = tints.get(0).getAsJsonObject().get("default").getAsInt();
+                        assertTrue(def >= 0 && def <= 0xFFFFFF, ctx + " invalid default tint: " + def);
+                        boolean hasEmptyCase = false;
+                        for (var c : layer.getAsJsonArray("cases")) {
+                            var caseObj = c.getAsJsonObject();
+                            var when = caseObj.get("when");
+                            if (when.isJsonPrimitive() && when.getAsString().isEmpty()
+                                    && "minecraft:empty".equals(caseObj.getAsJsonObject("model").get("type").getAsString())) {
+                                hasEmptyCase = true;
+                            }
+                        }
+                        assertTrue(hasEmptyCase, ctx + " must hide omitted optional role when string is empty");
+                    }
+                }
+            }
+        }
+    }
 }

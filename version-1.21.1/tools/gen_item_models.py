@@ -50,7 +50,9 @@ def main():
             write_json(OUT / "models" / "item" / "gear_variants" / f"{gear}_m{mask}.json",
                        {"parent": parent, "textures": {f"layer{i}": t for i, t in enumerate(drawn)}})
             overrides.append({"predicate": {"custom_model_data": mask}, "model": f"barelytinkered:item/gear_variants/{gear}_m{mask}"})
-        write_json(OUT / "models" / "item" / f"{item}.json", {"parent": parent, "textures": {"layer0": tex[0]}, "overrides": overrides})
+        base_model = {"parent": parent, "textures": {f"layer{i}": t for i, t in enumerate(tex)}, "overrides": overrides}
+        write_json(OUT / "models" / "item" / f"{gear}.json", base_model)
+        write_json(OUT / "models" / "item" / f"{item}.json", base_model)
     # armor keeps the shared single-layer models; the entries only tell the client how to tint them
     for armor in ("helmet", "chestplate", "leggings", "boots"):
         table["gears"][f"modular_{armor}"] = {"roles": [3], "layers": [3]}

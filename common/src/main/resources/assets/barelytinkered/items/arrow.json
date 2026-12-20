@@ -22,14 +22,28 @@
                 {
                   "type": "minecraft:custom_model_data",
                   "index": 0,
-                  "default": 16777215
+                  "default": 15251576
                 }
               ]
+            }
+          },
+          {
+            "when": "",
+            "model": {
+              "type": "minecraft:empty"
             }
           }
         ],
         "fallback": {
-          "type": "minecraft:empty"
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/toollayer/arrow_0_ammo__arrow_shaft",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 15251576
+            }
+          ]
         }
       },
       {
@@ -64,14 +78,28 @@
                 {
                   "type": "minecraft:custom_model_data",
                   "index": 3,
-                  "default": 16777215
+                  "default": 13688560
                 }
               ]
+            }
+          },
+          {
+            "when": "",
+            "model": {
+              "type": "minecraft:empty"
             }
           }
         ],
         "fallback": {
-          "type": "minecraft:empty"
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/toollayer/arrow_1_ammo__arrow_head",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 3,
+              "default": 13688560
+            }
+          ]
         }
       },
       {
@@ -90,14 +118,28 @@
                 {
                   "type": "minecraft:custom_model_data",
                   "index": 5,
-                  "default": 16777215
+                  "default": 15790320
                 }
               ]
+            }
+          },
+          {
+            "when": "",
+            "model": {
+              "type": "minecraft:empty"
             }
           }
         ],
         "fallback": {
-          "type": "minecraft:empty"
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/toollayer/arrow_2_ammo__arrow_feather",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 5,
+              "default": 15790320
+            }
+          ]
         }
       }
     ]

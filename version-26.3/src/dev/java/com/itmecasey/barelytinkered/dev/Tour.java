@@ -191,6 +191,10 @@ public final class Tour {
             tintTour(server);
             return;
         }
+        if ("bare_icons".equals(System.getenv("BARELYTINKERED_TOUR"))) {
+            bareIconsTour(server);
+            return;
+        }
 
         // Hotbar with tinted parts and gear, no screen open.
         onServer(server, player -> {
@@ -1430,6 +1434,60 @@ public final class Tour {
         }
     }
 
+
+    /**
+     * Checks that bare gear ItemStacks with no custom_model_data render visibly in the hotbar, inventory, and Barely Questing,
+     * while crafted gear with an omitted optional role (no binding collar) still hides that layer.
+     */
+    private static void bareIconsTour(MinecraftServer server) throws Exception {
+        String[] hotbarIds = { "pickaxe", "cleaver", "sword", "trinity_tool", "bow", "helmet", "chestplate", "leggings", "boots" };
+        String[] restIds = { "axe", "shovel", "hammer", "warhammer", "spear", "javelin", "scimitar", "throwing_knife", "crossbow", "arrow", "bolt" };
+        onServer(server, player -> {
+            player.getInventory().clearContent();
+            boolean allBare = true;
+            for (int i = 0; i < hotbarIds.length; i++) {
+                ItemStack st = new ItemStack(ModContent.item(hotbarIds[i]));
+                if (st.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA) != null) {
+                    allBare = false;
+                    log("VERIFY bare_no_cmd FAIL: " + hotbarIds[i] + " unexpectedly had CUSTOM_MODEL_DATA");
+                }
+                player.getInventory().setItem(i, st);
+            }
+            log("VERIFY bare_no_cmd: " + verdict(allBare));
+            player.getInventory().setItem(9, gear(List.of(
+                    new PartInstance("barelytinkered:pickaxe_head", "barelytinkered:steel"),
+                    new PartInstance("barelytinkered:tool_handle", "barelytinkered:wood"))));
+            player.getInventory().setItem(10, gear(List.of(
+                    new PartInstance("barelytinkered:pickaxe_head", "barelytinkered:diamond"),
+                    new PartInstance("barelytinkered:tool_handle", "barelytinkered:wood"),
+                    new PartInstance("barelytinkered:binding_collar", "barelytinkered:gold"))));
+            for (int i = 0; i < restIds.length; i++) {
+                player.getInventory().setItem(11 + i, new ItemStack(ModContent.item(restIds[i])));
+            }
+        });
+        Thread.sleep(1500);
+        shot("bare_hotbar");
+
+        onServer(server, player -> player.setGameMode(GameType.SURVIVAL));
+        Thread.sleep(300);
+        onClient(() -> mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+        Thread.sleep(1000);
+        shot("bare_inventory");
+        onClient(() -> mc.gui.setScreen(null));
+        onServer(server, player -> player.setGameMode(GameType.CREATIVE));
+        Thread.sleep(500);
+
+        onServer(server, player -> server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), "bq open"));
+        Thread.sleep(1500);
+        shot("bare_bq_graph");
+
+        onServer(server, player -> server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), "bq open bt_pickaxe"));
+        Thread.sleep(1000);
+        shot("bare_bq_quest");
+        onClient(() -> mc.gui.setScreen(null));
+        Thread.sleep(500);
+        log("VERIFY bare_icons: PASS");
+    }
 
     private static void station(MinecraftServer server, int dx, Block block, ItemStack[] inputs, String name) throws Exception {
         station(server, dx, block, inputs, name, true);

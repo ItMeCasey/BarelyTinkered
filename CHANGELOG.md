@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.9
+
+- **Visible fallback icons for bare gear IDs:** Updated all 20 canonical and 20 legacy 26.x gear item definitions (`assets/barelytinkered/items/*.json`) so layers without `minecraft:custom_model_data` fall back to visible default-tinted models (wood handle, steel/iron head/armor, bronze guard, leather binding, bowstring) instead of `minecraft:empty`. Bare item IDs in Barely Questing, loot tables, recipe viewers, and `/give` now render properly while crafted gear with omitted optional roles (e.g., no binding collar) keeps those layers hidden.
+- **1.21.1 base models:** Updated all 32 non-armor base item models (`models/item/<gear>.json` and `modular_<gear>.json`) to draw all layers instead of only `layer0` when `custom_model_data` is absent.
+
 ## 2026.12.8
 
 - **Clean item IDs (Tinkers' layout):** Dropped the `modular_` prefix on all 20 gear items (`barelytinkered:pickaxe`, `barelytinkered:sword`, `barelytinkered:helmet`, etc.) and switched to 31 part-shape items (`barelytinkered:pickaxe_head`, `barelytinkered:sword_blade`, `barelytinkered:tool_handle`, etc.) with the material stored in the `barelytinkered:material` data component.

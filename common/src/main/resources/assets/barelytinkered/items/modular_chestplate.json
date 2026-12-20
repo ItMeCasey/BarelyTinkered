@@ -16,14 +16,28 @@
                 {
                   "type": "minecraft:custom_model_data",
                   "index": 3,
-                  "default": 16777215
+                  "default": 13688560
                 }
               ]
+            }
+          },
+          {
+            "when": "",
+            "model": {
+              "type": "minecraft:empty"
             }
           }
         ],
         "fallback": {
-          "type": "minecraft:empty"
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/gearlayer/chest_core_generated",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 3,
+              "default": 13688560
+            }
+          ]
         }
       }
     ]

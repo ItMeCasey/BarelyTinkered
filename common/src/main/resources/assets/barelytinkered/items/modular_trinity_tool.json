@@ -22,14 +22,28 @@
                 {
                   "type": "minecraft:custom_model_data",
                   "index": 0,
-                  "default": 16777215
+                  "default": 15251576
                 }
               ]
+            }
+          },
+          {
+            "when": "",
+            "model": {
+              "type": "minecraft:empty"
             }
           }
         ],
         "fallback": {
-          "type": "minecraft:empty"
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/toollayer/trinity_tool_0_pickaxe__handle",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 15251576
+            }
+          ]
         }
       },
       {
@@ -64,14 +78,28 @@
                 {
                   "type": "minecraft:custom_model_data",
                   "index": 3,
-                  "default": 16777215
+                  "default": 13688560
                 }
               ]
+            }
+          },
+          {
+            "when": "",
+            "model": {
+              "type": "minecraft:empty"
             }
           }
         ],
         "fallback": {
-          "type": "minecraft:empty"
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/toollayer/trinity_tool_1_trinity_pick",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 3,
+              "default": 13688560
+            }
+          ]
         }
       },
       {
@@ -90,14 +118,28 @@
                 {
                   "type": "minecraft:custom_model_data",
                   "index": 6,
-                  "default": 16777215
+                  "default": 13688560
                 }
               ]
+            }
+          },
+          {
+            "when": "",
+            "model": {
+              "type": "minecraft:empty"
             }
           }
         ],
         "fallback": {
-          "type": "minecraft:empty"
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/toollayer/trinity_tool_2_trinity_axe",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 6,
+              "default": 13688560
+            }
+          ]
         }
       },
       {
@@ -116,14 +158,28 @@
                 {
                   "type": "minecraft:custom_model_data",
                   "index": 7,
-                  "default": 16777215
+                  "default": 13688560
                 }
               ]
+            }
+          },
+          {
+            "when": "",
+            "model": {
+              "type": "minecraft:empty"
             }
           }
         ],
         "fallback": {
-          "type": "minecraft:empty"
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/toollayer/trinity_tool_3_trinity_shovel",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 7,
+              "default": 13688560
+            }
+          ]
         }
       },
       {
@@ -142,14 +198,28 @@
                 {
                   "type": "minecraft:custom_model_data",
                   "index": 1,
-                  "default": 16777215
+                  "default": 12089942
                 }
               ]
+            }
+          },
+          {
+            "when": "",
+            "model": {
+              "type": "minecraft:empty"
             }
           }
         ],
         "fallback": {
-          "type": "minecraft:empty"
+          "type": "minecraft:model",
+          "model": "barelytinkered:item/toollayer/trinity_tool_4_pickaxe__binding",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 1,
+              "default": 12089942
+            }
+          ]
         }
       }
     ]

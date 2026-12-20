@@ -1,7 +1,8 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "barelytinkered:item/gear/throwing_knife/0_dagger__blade"
+    "layer0": "barelytinkered:item/gear/throwing_knife/0_dagger__blade",
+    "layer1": "barelytinkered:item/gear/throwing_knife/1_dagger__crossguard"
   },
   "overrides": [
     {

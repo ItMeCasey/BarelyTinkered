@@ -250,6 +250,10 @@ def write_worn_armor():
         shutil.rmtree(old)                      # the pre-26 armor layer files are no longer used
 
 
+# Default 24-bit RGB tints when minecraft:custom_model_data is absent (bare item IDs in quests, loot tables, /give, viewers).
+DEFAULT_TINT = {"H": 15251576, "B": 12089942, "G": 15779970, "HD": 13688560, "HDA": 13688560, "HDS": 13688560, "S": 15461345, "F": 15790320}
+
+
 def write_all():
     own = own_layers()
     for old in (ASSETS / "textures" / "item" / "gear", ASSETS / "models" / "item" / "toollayer", ASSETS / "models" / "item" / "gear"):
@@ -271,11 +275,15 @@ def write_all():
                        {"parent": f"minecraft:item/{parent}", "textures": {"layer0": f"barelytinkered:item/gear/{gear}/{tex_name}"}})
             idx = ROLE[role]
             tinted_model = {"type": "minecraft:model", "model": model_id,
-                            "tints": [{"type": "minecraft:custom_model_data", "index": idx, "default": 16777215}]}
-            # shown only when the role's part is on the stack: a select on the part id of that role, hidden otherwise
+                            "tints": [{"type": "minecraft:custom_model_data", "index": idx, "default": DEFAULT_TINT[role]}]}
+            # Crafted stacks explicitly write "" for omitted optional roles so those stay hidden; bare stacks (no custom_model_data) hit fallback.
             models.append({"type": "minecraft:select", "property": "minecraft:custom_model_data", "index": idx,
-                           "cases": [{"when": ROLE_PARTS[role], "model": tinted_model}], "fallback": {"type": "minecraft:empty"}})
-        write_json(ASSETS / "items" / f"modular_{gear}.json", {"model": {"type": "minecraft:composite", "models": models}})
+                           "cases": [{"when": ROLE_PARTS[role], "model": tinted_model},
+                                     {"when": "", "model": {"type": "minecraft:empty"}}],
+                           "fallback": tinted_model})
+        item_def = {"model": {"type": "minecraft:composite", "models": models}}
+        write_json(ASSETS / "items" / f"{gear}.json", item_def)
+        write_json(ASSETS / "items" / f"modular_{gear}.json", item_def)
     write_worn_armor()
     print(f"wrote {len(GEARS)} gear definitions from {sum(len(v) for v in GEARS.values())} layers")
 
