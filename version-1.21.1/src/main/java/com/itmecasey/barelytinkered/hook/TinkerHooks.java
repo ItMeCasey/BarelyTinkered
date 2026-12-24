@@ -467,7 +467,9 @@ public final class TinkerHooks {
             } else if (!flightWorn && player.getTags().contains("barelytinkered_flight")) {
                 player.removeTag("barelytinkered_flight");
                 GearFlight.allow(player, false);
-                player.getAbilities().flying = false;
+                if (!GearFlight.canFly(player)) {
+                    player.getAbilities().flying = false;
+                }
                 player.onUpdateAbilities();
             }
         }

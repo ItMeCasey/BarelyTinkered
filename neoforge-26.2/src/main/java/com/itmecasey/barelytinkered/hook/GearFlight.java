@@ -2,7 +2,6 @@ package com.itmecasey.barelytinkered.hook;
 
 import com.itmecasey.barelytinkered.BarelyTinkered;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
@@ -29,10 +28,6 @@ public final class GearFlight {
             flight.addOrUpdateTransientModifier(new AttributeModifier(ID, 1.0, AttributeModifier.Operation.ADD_VALUE));
         } else {
             flight.removeModifier(ID);
-            // Versions before this one saved the flight in the player's abilities; this puts those back to the game mode's own
-            if (player instanceof ServerPlayer server) {
-                server.gameMode.getGameModeForPlayer().updatePlayerAbilities(server.getAbilities());
-            }
         }
     }
 }

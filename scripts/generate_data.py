@@ -564,6 +564,8 @@ def generate_mc_resources(augments: list[str], alloys: list[str]):
         "modular_boots": "part/boots_core",
     }
     for g in gear_items:
+        if g == "modular_bow":
+            continue  # only 1.21.1 uses a base model for the bow, and has its own
         parent = "minecraft:item/handheld" if ("pickaxe" in g or "trinity" in g or "axe" in g or "shovel" in g or "hammer" in g or "sword" in g or "scimitar" in g or "cleaver" in g or "spear" in g or "javelin" in g) else "minecraft:item/generated"
         write_json(ASSETS / "models" / "item" / f"{g}.json", {"parent": parent, "textures": {"layer0": f"barelytinkered:item/{fallback_tex[g]}"}})
         write_json(ASSETS / "items" / f"{g}.json", {"model": tinted_model(f"barelytinkered:item/{g}")})
