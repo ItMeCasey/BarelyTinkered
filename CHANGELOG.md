@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.10
+
+- On NeoForge, the Flight Core gives flight through NeoForge's flight attribute, so it no longer conflicts with other mods that give flight.
+- On Forge 26.1.2, 26.2 and 26.3, the mod's sync message uses Forge's current network registration.
+- Removed 49 model files that nothing used.
+
 ## 2026.12.9
 
 - **Visible fallback icons for bare gear IDs:** Updated all 20 canonical and 20 legacy 26.x gear item definitions (`assets/barelytinkered/items/*.json`) so layers without `minecraft:custom_model_data` fall back to visible default-tinted models (wood handle, steel/iron head/armor, bronze guard, leather binding, bowstring) instead of `minecraft:empty`. Bare item IDs in Barely Questing, loot tables, recipe viewers, and `/give` now render properly while crafted gear with omitted optional roles (e.g., no binding collar) keeps those layers hidden.

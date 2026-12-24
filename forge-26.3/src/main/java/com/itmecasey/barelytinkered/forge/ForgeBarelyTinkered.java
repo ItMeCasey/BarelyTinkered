@@ -26,8 +26,8 @@ public final class ForgeBarelyTinkered {
         RegisterEvent.getBus(context.getModBusGroup()).addListener(ForgeBarelyTinkered::register);
         com.itmecasey.barelytinkered.script.TinkerScripts.install(net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get());
 
-        channel = net.minecraftforge.network.ChannelBuilder.named(net.minecraft.resources.Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "sync")).networkProtocolVersion(1).optional().simpleChannel();
-        channel.messageBuilder(SyncMessage.class).codec(SyncMessage.CODEC).consumerMainThread(SyncMessage::handle).add();
+        channel = net.minecraftforge.network.ChannelBuilder.named(net.minecraft.resources.Identifier.fromNamespaceAndPath(BarelyTinkered.MODID, "sync")).networkProtocolVersion(1).optional().simpleChannel()
+                .play().clientbound().addMain(SyncMessage.class, SyncMessage.CODEC.cast(), SyncMessage::handle).build();
         com.itmecasey.barelytinkered.data.TinkerSync.sender = (player, data) ->
                 channel.send(new SyncMessage(data), net.minecraftforge.network.PacketDistributor.PLAYER.with(player));
         net.minecraftforge.event.OnDatapackSyncEvent.BUS.addListener((net.minecraftforge.event.OnDatapackSyncEvent e) -> {

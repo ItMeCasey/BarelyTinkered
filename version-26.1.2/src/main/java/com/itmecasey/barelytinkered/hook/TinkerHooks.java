@@ -460,13 +460,13 @@ public final class TinkerHooks {
         GearInstanceData chest = TinkerStacks.readGear(player.getItemBySlot(EquipmentSlot.CHEST)).orElse(null);
         boolean flightWorn = chest != null && !chest.broken() && chest.augments().containsKey("barelytinkered:flight_core");
         if (!player.isCreative() && !player.isSpectator()) {
-            if (flightWorn && !player.getAbilities().mayfly) {
-                player.getAbilities().mayfly = true;
+            if (flightWorn && !GearFlight.canFly(player)) {
+                GearFlight.allow(player, true);
                 player.addTag("barelytinkered_flight");
                 player.onUpdateAbilities();
             } else if (!flightWorn && player.entityTags().contains("barelytinkered_flight")) {
                 player.removeTag("barelytinkered_flight");
-                player.getAbilities().mayfly = false;
+                GearFlight.allow(player, false);
                 player.getAbilities().flying = false;
                 player.onUpdateAbilities();
             }
