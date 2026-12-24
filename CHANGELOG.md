@@ -4,6 +4,7 @@
 
 - On NeoForge, the Flight Core gives flight through NeoForge's flight attribute, so it no longer conflicts with other mods that give flight.
 - On Forge 26.1.2, 26.2 and 26.3, the mod's sync message uses Forge's current network registration.
+- Replaced a call that Minecraft has deprecated.
 - Removed 49 model files that nothing used.
 
 ## 2026.12.9
