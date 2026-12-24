@@ -57,6 +57,8 @@ public class TinkerJeiPlugin implements IModPlugin {
                 return com.itmecasey.barelytinkered.data.TinkerStacks.readPart(stack).map(p -> p.partId() + "|" + p.materialId()).orElse(null);
             }
 
+            // JEI has deprecated this method but still asks every interpreter for it
+            @SuppressWarnings({"deprecation", "removal"})
             @Override
             public String getLegacyStringSubtypeInfo(net.minecraft.world.item.ItemStack stack, mezz.jei.api.ingredients.subtypes.UidContext context) {
                 return com.itmecasey.barelytinkered.data.TinkerStacks.readPart(stack).map(p -> p.partId() + "|" + p.materialId()).orElse("");

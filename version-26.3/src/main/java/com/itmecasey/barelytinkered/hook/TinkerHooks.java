@@ -36,6 +36,12 @@ public final class TinkerHooks {
     private static final ThreadLocal<Boolean> MINING_GUARD = ThreadLocal.withInitial(() -> Boolean.FALSE);
     private static final ThreadLocal<Boolean> SCRIPT_HOOK_GUARD = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
+    private static void hurt(LivingEntity target, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        if (target.level() instanceof net.minecraft.server.level.ServerLevel server) {
+            target.hurtServer(server, source, amount);
+        }
+    }
+
     private static com.itmecasey.barelytinkered.script.ScriptGameplayHooks.Actions actionsFor(
             Level level, Player player, LivingEntity attacker, LivingEntity target, BlockPos pos) {
         return new com.itmecasey.barelytinkered.script.ScriptGameplayHooks.Actions() {
@@ -45,7 +51,7 @@ public final class TinkerHooks {
                     SCRIPT_HOOK_GUARD.set(Boolean.TRUE);
                     try {
                         var src = attacker != null ? attacker.damageSources().magic() : target.damageSources().magic();
-                        target.hurt(src, (float) amount);
+                        hurt(target, src, (float) amount);
                     } finally {
                         SCRIPT_HOOK_GUARD.set(Boolean.FALSE);
                     }
@@ -382,11 +388,11 @@ public final class TinkerHooks {
         }
         int serrated = gear.augments().getOrDefault("barelytinkered:serrated_edge", 0);
         if (serrated > 0 && !isProjectile) {
-            target.hurt(attacker.damageSources().magic(), 0.75F * serrated);
+            hurt(target, attacker.damageSources().magic(), 0.75F * serrated);
         }
         int kinetic = gear.augments().getOrDefault("barelytinkered:kinetic_capacitor", 0);
         if (kinetic > 0 && attacker.getDeltaMovement().horizontalDistanceSqr() > 0.02) {
-            target.hurt(attacker.damageSources().generic(), 1.5F * kinetic);
+            hurt(target, attacker.damageSources().generic(), 1.5F * kinetic);
         }
         fireScriptHooks("attack", gear, stack, attacker.level(), attacker instanceof Player p ? p : null,
                 attacker, target, target.blockPosition(), "", "mainhand", baseDamage, isProjectile);
