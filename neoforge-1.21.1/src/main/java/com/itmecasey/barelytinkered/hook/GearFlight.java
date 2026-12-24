@@ -5,8 +5,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-// core-bypass: Barely Core has no flight API; NeoForge gives flight through its own attribute
 import net.minecraft.world.entity.player.Player;
+// core-bypass: Barely Core has no flight API; NeoForge gives flight through its own attribute
 import net.neoforged.neoforge.common.NeoForgeMod;
 
 /** How this loader lets a player fly: NeoForge replaces the ability field with an attribute, so mods do not undo each other. */
