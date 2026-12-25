@@ -1,6 +1,6 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-24
+Updated: 2026-12-25
 Summary: Barely Tinkered 2026.12.5 is released (GitHub pre-release and CurseForge beta, eight jars: Forge and NeoForge on 1.21.1, 26.1.2, 26.2 and 26.3); every build was run in a real client before the 2026.12.2 tag; 2026.12.3 corrected the recipe viewer notes 2026.12.4 added the new armor augment icons and 2026.12.5 draws the Assembly Table ring in the recipe viewers. 2026.12.2 added the Smeltry, Trinity Tool, Tinker's Guide book, a five-slot Assembly Table, Haste, Eternal and Hollow Lattice augments, 28 materials and an enchantment config; the CurseForge description and gallery images are still for Casey to update by hand.
 Spend: none extra (Pixellab subscription: the cycle's 5000 generations are used up (art, the Smeltry sound and the armor augment icons), refilling 2026-12-15; ElevenLabs credits at 0)
 
@@ -76,4 +76,4 @@ Spend: none extra (Pixellab subscription: the cycle's 5000 generations are used 
 - [x] Code review by an independent reviewer, findings fixed (w:1)
 - [x] Jar check and server start with the log read, on 8 builds (w:1)
 - [x] Client start and joining a server with the log read, on 8 builds (w:2)
-- [ ] Released as 2026.12.10 (w:1)
+- [x] Released as 2026.12.10 (w:1)
