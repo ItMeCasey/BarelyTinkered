@@ -75,5 +75,5 @@ Spend: none extra (Pixellab subscription: the cycle's 5000 generations are used 
 - [x] Flight attribute on NeoForge, network registration on Forge 26.x, deprecated call, unused models removed (w:2)
 - [x] Code review by an independent reviewer, findings fixed (w:1)
 - [x] Jar check and server start with the log read, on 8 builds (w:1)
-- [ ] Client start and joining a server with the log read, on 8 builds (w:2)
+- [x] Client start and joining a server with the log read, on 8 builds (w:2)
 - [ ] Released as 2026.12.10 (w:1)
